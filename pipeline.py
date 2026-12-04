@@ -1,6 +1,9 @@
 import json
 import os
+import time
+
 from google import genai
+from google.genai import errors
 from nselib import capital_market
 import pandas as pd
 import requests
@@ -11,6 +14,23 @@ def _clean_num(series: pd.Series) -> pd.Series:
       series.astype(str).str.replace(",", "", regex=False).str.strip(),
       errors="coerce",
   ).fillna(0.0)
+
+
+def _parse_deal_dates(series: pd.Series) -> pd.Series:
+  cleaned = series.astype(str).str.strip()
+  for fmt in ("%d-%b-%Y", "%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d"):
+    parsed = pd.to_datetime(cleaned, format=fmt, errors="coerce")
+    if parsed.notna().sum() > 0:
+      # Fill any remaining mixed formats with day-first fallback
+      remaining = parsed.isna()
+      if remaining.any():
+        parsed.loc[remaining] = pd.to_datetime(
+            cleaned.loc[remaining], dayfirst=True, errors="coerce"
+        )
+      return parsed.dt.strftime("%Y-%m-%d")
+  return pd.to_datetime(cleaned, dayfirst=True, errors="coerce").dt.strftime(
+      "%Y-%m-%d"
+  )
 
 
 def _normalize(raw_df: pd.DataFrame, deal_type: str) -> pd.DataFrame:
@@ -39,9 +59,7 @@ def _normalize(raw_df: pd.DataFrame, deal_type: str) -> pd.DataFrame:
   if not required.issubset(df.columns):
     return pd.DataFrame()
 
-  df["deal_date"] = pd.to_datetime(
-      df["deal_date"], dayfirst=True, errors="coerce"
-  ).dt.strftime("%Y-%m-%d")
+  df["deal_date"] = _parse_deal_dates(df["deal_date"])
   df = df.dropna(subset=["deal_date", "symbol"])
 
   df["symbol"] = df["symbol"].astype(str).str.strip().str.upper()
@@ -167,11 +185,37 @@ def summarize_with_gemini(payload: dict) -> str:
       "- Keep plain/clean text readable on mobile Telegram.\n\n"
       f"JSON Data:\n{json.dumps(payload, indent=2)}"
   )
-  resp = client.models.generate_content(
-      model="gemini-3.8-flash",
-      contents=prompt,
+
+  models_to_try = [
+      "gemini-3.8-flash",
+      "gemini-4-hydrogen",
+      "gemini-3.5-flash-lite",
+  ]
+  last_err = None
+
+  for model_name in models_to_try:
+    for attempt in range(3):
+      try:
+        resp = client.models.generate_content(
+            model=model_name,
+            contents=prompt,
+        )
+        text = (resp.text or "").strip()
+        if text:
+          return text
+      except errors.ServerError as exc:
+        last_err = exc
+        if exc.code == 503 and attempt < 2:
+          time.sleep(2 * (attempt + 1))
+          continue
+        break
+      except Exception as exc:
+        last_err = exc
+        break
+
+  raise RuntimeError(
+      f"All Gemini models failed after retries. Last error: {last_err}"
   )
-  return (resp.text or "").strip()
 
 
 def send_telegram(text: str):
