@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 import json
 import os
 import time
@@ -21,7 +22,6 @@ def _parse_deal_dates(series: pd.Series) -> pd.Series:
   for fmt in ("%d-%b-%Y", "%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d"):
     parsed = pd.to_datetime(cleaned, format=fmt, errors="coerce")
     if parsed.notna().sum() > 0:
-      # Fill any remaining mixed formats with day-first fallback
       remaining = parsed.isna()
       if remaining.any():
         parsed.loc[remaining] = pd.to_datetime(
@@ -76,20 +76,47 @@ def _normalize(raw_df: pd.DataFrame, deal_type: str) -> pd.DataFrame:
   )
   df["qty"] = _clean_num(df["qty"])
   df["price"] = _clean_num(df["price"])
-  return df[
-      [
-          "deal_date",
-          "symbol",
-          "deal_type",
-          "client_name",
-          "side",
-          "qty",
-          "price",
-      ]
-  ]
+  df["val_cr"] = (df["qty"] * df["price"]) / 1e7
+  df["buy_cr"] = df["val_cr"].where(df["side"] == "BUY", 0.0)
+  df["sell_cr"] = df["val_cr"].where(df["side"] == "SELL", 0.0)
+  df["net_cr"] = df["buy_cr"] - df["sell_cr"]
+  df["net_qty"] = df["qty"].where(df["side"] == "BUY", -df["qty"])
+  return df[[
+      "deal_date",
+      "symbol",
+      "deal_type",
+      "client_name",
+      "side",
+      "qty",
+      "price",
+      "buy_cr",
+      "sell_cr",
+      "net_cr",
+      "net_qty",
+  ]]
 
 
-def compute_detailed_net_deals(top_n: int = 25) -> dict:
+def _window_net_map(sub_df: pd.DataFrame) -> dict[str, dict]:
+  if sub_df.empty:
+    return {}
+  agg = sub_df.groupby("symbol", as_index=False).agg(
+      net_cr=("net_cr", "sum"),
+      net_qty=("net_qty", "sum"),
+      buy_cr=("buy_cr", "sum"),
+      sell_cr=("sell_cr", "sum"),
+  )
+  return {
+      r.symbol: {
+          "buy_cr": round(r.buy_cr, 2),
+          "sell_cr": round(r.sell_cr, 2),
+          "net_cr": round(r.net_cr, 2),
+          "net_qty": int(round(r.net_qty)),
+      }
+      for r in agg.itertuples(index=False)
+  }
+
+
+def compute_detailed_net_deals(top_n: int = 20) -> dict:
   frames = []
   for fetch_fn, dtype in [
       (capital_market.bulk_deal_data, "BULK"),
@@ -102,19 +129,21 @@ def compute_detailed_net_deals(top_n: int = 25) -> dict:
 
   valid = [f for f in frames if not f.empty]
   if not valid:
-    return {"date": None, "stocks": []}
+    return {"date": None, "net_buyers": [], "net_sellers": [], "balanced": []}
 
   df = pd.concat(valid, ignore_index=True)
-  latest_date = df["deal_date"].max()
-  day_df = df[df["deal_date"] == latest_date].copy()
+  latest_date_str = df["deal_date"].max()
+  latest_dt = datetime.strptime(latest_date_str, "%Y-%m-%d").date()
+  week_start_str = (latest_dt - timedelta(days=7)).strftime("%Y-%m-%d")
 
-  day_df["val_cr"] = (day_df["qty"] * day_df["price"]) / 1e7
-  day_df["buy_cr"] = day_df["val_cr"].where(day_df["side"] == "BUY", 0.0)
-  day_df["sell_cr"] = day_df["val_cr"].where(day_df["side"] == "SELL", 0.0)
-  day_df["net_cr"] = day_df["buy_cr"] - day_df["sell_cr"]
-  day_df["net_qty"] = day_df["qty"].where(
-      day_df["side"] == "BUY", -day_df["qty"]
-  )
+  day_df = df[df["deal_date"] == latest_date_str].copy()
+  week_df = df[
+      (df["deal_date"] >= week_start_str) & (df["deal_date"] <= latest_date_str)
+  ].copy()
+  month_df = df[df["deal_date"] <= latest_date_str].copy()
+
+  week_map = _window_net_map(week_df)
+  month_map = _window_net_map(month_df)
 
   grouped = day_df.groupby("symbol", as_index=False).agg(
       deal_type=("deal_type", lambda s: "+".join(sorted(set(s)))),
@@ -139,28 +168,58 @@ def compute_detailed_net_deals(top_n: int = 25) -> dict:
   grouped["abs_net"] = grouped["net_cr"].abs()
   grouped = grouped.sort_values("abs_net", ascending=False).head(top_n)
 
-  stocks = []
-  for r in grouped.itertuples(index=False):
-    if r.net_cr > 0.01:
-      flow_bucket = "NET_BUY"
-    elif r.net_cr < -0.01:
-      flow_bucket = "NET_SELL"
-    else:
-      flow_bucket = "BALANCED"
+  net_buyers = []
+  net_sellers = []
+  balanced = []
 
-    stocks.append({
+  for r in grouped.itertuples(index=False):
+    w = week_map.get(
+        r.symbol, {"buy_cr": 0.0, "sell_cr": 0.0, "net_cr": 0.0, "net_qty": 0}
+    )
+    m = month_map.get(
+        r.symbol, {"buy_cr": 0.0, "sell_cr": 0.0, "net_cr": 0.0, "net_qty": 0}
+    )
+
+    item = {
         "symbol": r.symbol,
-        "flow_bucket": flow_bucket,
         "deal_type": r.deal_type,
-        "buy_cr": round(r.buy_cr, 2),
-        "sell_cr": round(r.sell_cr, 2),
-        "net_cr": round(r.net_cr, 2),
-        "net_qty": int(round(r.net_qty)),
+        "today": {
+            "buy_cr": round(r.buy_cr, 2),
+            "sell_cr": round(r.sell_cr, 2),
+            "net_cr": round(r.net_cr, 2),
+            "net_qty": int(round(r.net_qty)),
+        },
+        "week_7d": {
+            "net_cr": w["net_cr"],
+            "net_qty": w["net_qty"],
+        },
+        "month_1m": {
+            "net_cr": m["net_cr"],
+            "net_qty": m["net_qty"],
+        },
         "key_buyers": r.key_buyers,
         "key_sellers": r.key_sellers,
-    })
+    }
 
-  return {"date": latest_date, "stocks": stocks}
+    if r.net_cr > 0.01:
+      net_buyers.append(item)
+    elif r.net_cr < -0.01:
+      net_sellers.append(item)
+    else:
+      balanced.append(item)
+
+  # Descending order: highest net buying first; highest sell value first for sellers
+  net_buyers.sort(key=lambda x: x["today"]["net_cr"], reverse=True)
+  net_sellers.sort(key=lambda x: x["today"]["sell_cr"], reverse=True)
+  balanced.sort(key=lambda x: x["today"]["buy_cr"], reverse=True)
+
+  return {
+      "date": latest_date_str,
+      "week_from": week_start_str,
+      "net_buyers": net_buyers,
+      "net_sellers": net_sellers,
+      "balanced": balanced,
+  }
 
 
 def summarize_with_gemini(payload: dict) -> str:
@@ -170,18 +229,21 @@ def summarize_with_gemini(payload: dict) -> str:
       "the JSON data below, create a detailed per-stock net buy and sell "
       "report for Telegram.\n\n"
       "Strict Rules:\n"
-      "- Never recalculate, round differently, or invent numbers. Copy "
-      "buy_cr, sell_cr, net_cr, net_qty, deal_type, key_buyers, and "
-      "key_sellers accurately.\n"
-      "- Group stocks under three headings: NET BUYERS (flow_bucket == NET_BUY), "
-      "NET SELLERS (flow_bucket == NET_SELL), and BALANCED / FLAT "
-      "(flow_bucket == BALANCED). Omit any empty group.\n"
-      "- For EVERY stock, output a clean block with:\n"
+      "- Keep the EXACT stock order given in net_buyers, net_sellers, and "
+      "balanced arrays (already sorted in descending order).\n"
+      "- Never recalculate, round differently, or invent numbers. Copy all "
+      "today, week_7d, month_1m, deal_type, key_buyers, and key_sellers "
+      "values accurately.\n"
+      "- Group under NET BUYERS, NET SELLERS, and BALANCED / FLAT (omit empty "
+      "sections).\n"
+      "- For EVERY stock, output:\n"
       "  * SYMBOL [deal_type]\n"
-      "  * Buy: ₹<buy_cr> Cr | Sell: ₹<sell_cr> Cr | Net: ₹<net_cr> Cr\n"
-      "  * Net Qty: <net_qty> shares\n"
-      "  * Key Buyers: <comma-separated list or 'None'>\n"
-      "  * Key Sellers: <comma-separated list or 'None'>\n"
+      "  * Today: Buy ₹<today.buy_cr> Cr | Sell ₹<today.sell_cr> Cr | Net "
+      "₹<today.net_cr> Cr (<today.net_qty> sh)\n"
+      "  * 1W Net: ₹<week_7d.net_cr> Cr (<week_7d.net_qty> sh) | 1M Net: "
+      "₹<month_1m.net_cr> Cr (<month_1m.net_qty> sh)\n"
+      "  * Buyers: <comma-separated key_buyers or 'None'> | Sellers: "
+      "<comma-separated key_sellers or 'None'>\n"
       "- Keep plain/clean text readable on mobile Telegram.\n\n"
       f"JSON Data:\n{json.dumps(payload, indent=2)}"
   )
@@ -231,14 +293,14 @@ def send_telegram(text: str):
 
 
 def main():
-  data = compute_detailed_net_deals(top_n=25)
-  if not data["stocks"]:
+  data = compute_detailed_net_deals(top_n=20)
+  if not (data["net_buyers"] or data["net_sellers"] or data["balanced"]):
     send_telegram(
         "NSE Bulk/Block Deals: No deal records found for the latest session."
     )
     return
   summary = summarize_with_gemini(data)
-  header = f"NSE Detailed Net Buy/Sell Breakdown ({data['date']})\n\n"
+  header = f"NSE Net Buy/Sell Report (Session: {data['date']} | 1W since {data['week_from']} | 1M)\n\n"
   send_telegram(header + summary)
 
 
