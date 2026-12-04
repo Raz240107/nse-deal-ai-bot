@@ -1,0 +1,36 @@
+name: Daily NSE Bulk & Block Deals Digest
+
+on:
+  schedule:
+    # Runs Monday–Friday at 7:00 PM IST (after NSE market close & deal postings)
+    - cron: "0 19 * * 1-5"
+      timezone: "Asia/Kolkata"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  run-digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run NSE deal pipeline and send Telegram digest
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python pipeline.py
