@@ -124,7 +124,9 @@ def _fetch_bse_deals_1m(days_back: int = 31) -> list[pd.DataFrame]:
           "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
       ),
       "Accept": "application/json, text/plain, */*",
-      "Referer": "https://www.bseindia.com/markets/equity/eqreports/bulknblockdeals?flag=1",
+      "Referer": (
+          "https://www.bseindia.com/markets/equity/eqreports/bulknblockdeals?flag=1"
+      ),
   })
 
   try:
@@ -165,6 +167,7 @@ def _fetch_bse_deals_1m(days_back: int = 31) -> list[pd.DataFrame]:
     try:
       resp = session.get(url, params=params, timeout=25)
       if resp.status_code != 200:
+        print(f"[BSE-{dtype}] HTTP status {resp.status_code}")
         continue
       payload = resp.json()
       rows = (
@@ -208,4 +211,71 @@ def _window_net_map(sub_df: pd.DataFrame) -> dict[str, dict]:
 def _top_repeat_clients(
     month_stock_df: pd.DataFrame, side: str, limit: int = 3
 ) -> list[str]:
-  side_
+  side_df = month_stock_df[month_stock_df["side"] == side]
+  if side_df.empty:
+    return []
+  counts = side_df["client_name"].value_counts()
+  formatted = []
+  for client_name, cnt in counts.head(limit).items():
+    if cnt > 1:
+      formatted.append(f"{client_name} ({cnt}x in 1M)")
+    else:
+      formatted.append(client_name)
+  return formatted
+
+
+def _flow_conviction_tag(buy_cr: float, sell_cr: float) -> str:
+  if buy_cr > 0 and sell_cr <= 0.10 * buy_cr:
+    return "ONE_SIDED_BUY"
+  if sell_cr > 0 and buy_cr <= 0.10 * sell_cr:
+    return "ONE_SIDED_SELL"
+  return "TWO_WAY"
+
+
+def compute_detailed_net_deals(top_n: int = 50) -> dict:
+  frames = []
+
+  for fetch_fn, dtype in [
+      (capital_market.bulk_deal_data, "BULK"),
+      (capital_market.block_deals_data, "BLOCK"),
+  ]:
+    try:
+      norm = _normalize(fetch_fn(period="1M"), "NSE", dtype)
+      print(f"[NSE-{dtype}] rows normalized: {len(norm)}")
+      frames.append(norm)
+    except Exception as exc:
+      print(f"[NSE-{dtype}] fetch warning: {exc}")
+
+  bse_frames = _fetch_bse_deals_1m(days_back=31)
+  print(f"[BSE] frames collected: {len(bse_frames)}")
+  frames.extend(bse_frames)
+
+  valid = [f for f in frames if not f.empty]
+  if not valid:
+    return {
+        "date": None,
+        "week_from": None,
+        "net_buyers": [],
+        "net_sellers": [],
+        "balanced": [],
+    }
+
+  df = pd.concat(valid, ignore_index=True)
+  latest_date_str = df["deal_date"].max()
+  latest_dt = datetime.strptime(latest_date_str, "%Y-%m-%d").date()
+  week_start_str = (latest_dt - timedelta(days=7)).strftime("%Y-%m-%d")
+
+  day_df = df[df["deal_date"] == latest_date_str].copy()
+  week_df = df[
+      (df["deal_date"] >= week_start_str) & (df["deal_date"] <= latest_date_str)
+  ].copy()
+  month_df = df[df["deal_date"] <= latest_date_str].copy()
+
+  week_map = _window_net_map(week_df)
+  month_map = _window_net_map(month_df)
+
+  grouped = day_df.groupby("symbol", as_index=False).agg(
+      deal_sources=("source_tag", lambda s: "+".join(sorted(set(s)))),
+      buy_cr=("buy_cr", "sum"),
+      sell_cr=("sell_cr", "sum"),
+      net_cr=("net_cr
