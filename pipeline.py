@@ -114,6 +114,14 @@ def _classify_client(name: str) -> str:
   return "BIG_PLAYER_OTHER"
 
 
+def _candle_color(ret_pct: float) -> str:
+  if ret_pct > 0:
+    return "Green Candle"
+  if ret_pct < 0:
+    return "Red Candle"
+  return "Flat Candle"
+
+
 def _fetch_nse_delivery_history(days_back: int = 35) -> pd.DataFrame:
   """Fetches NSE full bhavcopy with delivery across recent trading sessions."""
   frames = []
@@ -150,8 +158,6 @@ def _fetch_nse_delivery_history(days_back: int = 35) -> pd.DataFrame:
           rename_map[col] = "deliv_qty"
         elif "DELIV_PER" in c or ("% DLY" in c) or ("DELIV" in c and "%" in c):
           rename_map[col] = "deliv_pct"
-        elif "TURNOVER" in c or c == "TTL_TRD_VAL" or c == "TOTTRDVAL":
-          rename_map[col] = "turnover_val"
 
       df = df.rename(columns=rename_map)
       if "series" in df.columns:
@@ -192,7 +198,10 @@ def _fetch_nse_delivery_history(days_back: int = 35) -> pd.DataFrame:
 
       df["deliv_cr"] = (df["deliv_qty"] * df["close_price"]) / 1e7
       df["ret_pct"] = (
-          ((df["close_price"] - df["prev_close"]) / df["prev_close"].replace(0, pd.NA))
+          (
+              (df["close_price"] - df["prev_close"])
+              / df["prev_close"].replace(0, pd.NA)
+          )
           * 100
       ).fillna(0.0)
       df["exchange"] = "NSE"
@@ -458,7 +467,6 @@ def _build_deal_reference_map(
     return {}
 
   win_df = deals_df[deals_df["deal_date"] <= latest_date_str].copy()
-  # Exclude pure HFT/algo names so reference highlights real institutions/big players
   non_hft = win_df[win_df["client_bucket"] != "HFT_ALGO"].copy()
   if non_hft.empty:
     non_hft = win_df.copy()
@@ -482,7 +490,11 @@ def _build_deal_reference_map(
       )
       out = []
       for r in by_client.head(limit).itertuples(index=False):
-        tag = "MF/FII/Inst" if r.client_bucket == "INSTITUTION_MF_FII" else "BigPlayer"
+        tag = (
+            "MF/FII/Inst"
+            if r.client_bucket == "INSTITUTION_MF_FII"
+            else "BigPlayer"
+        )
         span = f"{r.days_count}d/₹{round(r.val_cr, 1)}Cr"
         out.append(f"{r.client_name} [{tag}, {span}]")
       return out
@@ -508,7 +520,6 @@ def compute_delivery_priority_scan(top_n: int = 50) -> dict:
 
   raw_all = pd.concat(parts, ignore_index=True)
 
-  # Combine NSE + BSE per (deal_date, symbol) so dual-listed delivery adds up
   combined = raw_all.groupby(["deal_date", "symbol"], as_index=False).agg(
       exchanges=("exchange", lambda s: "+".join(sorted(set(s)))),
       close_price=("close_price", "max"),
@@ -524,7 +535,9 @@ def compute_delivery_priority_scan(top_n: int = 50) -> dict:
     return {"date": None, "week_from": None, "stocks": []}
 
   latest_date = dates_sorted[-1]
-  week_dates = set(dates_sorted[-5:]) if len(dates_sorted) >= 5 else set(dates_sorted)
+  week_dates = (
+      set(dates_sorted[-5:]) if len(dates_sorted) >= 5 else set(dates_sorted)
+  )
   month_dates = (
       set(dates_sorted[-20:]) if len(dates_sorted) >= 20 else set(dates_sorted)
   )
@@ -541,16 +554,21 @@ def compute_delivery_priority_scan(top_n: int = 50) -> dict:
       continue
     today_row = today_rows.iloc[-1]
 
-    # Minimum liquidity filter so micro/penny junk doesn't crowd top delivery list
     if today_row["deliv_cr"] < 1.0 and today_row["deliv_qty"] <= 0:
       continue
 
     m_grp = grp[grp["deal_date"].isin(month_dates)]
     w_grp = grp[grp["deal_date"].isin(week_dates)]
 
-    avg_deliv_qty_20d = float(m_grp["deliv_qty"].mean()) if not m_grp.empty else 0.0
-    avg_deliv_pct_20d = float(m_grp["deliv_pct"].mean()) if not m_grp.empty else 0.0
-    avg_deliv_cr_20d = float(m_grp["deliv_cr"].mean()) if not m_grp.empty else 0.0
+    avg_deliv_qty_20d = (
+        float(m_grp["deliv_qty"].mean()) if not m_grp.empty else 0.0
+    )
+    avg_deliv_pct_20d = (
+        float(m_grp["deliv_pct"].mean()) if not m_grp.empty else 0.0
+    )
+    avg_deliv_cr_20d = (
+        float(m_grp["deliv_cr"].mean()) if not m_grp.empty else 0.0
+    )
 
     spike_ratio = (
         round(float(today_row["deliv_qty"]) / avg_deliv_qty_20d, 2)
@@ -567,26 +585,24 @@ def compute_delivery_priority_scan(top_n: int = 50) -> dict:
     deliv_qty_1m = int(round(float(m_grp["deliv_qty"].sum())))
 
     deliv_pct_1d = round(float(today_row["deliv_pct"]), 1)
-    deliv_pct_1w = round(float(w_grp["deliv_pct"].mean()), 1) if not w_grp.empty else deliv_pct_1d
-    deliv_pct_1m = round(float(m_grp["deliv_pct"].mean()), 1) if not m_grp.empty else deliv_pct_1d
+    deliv_pct_1w = (
+        round(float(w_grp["deliv_pct"].mean()), 1)
+        if not w_grp.empty
+        else deliv_pct_1d
+    )
+    deliv_pct_1m = (
+        round(float(m_grp["deliv_pct"].mean()), 1)
+        if not m_grp.empty
+        else deliv_pct_1d
+    )
 
     ret_1d = round(float(today_row["ret_pct"]), 2)
     ret_1w = round(float(w_grp["ret_pct"].sum()), 2)
     ret_1m = round(float(m_grp["ret_pct"].sum()), 2)
 
-    # Primary sort key: descending delivery strength (combines 1D & 1W/1M delivery value + spike)
     delivery_rank_score = (
-        deliv_cr_1d
-        + (0.35 * deliv_cr_1w)
-        + (0.10 * deliv_cr_1m)
+        deliv_cr_1d + (0.35 * deliv_cr_1w) + (0.10 * deliv_cr_1m)
     ) * max(0.5, min(spike_ratio, 5.0))
-
-    if ret_1d > 0.2 and spike_ratio >= 1.3:
-      flow_signal = "DELIVERY_ACCUMULATION"
-    elif ret_1d < -0.2 and spike_ratio >= 1.3:
-      flow_signal = "DELIVERY_DISTRIBUTION"
-    else:
-      flow_signal = "STEADY_DELIVERY"
 
     ref = deal_ref.get(
         sym,
@@ -602,7 +618,9 @@ def compute_delivery_priority_scan(top_n: int = 50) -> dict:
     records.append({
         "symbol": sym,
         "exchanges": today_row["exchanges"],
-        "flow_signal": flow_signal,
+        "candle_1d": _candle_color(ret_1d),
+        "candle_1w": _candle_color(ret_1w),
+        "candle_1m": _candle_color(ret_1m),
         "delivery_rank_score": round(delivery_rank_score, 2),
         "close_price": round(float(today_row["close_price"]), 2),
         "delivery_cr": {
@@ -648,15 +666,15 @@ def summarize_with_gemini(payload: dict) -> str:
       "Strict Rules:\n"
       "- Keep the EXACT stock order in `stocks` (highest delivery priority first).\n"
       "- Do NOT invent or alter numbers. Copy values faithfully.\n"
+      "- Do NOT add skip/wait/hold/buy verdicts or interpretation labels.\n"
+      "- Report candle color plainly using `candle_1d`, `candle_1w`, and `candle_1m`.\n"
       "- Treat `block_deal_reference` strictly as secondary reference context "
-      "showing named MFs, FIIs, or big players accumulating/selling over 1W/1M.\n"
-      "- If `ref_buyers_1m` or `ref_buyers_1w` has names, highlight them clearly "
-      "as long-term/swing accumulators; if empty, write 'None disclosed in bulk/block'.\n"
+      "showing named MFs, FIIs, or big players over 1W/1M.\n"
       "- For EVERY stock, output compact mobile-friendly lines:\n"
-      "  * #RANK SYMBOL [exchanges | flow_signal | CMP ₹<close_price>]\n"
+      "  * #RANK SYMBOL [exchanges | 1D: <candle_1d>, 1W: <candle_1w>, 1M: <candle_1m> | CMP ₹<close_price>]\n"
       "  * Delivery ₹Cr: 1D ₹<delivery_cr.today_1d> Cr | 1W ₹<delivery_cr.week_1w> Cr | 1M ₹<delivery_cr.month_1m> Cr (20D Avg ₹<delivery_cr.avg_20d> Cr)\n"
       "  * Deliv % & Spike: 1D <delivery_pct.today_1d>% | 1W <delivery_pct.week_1w>% | 1M <delivery_pct.month_1m>% (20D Avg <delivery_pct.avg_20d>%) | Spike <delivery_qty.spike_vs_20d_avg>x\n"
-      "  * Price %: 1D <price_change_pct.today_1d>% | 1W <price_change_pct.week_1w>% | 1M <price_change_pct.month_1m>%\n"
+      "  * Price %: 1D <price_change_pct.today_1d>% (<candle_1d>) | 1W <price_change_pct.week_1w>% (<candle_1w>) | 1M <price_change_pct.month_1m>% (<candle_1m>)\n"
       "  * Block/Bulk Ref (1W/1M): Buyers: <ref_buyers_1m or 'None disclosed in bulk/block'> | Sellers: <ref_sellers_1m or 'None disclosed in bulk/block'>\n\n"
       f"JSON Data:\n{json.dumps(payload, indent=2)}"
   )
