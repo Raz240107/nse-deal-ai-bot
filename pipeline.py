@@ -278,4 +278,153 @@ def compute_detailed_net_deals(top_n: int = 50) -> dict:
       deal_sources=("source_tag", lambda s: "+".join(sorted(set(s)))),
       buy_cr=("buy_cr", "sum"),
       sell_cr=("sell_cr", "sum"),
-      net_cr=("net_cr
+      net_cr=("net_cr", "sum"),
+      net_qty=("net_qty", "sum"),
+  )
+
+  grouped["abs_net"] = grouped["net_cr"].abs()
+  grouped = grouped.sort_values("abs_net", ascending=False).head(top_n)
+
+  net_buyers = []
+  net_sellers = []
+  balanced = []
+
+  for r in grouped.itertuples(index=False):
+    w = week_map.get(
+        r.symbol,
+        {
+            "buy_cr": 0.0,
+            "sell_cr": 0.0,
+            "net_cr": 0.0,
+            "net_qty": 0,
+            "active_days": 0,
+        },
+    )
+    m = month_map.get(
+        r.symbol,
+        {
+            "buy_cr": 0.0,
+            "sell_cr": 0.0,
+            "net_cr": 0.0,
+            "net_qty": 0,
+            "active_days": 0,
+        },
+    )
+
+    m_stock_df = month_df[month_df["symbol"] == r.symbol]
+    repeat_buyers = _top_repeat_clients(m_stock_df, "BUY", limit=3)
+    repeat_sellers = _top_repeat_clients(m_stock_df, "SELL", limit=3)
+    conviction = _flow_conviction_tag(r.buy_cr, r.sell_cr)
+
+    item = {
+        "symbol": r.symbol,
+        "deal_sources": r.deal_sources,
+        "conviction": conviction,
+        "active_days_1w": w["active_days"],
+        "active_days_1m": m["active_days"],
+        "today": {
+            "buy_cr": round(r.buy_cr, 2),
+            "sell_cr": round(r.sell_cr, 2),
+            "net_cr": round(r.net_cr, 2),
+            "net_qty": int(round(r.net_qty)),
+        },
+        "week_7d": {
+            "net_cr": w["net_cr"],
+            "net_qty": w["net_qty"],
+        },
+        "month_1m": {
+            "net_cr": m["net_cr"],
+            "net_qty": m["net_qty"],
+        },
+        "key_buyers_1m": repeat_buyers,
+        "key_sellers_1m": repeat_sellers,
+    }
+
+    if r.net_cr > 0.01:
+      net_buyers.append(item)
+    elif r.net_cr < -0.01:
+      net_sellers.append(item)
+    else:
+      balanced.append(item)
+
+  net_buyers.sort(key=lambda x: x["today"]["net_cr"], reverse=True)
+  net_sellers.sort(key=lambda x: x["today"]["sell_cr"], reverse=True)
+  balanced.sort(key=lambda x: x["today"]["buy_cr"], reverse=True)
+
+  return {
+      "date": latest_date_str,
+      "week_from": week_start_str,
+      "net_buyers": net_buyers,
+      "net_sellers": net_sellers,
+      "balanced": balanced,
+  }
+
+
+def summarize_with_gemini(payload: dict) -> str:
+  client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+  prompt = (
+      "You are a structured Indian equity market data formatter for a swing "
+      "trader. Using ONLY the JSON data below, create a detailed per-stock "
+      "net buy and sell report for Telegram.\n\n"
+      "Strict Rules:\n"
+      "- Keep the EXACT stock order given in net_buyers, net_sellers, and "
+      "balanced arrays (already sorted in descending order).\n"
+      "- Never recalculate, round differently, or invent numbers. Copy all "
+      "today, week_7d, month_1m, active_days_1w, active_days_1m, "
+      "deal_sources, conviction, key_buyers_1m, and key_sellers_1m values "
+      "accurately.\n"
+      "- Group under NET BUYERS, NET SELLERS, and BALANCED / FLAT (omit empty "
+      "sections).\n"
+      "- For EVERY stock, output:\n"
+      "  * SYMBOL [deal_sources | conviction | Days: 1W=<active_days_1w>, "
+      "1M=<active_days_1m>]\n"
+      "  * Today: Buy ₹<today.buy_cr> Cr | Sell ₹<today.sell_cr> Cr | Net "
+      "₹<today.net_cr> Cr (<today.net_qty> sh)\n"
+      "  * 1W Net: ₹<week_7d.net_cr> Cr (<week_7d.net_qty> sh) | 1M Net: "
+      "₹<month_1m.net_cr> Cr (<month_1m.net_qty> sh)\n"
+      "  * 1M Buyers: <comma-separated key_buyers_1m or 'None'> | 1M Sellers: "
+      "<comma-separated key_sellers_1m or 'None'>\n"
+      "- Keep plain/clean text readable on mobile Telegram.\n\n"
+      f"JSON Data:\n{json.dumps(payload, indent=2)}"
+  )
+
+  models_to_try = [
+      "gemini-3.8-flash",
+      "gemini-4-hydrogen",
+      "gemini-3.5-flash-lite",
+  ]
+  last_err = None
+
+  for model_name in models_to_try:
+    for attempt in range(3):
+      try:
+        resp = client.models.generate_content(
+            model=model_name,
+            contents=prompt,
+        )
+        text = (resp.text or "").strip()
+        if text:
+          print(f"Formatted report using model: {model_name}")
+          return text
+      except errors.ServerError as exc:
+        last_err = exc
+        print(
+            f"[Gemini] {model_name} attempt {attempt + 1} server error"
+            f" ({exc.code}): {exc}"
+        )
+        if exc.code == 503 and attempt < 2:
+          time.sleep(2 * (attempt + 1))
+          continue
+        break
+      except Exception as exc:
+        last_err = exc
+        print(f"[Gemini] {model_name} attempt {attempt + 1} error: {exc}")
+        break
+
+  raise RuntimeError(
+      f"All Gemini models failed after retries. Last error: {last_err}"
+  )
+
+
+def send_telegram(text: str):
+  token = os.environ.
