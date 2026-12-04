@@ -33,7 +33,9 @@ def _parse_deal_dates(series: pd.Series) -> pd.Series:
   )
 
 
-def _normalize(raw_df: pd.DataFrame, deal_type: str) -> pd.DataFrame:
+def _normalize(
+    raw_df: pd.DataFrame, exchange: str, deal_type: str
+) -> pd.DataFrame:
   if raw_df is None or raw_df.empty:
     return pd.DataFrame()
 
@@ -43,15 +45,17 @@ def _normalize(raw_df: pd.DataFrame, deal_type: str) -> pd.DataFrame:
     c = col.strip().lower()
     if "date" in c:
       rename_map[col] = "deal_date"
-    elif "symbol" in c:
+    elif any(k in c for k in ("symbol", "scrip id", "scrip_id", "security id")):
       rename_map[col] = "symbol"
     elif "client" in c:
       rename_map[col] = "client_name"
-    elif any(k in c for k in ("buy", "sell", "type", "action")):
+    elif any(
+        k in c for k in ("buy/sell", "buy / sell", "side", "type", "action")
+    ):
       rename_map[col] = "side"
-    elif "qty" in c or "quantity" in c:
+    elif any(k in c for k in ("qty", "quantity")):
       rename_map[col] = "qty"
-    elif "price" in c or "rate" in c:
+    elif any(k in c for k in ("price", "rate", "wght. avg")):
       rename_map[col] = "price"
 
   df = df.rename(columns=rename_map)
@@ -63,7 +67,10 @@ def _normalize(raw_df: pd.DataFrame, deal_type: str) -> pd.DataFrame:
   df = df.dropna(subset=["deal_date", "symbol"])
 
   df["symbol"] = df["symbol"].astype(str).str.strip().str.upper()
-  df["deal_type"] = deal_type
+  df = df[df["symbol"] != ""]
+  df["exchange"] = exchange.upper()
+  df["deal_type"] = deal_type.upper()
+  df["source_tag"] = f"{exchange.upper()}-{deal_type.upper()}"
   df["client_name"] = (
       df["client_name"].astype(str).str.split().str.join(" ").str.upper()
   )
@@ -72,8 +79,15 @@ def _normalize(raw_df: pd.DataFrame, deal_type: str) -> pd.DataFrame:
       .astype(str)
       .str.strip()
       .str.upper()
-      .map(lambda x: "BUY" if "BUY" in x else ("SELL" if "SELL" in x else x))
+      .map(
+          lambda x: (
+              "BUY"
+              if x in ("B", "BUY") or "BUY" in x
+              else ("SELL" if x in ("S", "SELL") or "SELL" in x else x)
+          )
+      )
   )
+  df = df[df["side"].isin(["BUY", "SELL"])]
   df["qty"] = _clean_num(df["qty"])
   df["price"] = _clean_num(df["price"])
   df["val_cr"] = (df["qty"] * df["price"]) / 1e7
@@ -84,7 +98,9 @@ def _normalize(raw_df: pd.DataFrame, deal_type: str) -> pd.DataFrame:
   return df[[
       "deal_date",
       "symbol",
+      "exchange",
       "deal_type",
+      "source_tag",
       "client_name",
       "side",
       "qty",
@@ -94,6 +110,80 @@ def _normalize(raw_df: pd.DataFrame, deal_type: str) -> pd.DataFrame:
       "net_cr",
       "net_qty",
   ]]
+
+
+def _fetch_bse_deals_1m(days_back: int = 31) -> list[pd.DataFrame]:
+  """Fetches BSE bulk and block deals across recent days using BSE API/report endpoints."""
+  results = []
+  end_dt = datetime.now().date()
+  start_dt = end_dt - timedelta(days=days_back)
+
+  session = requests.Session()
+  session.headers.update({
+      "User-Agent": (
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+          "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+      ),
+      "Accept": "application/json, text/plain, */*",
+      "Referer": "https://www.bseindia.com/markets/equity/eqreports/bulknblockdeals?flag=1",
+  })
+
+  # Warm up session cookies on BSE reports page
+  try:
+    session.get(
+        "https://www.bseindia.com/markets/equity/eqreports/bulknblockdeals?flag=1",
+        timeout=20,
+    )
+  except Exception:
+    pass
+
+  # Try range / batch BSE API query first
+  from_str = start_dt.strftime("%Y%m%d")
+  to_str = end_dt.strftime("%Y%m%d")
+
+  endpoints = [
+      (
+          "https://api.bseindia.com/BseIndiaAPI/api/BulkDeal/w",
+          {
+              "fromdate": from_str,
+              "todate": to_str,
+              "scripcode": "",
+              "segment": "C",
+          },
+          "BULK",
+      ),
+      (
+          "https://api.bseindia.com/BseIndiaAPI/api/BlockDeal/w",
+          {
+              "fromdate": from_str,
+              "todate": to_str,
+              "scripcode": "",
+              "segment": "C",
+          },
+          "BLOCK",
+      ),
+  ]
+
+  for url, params, dtype in endpoints:
+    try:
+      resp = session.get(url, params=params, timeout=25)
+      if resp.status_code != 200:
+        continue
+      payload = resp.json()
+      rows = (
+          payload.get("Table")
+          or payload.get("Data")
+          or (payload if isinstance(payload, list) else [])
+      )
+      if rows:
+        raw_df = pd.DataFrame(rows)
+        norm_df = _normalize(raw_df, "BSE", dtype)
+        if not norm_df.empty:
+          results.append(norm_df)
+    except Exception as exc:
+      print(f"[BSE-{dtype}] fetch warning: {exc}")
+
+  return results
 
 
 def _window_net_map(sub_df: pd.DataFrame) -> dict[str, dict]:
@@ -142,16 +232,21 @@ def _flow_conviction_tag(buy_cr: float, sell_cr: float) -> str:
   return "TWO_WAY"
 
 
-def compute_detailed_net_deals(top_n: int = 20) -> dict:
+def compute_detailed_net_deals(top_n: int = 50) -> dict:
   frames = []
+
+  # NSE Bulk & Block deals via nselib
   for fetch_fn, dtype in [
       (capital_market.bulk_deal_data, "BULK"),
       (capital_market.block_deals_data, "BLOCK"),
   ]:
     try:
-      frames.append(_normalize(fetch_fn(period="1M"), dtype))
+      frames.append(_normalize(fetch_fn(period="1M"), "NSE", dtype))
     except Exception as exc:
-      print(f"[{dtype}] fetch warning: {exc}")
+      print(f"[NSE-{dtype}] fetch warning: {exc}")
+
+  # BSE Bulk & Block deals
+  frames.extend(_fetch_bse_deals_1m(days_back=31))
 
   valid = [f for f in frames if not f.empty]
   if not valid:
@@ -172,7 +267,7 @@ def compute_detailed_net_deals(top_n: int = 20) -> dict:
   month_map = _window_net_map(month_df)
 
   grouped = day_df.groupby("symbol", as_index=False).agg(
-      deal_type=("deal_type", lambda s: "+".join(sorted(set(s)))),
+      deal_sources=("source_tag", lambda s: "+".join(sorted(set(s)))),
       buy_cr=("buy_cr", "sum"),
       sell_cr=("sell_cr", "sum"),
       net_cr=("net_cr", "sum"),
@@ -215,131 +310,6 @@ def compute_detailed_net_deals(top_n: int = 20) -> dict:
 
     item = {
         "symbol": r.symbol,
-        "deal_type": r.deal_type,
+        "deal_sources": r.deal_sources,
         "conviction": conviction,
-        "active_days_1w": w["active_days"],
-        "active_days_1m": m["active_days"],
-        "today": {
-            "buy_cr": round(r.buy_cr, 2),
-            "sell_cr": round(r.sell_cr, 2),
-            "net_cr": round(r.net_cr, 2),
-            "net_qty": int(round(r.net_qty)),
-        },
-        "week_7d": {
-            "net_cr": w["net_cr"],
-            "net_qty": w["net_qty"],
-        },
-        "month_1m": {
-            "net_cr": m["net_cr"],
-            "net_qty": m["net_qty"],
-        },
-        "key_buyers_1m": repeat_buyers,
-        "key_sellers_1m": repeat_sellers,
-    }
-
-    if r.net_cr > 0.01:
-      net_buyers.append(item)
-    elif r.net_cr < -0.01:
-      net_sellers.append(item)
-    else:
-      balanced.append(item)
-
-  # Descending order: highest net buying first; highest sell value first for sellers
-  net_buyers.sort(key=lambda x: x["today"]["net_cr"], reverse=True)
-  net_sellers.sort(key=lambda x: x["today"]["sell_cr"], reverse=True)
-  balanced.sort(key=lambda x: x["today"]["buy_cr"], reverse=True)
-
-  return {
-      "date": latest_date_str,
-      "week_from": week_start_str,
-      "net_buyers": net_buyers,
-      "net_sellers": net_sellers,
-      "balanced": balanced,
-  }
-
-
-def summarize_with_gemini(payload: dict) -> str:
-  client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-  prompt = (
-      "You are a structured Indian equity market data formatter for a swing "
-      "trader. Using ONLY the JSON data below, create a detailed per-stock "
-      "net buy and sell report for Telegram.\n\n"
-      "Strict Rules:\n"
-      "- Keep the EXACT stock order given in net_buyers, net_sellers, and "
-      "balanced arrays (already sorted in descending order).\n"
-      "- Never recalculate, round differently, or invent numbers. Copy all "
-      "today, week_7d, month_1m, active_days_1w, active_days_1m, deal_type, "
-      "conviction, key_buyers_1m, and key_sellers_1m values accurately.\n"
-      "- Group under NET BUYERS, NET SELLERS, and BALANCED / FLAT (omit empty "
-      "sections).\n"
-      "- For EVERY stock, output:\n"
-      "  * SYMBOL [deal_type | conviction | Days: 1W=<active_days_1w>, "
-      "1M=<active_days_1m>]\n"
-      "  * Today: Buy ₹<today.buy_cr> Cr | Sell ₹<today.sell_cr> Cr | Net "
-      "₹<today.net_cr> Cr (<today.net_qty> sh)\n"
-      "  * 1W Net: ₹<week_7d.net_cr> Cr (<week_7d.net_qty> sh) | 1M Net: "
-      "₹<month_1m.net_cr> Cr (<month_1m.net_qty> sh)\n"
-      "  * 1M Buyers: <comma-separated key_buyers_1m or 'None'> | 1M Sellers: "
-      "<comma-separated key_sellers_1m or 'None'>\n"
-      "- Keep plain/clean text readable on mobile Telegram.\n\n"
-      f"JSON Data:\n{json.dumps(payload, indent=2)}"
-  )
-
-  models_to_try = [
-      "gemini-3.8-flash",
-      "gemini-4-hydrogen",
-      "gemini-3.5-flash-lite",
-  ]
-  last_err = None
-
-  for model_name in models_to_try:
-    for attempt in range(3):
-      try:
-        resp = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-        )
-        text = (resp.text or "").strip()
-        if text:
-          return text
-      except errors.ServerError as exc:
-        last_err = exc
-        if exc.code == 503 and attempt < 2:
-          time.sleep(2 * (attempt + 1))
-          continue
-        break
-      except Exception as exc:
-        last_err = exc
-        break
-
-  raise RuntimeError(
-      f"All Gemini models failed after retries. Last error: {last_err}"
-  )
-
-
-def send_telegram(text: str):
-  token = os.environ["TELEGRAM_BOT_TOKEN"]
-  chat_id = os.environ["TELEGRAM_CHAT_ID"]
-  url = f"https://api.telegram.org/bot{token}/sendMessage"
-  for i in range(0, len(text), 4000):
-    chunk = text[i : i + 4000]
-    r = requests.post(
-        url, json={"chat_id": chat_id, "text": chunk}, timeout=30
-    )
-    r.raise_for_status()
-
-
-def main():
-  data = compute_detailed_net_deals(top_n=20)
-  if not (data["net_buyers"] or data["net_sellers"] or data["balanced"]):
-    send_telegram(
-        "NSE Bulk/Block Deals: No deal records found for the latest session."
-    )
-    return
-  summary = summarize_with_gemini(data)
-  header = f"NSE Swing Deal Footprint (Session: {data['date']} | 1W since {data['week_from']} | 1M)\n\n"
-  send_telegram(header + summary)
-
-
-if __name__ == "__main__":
-  main()
+        "active_days_1w": w
