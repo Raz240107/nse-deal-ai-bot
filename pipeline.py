@@ -104,6 +104,7 @@ def _window_net_map(sub_df: pd.DataFrame) -> dict[str, dict]:
       net_qty=("net_qty", "sum"),
       buy_cr=("buy_cr", "sum"),
       sell_cr=("sell_cr", "sum"),
+      active_days=("deal_date", "nunique"),
   )
   return {
       r.symbol: {
@@ -111,9 +112,34 @@ def _window_net_map(sub_df: pd.DataFrame) -> dict[str, dict]:
           "sell_cr": round(r.sell_cr, 2),
           "net_cr": round(r.net_cr, 2),
           "net_qty": int(round(r.net_qty)),
+          "active_days": int(r.active_days),
       }
       for r in agg.itertuples(index=False)
   }
+
+
+def _top_repeat_clients(
+    month_stock_df: pd.DataFrame, side: str, limit: int = 3
+) -> list[str]:
+  side_df = month_stock_df[month_stock_df["side"] == side]
+  if side_df.empty:
+    return []
+  counts = side_df["client_name"].value_counts()
+  formatted = []
+  for client_name, cnt in counts.head(limit).items():
+    if cnt > 1:
+      formatted.append(f"{client_name} ({cnt}x in 1M)")
+    else:
+      formatted.append(client_name)
+  return formatted
+
+
+def _flow_conviction_tag(buy_cr: float, sell_cr: float) -> str:
+  if buy_cr > 0 and sell_cr <= 0.10 * buy_cr:
+    return "ONE_SIDED_BUY"
+  if sell_cr > 0 and buy_cr <= 0.10 * sell_cr:
+    return "ONE_SIDED_SELL"
+  return "TWO_WAY"
 
 
 def compute_detailed_net_deals(top_n: int = 20) -> dict:
@@ -151,18 +177,6 @@ def compute_detailed_net_deals(top_n: int = 20) -> dict:
       sell_cr=("sell_cr", "sum"),
       net_cr=("net_cr", "sum"),
       net_qty=("net_qty", "sum"),
-      key_buyers=(
-          "client_name",
-          lambda s: list(
-              dict.fromkeys(s[day_df.loc[s.index, "side"] == "BUY"])
-          )[:3],
-      ),
-      key_sellers=(
-          "client_name",
-          lambda s: list(
-              dict.fromkeys(s[day_df.loc[s.index, "side"] == "SELL"])
-          )[:3],
-      ),
   )
 
   grouped["abs_net"] = grouped["net_cr"].abs()
@@ -174,15 +188,37 @@ def compute_detailed_net_deals(top_n: int = 20) -> dict:
 
   for r in grouped.itertuples(index=False):
     w = week_map.get(
-        r.symbol, {"buy_cr": 0.0, "sell_cr": 0.0, "net_cr": 0.0, "net_qty": 0}
+        r.symbol,
+        {
+            "buy_cr": 0.0,
+            "sell_cr": 0.0,
+            "net_cr": 0.0,
+            "net_qty": 0,
+            "active_days": 0,
+        },
     )
     m = month_map.get(
-        r.symbol, {"buy_cr": 0.0, "sell_cr": 0.0, "net_cr": 0.0, "net_qty": 0}
+        r.symbol,
+        {
+            "buy_cr": 0.0,
+            "sell_cr": 0.0,
+            "net_cr": 0.0,
+            "net_qty": 0,
+            "active_days": 0,
+        },
     )
+
+    m_stock_df = month_df[month_df["symbol"] == r.symbol]
+    repeat_buyers = _top_repeat_clients(m_stock_df, "BUY", limit=3)
+    repeat_sellers = _top_repeat_clients(m_stock_df, "SELL", limit=3)
+    conviction = _flow_conviction_tag(r.buy_cr, r.sell_cr)
 
     item = {
         "symbol": r.symbol,
         "deal_type": r.deal_type,
+        "conviction": conviction,
+        "active_days_1w": w["active_days"],
+        "active_days_1m": m["active_days"],
         "today": {
             "buy_cr": round(r.buy_cr, 2),
             "sell_cr": round(r.sell_cr, 2),
@@ -197,8 +233,8 @@ def compute_detailed_net_deals(top_n: int = 20) -> dict:
             "net_cr": m["net_cr"],
             "net_qty": m["net_qty"],
         },
-        "key_buyers": r.key_buyers,
-        "key_sellers": r.key_sellers,
+        "key_buyers_1m": repeat_buyers,
+        "key_sellers_1m": repeat_sellers,
     }
 
     if r.net_cr > 0.01:
@@ -225,25 +261,26 @@ def compute_detailed_net_deals(top_n: int = 20) -> dict:
 def summarize_with_gemini(payload: dict) -> str:
   client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
   prompt = (
-      "You are a structured Indian equity market data formatter. Using ONLY "
-      "the JSON data below, create a detailed per-stock net buy and sell "
-      "report for Telegram.\n\n"
+      "You are a structured Indian equity market data formatter for a swing "
+      "trader. Using ONLY the JSON data below, create a detailed per-stock "
+      "net buy and sell report for Telegram.\n\n"
       "Strict Rules:\n"
       "- Keep the EXACT stock order given in net_buyers, net_sellers, and "
       "balanced arrays (already sorted in descending order).\n"
       "- Never recalculate, round differently, or invent numbers. Copy all "
-      "today, week_7d, month_1m, deal_type, key_buyers, and key_sellers "
-      "values accurately.\n"
+      "today, week_7d, month_1m, active_days_1w, active_days_1m, deal_type, "
+      "conviction, key_buyers_1m, and key_sellers_1m values accurately.\n"
       "- Group under NET BUYERS, NET SELLERS, and BALANCED / FLAT (omit empty "
       "sections).\n"
       "- For EVERY stock, output:\n"
-      "  * SYMBOL [deal_type]\n"
+      "  * SYMBOL [deal_type | conviction | Days: 1W=<active_days_1w>, "
+      "1M=<active_days_1m>]\n"
       "  * Today: Buy ₹<today.buy_cr> Cr | Sell ₹<today.sell_cr> Cr | Net "
       "₹<today.net_cr> Cr (<today.net_qty> sh)\n"
       "  * 1W Net: ₹<week_7d.net_cr> Cr (<week_7d.net_qty> sh) | 1M Net: "
       "₹<month_1m.net_cr> Cr (<month_1m.net_qty> sh)\n"
-      "  * Buyers: <comma-separated key_buyers or 'None'> | Sellers: "
-      "<comma-separated key_sellers or 'None'>\n"
+      "  * 1M Buyers: <comma-separated key_buyers_1m or 'None'> | 1M Sellers: "
+      "<comma-separated key_sellers_1m or 'None'>\n"
       "- Keep plain/clean text readable on mobile Telegram.\n\n"
       f"JSON Data:\n{json.dumps(payload, indent=2)}"
   )
@@ -300,7 +337,7 @@ def main():
     )
     return
   summary = summarize_with_gemini(data)
-  header = f"NSE Net Buy/Sell Report (Session: {data['date']} | 1W since {data['week_from']} | 1M)\n\n"
+  header = f"NSE Swing Deal Footprint (Session: {data['date']} | 1W since {data['week_from']} | 1M)\n\n"
   send_telegram(header + summary)
 
 
