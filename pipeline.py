@@ -22,10 +22,10 @@ def _parse_deal_dates(series: pd.Series) -> pd.Series:
   for fmt in ("%d-%b-%Y", "%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d"):
     parsed = pd.to_datetime(cleaned, format=fmt, errors="coerce")
     if parsed.notna().sum() > 0:
-      remaining = parsed.isna()
-      if remaining.any():
-        parsed.loc[remaining] = pd.to_datetime(
-            cleaned.loc[remaining], dayfirst=True, errors="coerce"
+      rem = parsed.isna()
+      if rem.any():
+        parsed.loc[rem] = pd.to_datetime(
+            cleaned.loc[rem], dayfirst=True, errors="coerce"
         )
       return parsed.dt.strftime("%Y-%m-%d")
   return pd.to_datetime(cleaned, dayfirst=True, errors="coerce").dt.strftime(
@@ -59,13 +59,13 @@ def _normalize(
       rename_map[col] = "price"
 
   df = df.rename(columns=rename_map)
-  required = {"deal_date", "symbol", "client_name", "side", "qty", "price"}
-  if not required.issubset(df.columns):
+  if not {"deal_date", "symbol", "client_name", "side", "qty", "price"}.issubset(
+      df.columns
+  ):
     return pd.DataFrame()
 
   df["deal_date"] = _parse_deal_dates(df["deal_date"])
   df = df.dropna(subset=["deal_date", "symbol"])
-
   df["symbol"] = df["symbol"].astype(str).str.strip().str.upper()
   df = df[df["symbol"] != ""]
   df["exchange"] = exchange.upper()
@@ -128,7 +128,6 @@ def _fetch_bse_deals_1m(days_back: int = 31) -> list[pd.DataFrame]:
           "https://www.bseindia.com/markets/equity/eqreports/bulknblockdeals?flag=1"
       ),
   })
-
   try:
     session.get(
         "https://www.bseindia.com/markets/equity/eqreports/bulknblockdeals?flag=1",
@@ -139,7 +138,6 @@ def _fetch_bse_deals_1m(days_back: int = 31) -> list[pd.DataFrame]:
 
   from_str = start_dt.strftime("%Y%m%d")
   to_str = end_dt.strftime("%Y%m%d")
-
   endpoints = [
       (
           "https://api.bseindia.com/BseIndiaAPI/api/BulkDeal/w",
@@ -167,7 +165,7 @@ def _fetch_bse_deals_1m(days_back: int = 31) -> list[pd.DataFrame]:
     try:
       resp = session.get(url, params=params, timeout=25)
       if resp.status_code != 200:
-        print(f"[BSE-{dtype}] HTTP status {resp.status_code}")
+        print(f"[BSE-{dtype}] HTTP {resp.status_code}")
         continue
       payload = resp.json()
       rows = (
@@ -176,8 +174,7 @@ def _fetch_bse_deals_1m(days_back: int = 31) -> list[pd.DataFrame]:
           or (payload if isinstance(payload, list) else [])
       )
       if rows:
-        raw_df = pd.DataFrame(rows)
-        norm_df = _normalize(raw_df, "BSE", dtype)
+        norm_df = _normalize(pd.DataFrame(rows), "BSE", dtype)
         if not norm_df.empty:
           results.append(norm_df)
     except Exception as exc:
@@ -215,13 +212,10 @@ def _top_repeat_clients(
   if side_df.empty:
     return []
   counts = side_df["client_name"].value_counts()
-  formatted = []
-  for client_name, cnt in counts.head(limit).items():
-    if cnt > 1:
-      formatted.append(f"{client_name} ({cnt}x in 1M)")
-    else:
-      formatted.append(client_name)
-  return formatted
+  return [
+      f"{client} ({cnt}x in 1M)" if cnt > 1 else client
+      for client, cnt in counts.head(limit).items()
+  ]
 
 
 def _flow_conviction_tag(buy_cr: float, sell_cr: float) -> str:
@@ -234,7 +228,6 @@ def _flow_conviction_tag(buy_cr: float, sell_cr: float) -> str:
 
 def compute_detailed_net_deals(top_n: int = 50) -> dict:
   frames = []
-
   for fetch_fn, dtype in [
       (capital_market.bulk_deal_data, "BULK"),
       (capital_market.block_deals_data, "BLOCK"),
@@ -281,45 +274,27 @@ def compute_detailed_net_deals(top_n: int = 50) -> dict:
       net_cr=("net_cr", "sum"),
       net_qty=("net_qty", "sum"),
   )
-
   grouped["abs_net"] = grouped["net_cr"].abs()
   grouped = grouped.sort_values("abs_net", ascending=False).head(top_n)
 
-  net_buyers = []
-  net_sellers = []
-  balanced = []
+  empty_win = {
+      "buy_cr": 0.0,
+      "sell_cr": 0.0,
+      "net_cr": 0.0,
+      "net_qty": 0,
+      "active_days": 0,
+  }
+  net_buyers, net_sellers, balanced = [], [], []
 
   for r in grouped.itertuples(index=False):
-    w = week_map.get(
-        r.symbol,
-        {
-            "buy_cr": 0.0,
-            "sell_cr": 0.0,
-            "net_cr": 0.0,
-            "net_qty": 0,
-            "active_days": 0,
-        },
-    )
-    m = month_map.get(
-        r.symbol,
-        {
-            "buy_cr": 0.0,
-            "sell_cr": 0.0,
-            "net_cr": 0.0,
-            "net_qty": 0,
-            "active_days": 0,
-        },
-    )
-
+    w = week_map.get(r.symbol, empty_win)
+    m = month_map.get(r.symbol, empty_win)
     m_stock_df = month_df[month_df["symbol"] == r.symbol]
-    repeat_buyers = _top_repeat_clients(m_stock_df, "BUY", limit=3)
-    repeat_sellers = _top_repeat_clients(m_stock_df, "SELL", limit=3)
-    conviction = _flow_conviction_tag(r.buy_cr, r.sell_cr)
 
     item = {
         "symbol": r.symbol,
         "deal_sources": r.deal_sources,
-        "conviction": conviction,
+        "conviction": _flow_conviction_tag(r.buy_cr, r.sell_cr),
         "active_days_1w": w["active_days"],
         "active_days_1m": m["active_days"],
         "today": {
@@ -328,16 +303,10 @@ def compute_detailed_net_deals(top_n: int = 50) -> dict:
             "net_cr": round(r.net_cr, 2),
             "net_qty": int(round(r.net_qty)),
         },
-        "week_7d": {
-            "net_cr": w["net_cr"],
-            "net_qty": w["net_qty"],
-        },
-        "month_1m": {
-            "net_cr": m["net_cr"],
-            "net_qty": m["net_qty"],
-        },
-        "key_buyers_1m": repeat_buyers,
-        "key_sellers_1m": repeat_sellers,
+        "week_7d": {"net_cr": w["net_cr"], "net_qty": w["net_qty"]},
+        "month_1m": {"net_cr": m["net_cr"], "net_qty": m["net_qty"]},
+        "key_buyers_1m": _top_repeat_clients(m_stock_df, "BUY", limit=3),
+        "key_sellers_1m": _top_repeat_clients(m_stock_df, "SELL", limit=3),
     }
 
     if r.net_cr > 0.01:
@@ -398,20 +367,14 @@ def summarize_with_gemini(payload: dict) -> str:
   for model_name in models_to_try:
     for attempt in range(3):
       try:
-        resp = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-        )
+        resp = client.models.generate_content(model=model_name, contents=prompt)
         text = (resp.text or "").strip()
         if text:
           print(f"Formatted report using model: {model_name}")
           return text
       except errors.ServerError as exc:
         last_err = exc
-        print(
-            f"[Gemini] {model_name} attempt {attempt + 1} server error"
-            f" ({exc.code}): {exc}"
-        )
+        print(f"[Gemini] {model_name} attempt {attempt + 1} ({exc.code}): {exc}")
         if exc.code == 503 and attempt < 2:
           time.sleep(2 * (attempt + 1))
           continue
@@ -427,4 +390,53 @@ def summarize_with_gemini(payload: dict) -> str:
 
 
 def send_telegram(text: str):
-  token = os.environ.
+  token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+  chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+  if not token or not chat_id:
+    raise RuntimeError(
+        "Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID in environment."
+    )
+
+  url = f"https://api.telegram.org/bot{token}/sendMessage"
+  for idx, i in enumerate(range(0, len(text), 4000), start=1):
+    chunk = text[i : i + 4000]
+    r = requests.post(
+        url, json={"chat_id": chat_id, "text": chunk}, timeout=30
+    )
+    if not r.ok:
+      raise RuntimeError(
+          f"Telegram chunk {idx} failed (HTTP {r.status_code}): {r.text}"
+      )
+    print(f"Telegram chunk {idx} delivered.")
+
+
+def main():
+  data = compute_detailed_net_deals(top_n=50)
+  total = (
+      len(data["net_buyers"])
+      + len(data["net_sellers"])
+      + len(data["balanced"])
+  )
+  print(
+      f"Session: {data['date']} | Stocks: {total} "
+      f"(Buyers={len(data['net_buyers'])}, Sellers={len(data['net_sellers'])},"
+      f" Balanced={len(data['balanced'])})"
+  )
+
+  if total == 0:
+    send_telegram(
+        "NSE/BSE Bulk & Block Deals: No deal records found for the latest"
+        " session."
+    )
+    return
+
+  summary = summarize_with_gemini(data)
+  header = (
+      "NSE + BSE Swing Deal Footprint"
+      f" (Session: {data['date']} | 1W since {data['week_from']} | 1M | Top 50)\n\n"
+  )
+  send_telegram(header + summary)
+
+
+if __name__ == "__main__":
+  main()
