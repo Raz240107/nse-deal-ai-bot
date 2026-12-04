@@ -187,3 +187,25 @@ def _window_net_map(sub_df: pd.DataFrame) -> dict[str, dict]:
   if sub_df.empty:
     return {}
   agg = sub_df.groupby("symbol", as_index=False).agg(
+      net_cr=("net_cr", "sum"),
+      net_qty=("net_qty", "sum"),
+      buy_cr=("buy_cr", "sum"),
+      sell_cr=("sell_cr", "sum"),
+      active_days=("deal_date", "nunique"),
+  )
+  return {
+      r.symbol: {
+          "buy_cr": round(r.buy_cr, 2),
+          "sell_cr": round(r.sell_cr, 2),
+          "net_cr": round(r.net_cr, 2),
+          "net_qty": int(round(r.net_qty)),
+          "active_days": int(r.active_days),
+      }
+      for r in agg.itertuples(index=False)
+  }
+
+
+def _top_repeat_clients(
+    month_stock_df: pd.DataFrame, side: str, limit: int = 3
+) -> list[str]:
+  side_
