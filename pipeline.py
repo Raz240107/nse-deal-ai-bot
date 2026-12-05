@@ -769,7 +769,7 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
 
 
 def _get_fundamentals_with_cache(
-    candidates: list[tuple[str, str]], max_live_fetches: int = 80
+    candidates: list[tuple[str, str]], max_live_fetches: int = 120
 ) -> dict[str, dict]:
   """Loads cached fundamentals and fetches missing/stale symbols safely."""
   cache = _load_cache()
@@ -915,9 +915,9 @@ def _score_sector_fundamentals(sym: str, cmp: float, raw: dict) -> dict:
 
 
 def compute_delivery_priority_scan(
-    top_n: int = 50,
-    candidate_pool_limit: int = 120,
-    max_live_fundamental_fetches: int = 80,
+    top_n: int | None = None,
+    candidate_pool_limit: int | None = None,
+    max_live_fundamental_fetches: int = 120,
 ) -> dict:
   nse_df = _fetch_nse_delivery_history(days_back=35)
   bse_df = _fetch_bse_delivery_history(days_back=35)
@@ -1076,7 +1076,11 @@ def compute_delivery_priority_scan(
     })
 
   prelim.sort(key=lambda x: x["delivery_rank_score"], reverse=True)
-  shortlisted = prelim[:candidate_pool_limit]
+  shortlisted = (
+      prelim[:candidate_pool_limit]
+      if candidate_pool_limit is not None
+      else prelim
+  )
 
   fund_map = _get_fundamentals_with_cache(
       [(s["symbol"], s["exchanges"]) for s in shortlisted],
@@ -1098,16 +1102,21 @@ def compute_delivery_priority_scan(
     enriched.append(item)
 
   enriched.sort(key=lambda x: x["composite_score"], reverse=True)
+  final_stocks = enriched[:top_n] if top_n is not None else enriched
   return {
       "date": latest_date,
       "week_from": week_from,
       "scanned_pool_count": len(prelim),
-      "stocks": enriched[:top_n],
+      "stocks": final_stocks,
   }
 
 
-def summarize_with_gemini(payload: dict) -> str:
+def summarize_with_gemini(payload: dict, max_stocks: int = 50) -> str:
   client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+  telegram_payload = {
+      **payload,
+      "stocks": (payload.get("stocks") or [])[:max_stocks],
+  }
   prompt = (
       "You are a concise, structured equity research formatter for a swing "
       "trader. Using ONLY the JSON data below, format a Telegram digest ordered "
@@ -1130,7 +1139,7 @@ def summarize_with_gemini(payload: dict) -> str:
       "  * Deliv % & Spike: 1D <delivery_pct.today_1d>% | 1W <delivery_pct.week_1w>% | 1M <delivery_pct.month_1m>% (20D Avg <delivery_pct.avg_20d>%) | Spike <delivery_qty.spike_vs_20d_avg>x\n"
       "  * Price %: 1D <price_change_pct.today_1d>% (<candle_1d>) | 1W <price_change_pct.week_1w>% (<candle_1w>) | 1M <price_change_pct.month_1m>% (<candle_1m>)\n"
       "  * Block/Bulk Ref (1W/1M): Buyers: <ref_buyers_1m or 'None disclosed in bulk/block'> | Sellers: <ref_sellers_1m or 'None disclosed in bulk/block'>\n\n"
-      f"JSON Data:\n{json.dumps(payload, indent=2)}"
+      f"JSON Data:\n{json.dumps(telegram_payload, indent=2)}"
   )
 
   models_to_try = [
@@ -1180,9 +1189,9 @@ def send_telegram(text: str):
 
 def main():
   data = compute_delivery_priority_scan(
-      top_n=50,
-      candidate_pool_limit=120,
-      max_live_fundamental_fetches=80,
+      top_n=None,
+      candidate_pool_limit=None,
+      max_live_fundamental_fetches=120,
   )
   stocks = data.get("stocks", [])
   print(
@@ -1202,10 +1211,11 @@ def main():
     )
     return
 
-  summary = summarize_with_gemini(data)
+  summary = summarize_with_gemini(data, max_stocks=50)
   header = (
       "NSE + BSE Delivery + Sector Fundamentals Scan\n"
-      f"Session: {data['date']} | 1W since {data['week_from']} | 1M | Bulk/Block = Ref\n\n"
+      f"Session: {data['date']} | 1W since {data['week_from']} | 1M | Bulk/Block = Ref\n"
+      f"Total qualifying stocks in JSON: {len(stocks)} (Top 50 in digest)\n\n"
   )
   send_telegram(header + summary)
 
