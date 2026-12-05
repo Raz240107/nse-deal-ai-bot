@@ -6,6 +6,7 @@ import time
 
 import numpy as np
 import pandas as pd
+import requests
 import yfinance as yf
 
 SCAN_FILE = Path(os.environ.get("SCAN_LATEST_FILE", "scan_latest.json"))
@@ -202,18 +203,15 @@ def check_any_exit_condition(
   cur_low = float(cur["Low"])
   cur_close = float(cur["Close"])
 
-  # Exit 1: 1H bearish RSI divergence & rollover
   if detect_1h_rsi_divergence_rollover(h1_df, idx):
     return True, "EXIT_1H_RSI_DIVERGENCE", cur_close
 
-  # Exit 2: Touches recent 1D supply zone
   if supply_zone is not None:
     s_low, s_high = supply_zone
     if cur_high >= s_low and cur_low <= s_high:
       fill_px = max(s_low, min(cur_high, cur_close))
       return True, "EXIT_1D_SUPPLY_ZONE", float(fill_px)
 
-  # Exit 3: Touches 1D previous high
   if prev_1d_high is not None and prev_1d_high > 0:
     if cur_high >= prev_1d_high:
       fill_px = max(prev_1d_high, cur_close)
@@ -231,10 +229,7 @@ def simulate_symbol_mtf(
     capital_per_trade: float = 25000.0,
     cost_pct: float = 0.35,
 ) -> list[dict]:
-  """
-  Simulates sequential non-overlapping trades on 1H bars using non-leaking 1D
-  zones/highs up to each bar's prior completed trading day.
-  """
+  """Simulates sequential non-overlapping trades on 1H bars."""
   ind_h1 = compute_1h_indicators(h1_df)
   d1_sorted = d1_df.sort_index()
   d1_dates = d1_sorted["session_date"].tolist()
@@ -250,7 +245,6 @@ def simulate_symbol_mtf(
     ts_str = ind_h1.index[i].strftime("%Y-%m-%d %H:%M")
     sess_date = row["session_date"]
 
-    # Use 1D data strictly prior to current session date to avoid lookahead
     d1_pos = date_to_pos.get(sess_date)
     if d1_pos is None:
       prior_dates = [d for d in d1_dates if d < sess_date]
@@ -262,7 +256,6 @@ def simulate_symbol_mtf(
     else:
       d1_slice = d1_sorted.iloc[:d1_pos]
 
-    # Execute pending entry at current 1H bar Open
     if pending_entry is not None and not in_pos:
       entry_px = float(row["Open"])
       if entry_px > 0:
@@ -319,7 +312,7 @@ def simulate_symbol_mtf(
 
 
 def run_scanner_sequence_backtest(
-    top_n_stocks: int = 25,
+    top_n_stocks: int | None = 8,
     only_accum: bool = True,
     capital_per_trade: float = 25000.0,
 ) -> dict:
@@ -329,7 +322,6 @@ def run_scanner_sequence_backtest(
   scan = json.loads(SCAN_FILE.read_text(encoding="utf-8"))
   stocks = scan.get("stocks") or []
 
-  # Preserve descending composite_score sequence from scan_latest.json
   stocks_sorted = sorted(
       stocks,
       key=lambda x: float(
@@ -346,7 +338,9 @@ def run_scanner_sequence_backtest(
         or (s.get("flow_signals") or {}).get("signal_1w") == "ACCUMULATION"
     ]
 
-  shortlist = stocks_sorted[:top_n_stocks]
+  shortlist = (
+      stocks_sorted if top_n_stocks is None else stocks_sorted[:top_n_stocks]
+  )
   all_trades = []
   per_stock = []
 
@@ -426,6 +420,66 @@ def run_scanner_sequence_backtest(
   return report
 
 
+def send_backtest_telegram(report: dict) -> bool:
+  token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+  chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+  if not token or not chat_id:
+    print("Telegram credentials not set; skipping Telegram alert.")
+    return False
+
+  s = report.get("summary", {})
+  trades = report.get("trades", [])
+  recent = trades[-5:][::-1]
+
+  lines = [
+      f"📊 *MTF Technical Backtest* ({report.get('scan_session', 'N/A')})",
+      f"• Stocks Evaluated: *{report.get('stocks_evaluated', 0)}*",
+      (
+          f"• Trades: *{s.get('total_trades', 0)}* ({s.get('winning_trades', 0)}W"
+          f" / {s.get('losing_trades', 0)}L)"
+      ),
+      f"• Win Rate: *{s.get('win_rate_pct', 0)}%*",
+      f"• Avg Net Return: *{s.get('avg_net_ret_pct', 0)}%*",
+      f"• Total Net P&L: *₹{s.get('total_net_pnl_inr', 0):,.2f}*",
+  ]
+
+  if recent:
+    lines.append("\n*Recent Closed Trades:*")
+    for t in recent:
+      sign = "+" if t["net_pnl_inr"] >= 0 else ""
+      lines.append(
+          f"• `{t['symbol']}` (#{t['scanner_rank']}): {sign}₹{t['net_pnl_inr']}"
+          f" ({sign}{t['net_ret_pct']}%) — `{t['exit_reason']}`"
+      )
+
+  url = f"https://api.telegram.org/bot{token}/sendMessage"
+  try:
+    resp = requests.post(
+        url,
+        json={
+            "chat_id": chat_id,
+            "text": "\n".join(lines),
+            "parse_mode": "Markdown",
+        },
+        timeout=15,
+    )
+    return resp.ok
+  except Exception as exc:
+    print(f"Telegram send error: {exc}")
+    return False
+
+
 if __name__ == "__main__":
-  rep = run_scanner_sequence_backtest(top_n_stocks=25, only_accum=True)
+  raw_top_n = int(os.environ.get("BACKTEST_TOP_N", "8"))
+  top_n = None if raw_top_n <= 0 else raw_top_n
+  only_accum_flag = (
+      os.environ.get("BACKTEST_ONLY_ACCUM", "true").strip().lower()
+      in ("1", "true", "yes")
+  )
+  rep = run_scanner_sequence_backtest(
+      top_n_stocks=top_n,
+      only_accum=only_accum_flag,
+  )
+  print(f"Stocks evaluated: {rep['stocks_evaluated']}")
   print(json.dumps(rep["summary"], indent=2))
+  send_backtest_telegram(rep)
