@@ -6,6 +6,9 @@ on:
     - cron: "30 12 * * 1-5"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   run-scanner:
     runs-on: ubuntu-latest
@@ -40,3 +43,13 @@ jobs:
           METADATA_CACHE_FILE: metadata_cache.json
           METADATA_CACHE_TTL_DAYS: "14"
         run: python pipeline.py
+
+      - name: Commit and push scan_latest.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scan_latest.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Update scan_latest.json"
+            git push
+          fi
