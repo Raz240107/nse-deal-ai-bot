@@ -2,3 +2,4 @@ nselib
 pandas
 google-genai
 requests
+yfinance
