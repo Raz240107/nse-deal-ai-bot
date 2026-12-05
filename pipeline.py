@@ -9,7 +9,11 @@ from google.genai import errors
 from nselib import capital_market
 import pandas as pd
 import requests
-import yfinance as yf
+
+try:
+  import yfinance as yf
+except ImportError:
+  yf = None
 
 CACHE_FILE = Path(os.environ.get("METADATA_CACHE_FILE", "metadata_cache.json"))
 CACHE_TTL_DAYS = int(os.environ.get("METADATA_CACHE_TTL_DAYS", "14"))
@@ -559,17 +563,20 @@ def _map_sector_profile(raw_sector: str, raw_industry: str, symbol: str) -> str:
       )
   ):
     return "INSURANCE"
-  if any(
-      k in text
-      for k in (
-          "NBFC",
-          "NON-BANKING",
-          "HOUSING FINANCE",
-          "MICROFINANCE",
-          "CREDIT SERVICES",
-          "FINANCE",
+  if (
+      any(
+          k in text
+          for k in (
+              "NBFC",
+              "NON-BANKING",
+              "HOUSING FINANCE",
+              "MICROFINANCE",
+              "CREDIT SERVICES",
+              "FINANCE",
+          )
       )
-  ) and "BANK" not in text:
+      and "BANK" not in text
+  ):
     return "NBFC_FINANCE"
   if any(k in text for k in ("BANK", "BANKING")):
     return "BANK"
@@ -638,8 +645,34 @@ def _map_sector_profile(raw_sector: str, raw_industry: str, symbol: str) -> str:
   return "GENERAL"
 
 
+def _empty_fundamental_record() -> dict:
+  return {
+      "fetched_at": datetime.now().isoformat(),
+      "ticker_used": None,
+      "sector": "N/A",
+      "industry": "N/A",
+      "mcap_cr": None,
+      "pe": None,
+      "pb": None,
+      "roe_pct": None,
+      "roa_pct": None,
+      "op_margin_pct": None,
+      "rev_growth_pct": None,
+      "earn_growth_pct": None,
+      "debt_to_equity": None,
+      "fcf_cr": None,
+      "ocf_cr": None,
+      "eps": None,
+      "bvps": None,
+      "target_mean_price": None,
+  }
+
+
 def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
   """Fetches fundamental fields from yfinance with .NS / .BO fallback."""
+  if yf is None:
+    return _empty_fundamental_record()
+
   candidates = []
   ex_u = exchanges.upper()
   if "NSE" in ex_u:
@@ -675,7 +708,6 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
         earn_growth = round(earn_growth * 100, 2)
       debt_to_equity = _safe_float(info.get("debtToEquity"))
       if debt_to_equity is not None and debt_to_equity > 10:
-        # yfinance sometimes returns D/E as percentage (e.g., 145 for 1.45x)
         debt_to_equity = round(debt_to_equity / 100.0, 2)
       fcf = _safe_float(info.get("freeCashflow"))
       ocf = _safe_float(info.get("operatingCashflow"))
@@ -688,7 +720,17 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
 
       if any(
           v is not None
-          for v in (pe, pb, roe, roa, op_margin, rev_growth, eps, bvps, target_mean)
+          for v in (
+              pe,
+              pb,
+              roe,
+              roa,
+              op_margin,
+              rev_growth,
+              eps,
+              bvps,
+              target_mean,
+          )
       ):
         return {
             "fetched_at": datetime.now().isoformat(),
@@ -723,26 +765,7 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
     except Exception:
       continue
 
-  return {
-      "fetched_at": datetime.now().isoformat(),
-      "ticker_used": None,
-      "sector": "N/A",
-      "industry": "N/A",
-      "mcap_cr": None,
-      "pe": None,
-      "pb": None,
-      "roe_pct": None,
-      "roa_pct": None,
-      "op_margin_pct": None,
-      "rev_growth_pct": None,
-      "earn_growth_pct": None,
-      "debt_to_equity": None,
-      "fcf_cr": None,
-      "ocf_cr": None,
-      "eps": None,
-      "bvps": None,
-      "target_mean_price": None,
-  }
+  return _empty_fundamental_record()
 
 
 def _get_fundamentals_with_cache(
@@ -775,24 +798,7 @@ def _get_fundamentals_with_cache(
       live_fetches += 1
       time.sleep(0.15)
     else:
-      results[sym] = entry or {
-          "sector": "N/A",
-          "industry": "N/A",
-          "mcap_cr": None,
-          "pe": None,
-          "pb": None,
-          "roe_pct": None,
-          "roa_pct": None,
-          "op_margin_pct": None,
-          "rev_growth_pct": None,
-          "earn_growth_pct": None,
-          "debt_to_equity": None,
-          "fcf_cr": None,
-          "ocf_cr": None,
-          "eps": None,
-          "bvps": None,
-          "target_mean_price": None,
-      }
+      results[sym] = entry or _empty_fundamental_record()
 
   if live_fetches > 0:
     _save_cache(cache)
@@ -826,7 +832,6 @@ def _score_sector_fundamentals(sym: str, cmp: float, raw: dict) -> dict:
   bvps = _safe_float(raw.get("bvps"))
   target_mean = _safe_float(raw.get("target_mean_price"))
 
-  # Soft scoring per sector profile (no hard rejection cutoffs)
   if profile in ("BANK", "NBFC_FINANCE", "INSURANCE"):
     notes.append(f"{profile}: D/E & FCF not used as rejection rules")
     if roe is not None:
@@ -868,7 +873,6 @@ def _score_sector_fundamentals(sym: str, cmp: float, raw: dict) -> dict:
     health_score = None
     notes.append("Fundamentals N/A (excluded from score)")
 
-  # Intrinsic Fair Value proxy (Graham / blend / analyst target where available)
   fair_value_estimates = []
   if eps is not None and eps > 0 and bvps is not None and bvps > 0:
     graham_val = (22.5 * eps * bvps) ** 0.5
@@ -921,7 +925,12 @@ def compute_delivery_priority_scan(
 
   parts = [p for p in (nse_df, bse_df) if not p.empty]
   if not parts:
-    return {"date": None, "week_from": None, "stocks": []}
+    return {
+        "date": None,
+        "week_from": None,
+        "scanned_pool_count": 0,
+        "stocks": [],
+    }
 
   raw_all = pd.concat(parts, ignore_index=True)
 
@@ -937,7 +946,12 @@ def compute_delivery_priority_scan(
 
   dates_sorted = sorted(combined["deal_date"].unique())
   if not dates_sorted:
-    return {"date": None, "week_from": None, "stocks": []}
+    return {
+        "date": None,
+        "week_from": None,
+        "scanned_pool_count": 0,
+        "stocks": [],
+    }
 
   latest_date = dates_sorted[-1]
   week_dates = (
@@ -959,7 +973,6 @@ def compute_delivery_priority_scan(
       continue
     today_row = today_rows.iloc[-1]
 
-    # Basic hygiene check only (no price-action or hard fundamental filter)
     if today_row["deliv_cr"] < 1.0 and today_row["deliv_qty"] <= 0:
       continue
 
@@ -1007,15 +1020,16 @@ def compute_delivery_priority_scan(
     ret_1w = round(float(w_grp["ret_pct"].sum()), 2)
     ret_1m = round(float(m_grp["ret_pct"].sum()), 2)
 
-    # Normalized delivery score: prioritizes 1W + 1D spike over 1M and caps large-cap bias
     norm_1d = min(deliv_cr_1d, 150.0)
     norm_1w = min(deliv_cr_1w, 500.0)
     norm_1m = min(deliv_cr_1m, 1500.0)
     pct_boost = 1.0 + max(-0.2, min(deliv_pct_jump_1d / 50.0, 0.5))
 
     delivery_rank_score = (
-        (0.55 * norm_1w) + (0.35 * norm_1d) + (0.10 * norm_1m)
-    ) * max(0.5, min(spike_ratio, 5.0)) * pct_boost
+        ((0.55 * norm_1w) + (0.35 * norm_1d) + (0.10 * norm_1m))
+        * max(0.5, min(spike_ratio, 5.0))
+        * pct_boost
+    )
 
     prelim.append({
         "symbol": sym,
@@ -1076,10 +1090,11 @@ def compute_delivery_priority_scan(
         sym, item["close_price"], fund_map.get(sym, {})
     )
     hs = f_scored["health_score_1_to_5"]
-    # Soft multi-factor composite without hard cutoffs (N/A defaults to neutral 1.0x)
     health_mult = (0.85 + (0.06 * hs)) if hs is not None else 1.0
     item["fundamentals"] = f_scored
-    item["composite_score"] = round(item["delivery_rank_score"] * health_mult, 2)
+    item["composite_score"] = round(
+        item["delivery_rank_score"] * health_mult, 2
+    )
     enriched.append(item)
 
   enriched.sort(key=lambda x: x["composite_score"], reverse=True)
@@ -1174,6 +1189,11 @@ def main():
       f"Session: {data.get('date')} | Pool: {data.get('scanned_pool_count')} |"
       f" Output stocks: {len(stocks)}"
   )
+
+  Path("scan_latest.json").write_text(
+      json.dumps(data, indent=2), encoding="utf-8"
+  )
+  print("Wrote scan_latest.json")
 
   if not stocks:
     send_telegram(
