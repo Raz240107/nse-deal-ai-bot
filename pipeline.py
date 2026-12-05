@@ -143,6 +143,96 @@ def _candle_color(ret_pct: float) -> str:
   return "Flat Candle"
 
 
+def _classify_cap_category(mcap_cr: float | None) -> str:
+  """Classifies Indian equity market cap (in ₹ Cr) into Large, Mid, or Small Cap."""
+  if mcap_cr is None or mcap_cr <= 0:
+    return "Unclassified"
+  if mcap_cr >= 20000.0:
+    return "Large Cap"
+  if mcap_cr >= 5000.0:
+    return "Mid Cap"
+  return "Small Cap"
+
+
+def _compute_flow_signals(
+    deliv_pct_1w: float,
+    deliv_pct_1m: float,
+    avg_deliv_pct_20d: float,
+    ret_1w: float,
+    ret_1m: float,
+    spike_ratio: float,
+    deliv_cr_1w: float,
+    deliv_cr_1m: float,
+) -> dict:
+  """Computes separate 1M and 1W accumulation vs. distribution classification.
+
+  High delivery % alone reflects share delivery rather than intraday flipping;
+  pairing delivery strength/elevation with price action separates accumulation
+  (absorption/constructive price action) from distribution (heavy selling/weakness).
+  """
+  # --- 1. Monthly (20D) Flow ---
+  pct_above_20d_1m = deliv_pct_1m - avg_deliv_pct_20d
+  # Positive score = accumulation bias; negative score = distribution bias
+  m_delivery_strength = max(0.0, min((deliv_pct_1m - 35.0) / 35.0, 1.5))
+  m_value_factor = min(deliv_cr_1m / 250.0, 2.0)
+
+  if ret_1m >= -3.0 and (deliv_pct_1m >= 50.0 or pct_above_20d_1m >= 3.0):
+    # Absorbing supply in sideways/constructive 1M price action
+    price_align_1m = 1.15 if -3.0 <= ret_1m <= 12.0 else 0.95
+    score_1m = round(
+        (m_delivery_strength * 40.0 + m_value_factor * 25.0) * price_align_1m, 1
+    )
+    signal_1m = "ACCUMULATION"
+  elif ret_1m <= -4.0 and deliv_pct_1m >= 45.0:
+    # High delivery alongside a meaningful 1M drop -> distribution / supply offload
+    dist_severity = min(abs(ret_1m) / 10.0, 2.0)
+    score_1m = round(
+        -(m_delivery_strength * 35.0 + dist_severity * 30.0), 1
+    )
+    signal_1m = "DISTRIBUTION"
+  else:
+    score_1m = round((pct_above_20d_1m * 1.5) + (ret_1m * 1.2), 1)
+    signal_1m = "NEUTRAL"
+
+  # --- 2. Weekly (5D) Flow ---
+  pct_above_20d_1w = deliv_pct_1w - avg_deliv_pct_20d
+  w_delivery_strength = max(0.0, min((deliv_pct_1w - 35.0) / 35.0, 1.5))
+  w_value_factor = min(deliv_cr_1w / 80.0, 2.0)
+  w_spike_factor = max(0.7, min(spike_ratio, 2.5))
+
+  if ret_1w >= -1.5 and (
+      deliv_pct_1w >= 50.0 or pct_above_20d_1w >= 4.0 or spike_ratio >= 1.5
+  ):
+    price_align_1w = 1.2 if ret_1w > 0 else 1.0
+    score_1w = round(
+        (
+            w_delivery_strength * 35.0
+            + w_value_factor * 25.0
+            + max(0.0, pct_above_20d_1w) * 1.5
+        )
+        * price_align_1w
+        * (0.85 + 0.15 * w_spike_factor),
+        1,
+    )
+    signal_1w = "ACCUMULATION"
+  elif ret_1w <= -2.5 and (deliv_pct_1w >= 45.0 or pct_above_20d_1w >= 2.0):
+    dist_severity_1w = min(abs(ret_1w) / 6.0, 2.0)
+    score_1w = round(
+        -(w_delivery_strength * 35.0 + dist_severity_1w * 30.0), 1
+    )
+    signal_1w = "DISTRIBUTION"
+  else:
+    score_1w = round((pct_above_20d_1w * 1.8) + (ret_1w * 2.0), 1)
+    signal_1w = "NEUTRAL"
+
+  return {
+      "signal_1m": signal_1m,
+      "score_1m": score_1m,
+      "signal_1w": signal_1w,
+      "score_1w": score_1w,
+  }
+
+
 def _fetch_nse_delivery_history(days_back: int = 35) -> pd.DataFrame:
   """Fetches NSE full bhavcopy with delivery across recent trading sessions."""
   frames = []
@@ -806,13 +896,11 @@ def _get_fundamentals_with_cache(
 
 
 def _score_sector_fundamentals(sym: str, cmp: float, raw: dict) -> dict:
-  """Soft sector-aware 1-5 Financial Health Score & Fair Value reference.
-
-  Never hard-rejects stocks for D/E, FCF, or missing data. Missing values are
-  excluded from the score denominator rather than treated as 0.
-  """
+  """Soft sector-aware 1-5 Financial Health Score & Fair Value reference."""
   sector_raw = raw.get("sector") or "N/A"
   industry_raw = raw.get("industry") or "N/A"
+  mcap_cr = _safe_float(raw.get("mcap_cr"))
+  cap_category = _classify_cap_category(mcap_cr)
   profile = _map_sector_profile(sector_raw, industry_raw, sym)
 
   points = []
@@ -895,6 +983,8 @@ def _score_sector_fundamentals(sym: str, cmp: float, raw: dict) -> dict:
       "sector": sector_raw,
       "industry": industry_raw,
       "profile": profile,
+      "mcap_cr": round(mcap_cr, 2) if mcap_cr is not None else None,
+      "cap_category": cap_category,
       "health_score_1_to_5": health_score,
       "fair_value": fair_value,
       "fair_value_upside_pct": upside_pct,
@@ -1031,6 +1121,17 @@ def compute_delivery_priority_scan(
         * pct_boost
     )
 
+    flow_signals = _compute_flow_signals(
+        deliv_pct_1w=deliv_pct_1w,
+        deliv_pct_1m=deliv_pct_1m,
+        avg_deliv_pct_20d=round(avg_deliv_pct_20d, 1),
+        ret_1w=ret_1w,
+        ret_1m=ret_1m,
+        spike_ratio=spike_ratio,
+        deliv_cr_1w=deliv_cr_1w,
+        deliv_cr_1m=deliv_cr_1m,
+    )
+
     prelim.append({
         "symbol": sym,
         "exchanges": today_row["exchanges"],
@@ -1039,6 +1140,7 @@ def compute_delivery_priority_scan(
         "candle_1m": _candle_color(ret_1m),
         "delivery_rank_score": round(delivery_rank_score, 2),
         "close_price": round(float(today_row["close_price"]), 2),
+        "flow_signals": flow_signals,
         "delivery_cr": {
             "today_1d": deliv_cr_1d,
             "week_1w": deliv_cr_1w,
@@ -1127,12 +1229,14 @@ def summarize_with_gemini(payload: dict, max_stocks: int = 50) -> str:
       "- Do NOT add skip/wait/hold/buy verdicts or interpretation labels.\n"
       "- Do NOT reference moving averages or chart breakouts.\n"
       "- Report candle color plainly using `candle_1d`, `candle_1w`, and `candle_1m`.\n"
-      "- Include sector profile, 1-5 Financial Health Score, Fair Value / Upside %, "
-      "and key ratios from `fundamentals`.\n"
+      "- Include market cap category (`fundamentals.cap_category`), sector profile, "
+      "1-5 Financial Health Score, Fair Value / Upside %, and key ratios from `fundamentals`.\n"
+      "- Include `flow_signals.signal_1m` and `flow_signals.signal_1w` plainly.\n"
       "- Treat `block_deal_reference` strictly as secondary reference context "
       "showing named MFs, FIIs, or big players over 1W/1M.\n"
       "- For EVERY stock, output compact mobile-friendly lines:\n"
-      "  * #RANK SYMBOL [exchanges | <fundamentals.profile> | 1D: <candle_1d>, 1W: <candle_1w>, 1M: <candle_1m> | CMP ₹<close_price>]\n"
+      "  * #RANK SYMBOL [exchanges | <fundamentals.cap_category> | <fundamentals.profile> | 1D: <candle_1d>, 1W: <candle_1w>, 1M: <candle_1m> | CMP ₹<close_price>]\n"
+      "  * Flow Signals: 1M <flow_signals.signal_1m> (<flow_signals.score_1m>) | 1W <flow_signals.signal_1w> (<flow_signals.score_1w>)\n"
       "  * Health & Fair Value: Score <fundamentals.health_score_1_to_5 or 'N/A'>/5 | Fair Value ₹<fundamentals.fair_value or 'N/A'> (<fundamentals.fair_value_upside_pct or 'N/A'>%) | Sector: <fundamentals.sector>\n"
       "  * Ratios: P/E <fundamentals.ratios.pe> | P/B <fundamentals.ratios.pb> | ROE <fundamentals.ratios.roe_pct> | OPM <fundamentals.ratios.op_margin_pct> | RevG <fundamentals.ratios.rev_growth_pct> | D/E <fundamentals.ratios.debt_to_equity> | FCF <fundamentals.ratios.fcf_cr>\n"
       "  * Delivery ₹Cr: 1D ₹<delivery_cr.today_1d> Cr | 1W ₹<delivery_cr.week_1w> Cr | 1M ₹<delivery_cr.month_1m> Cr (20D Avg ₹<delivery_cr.avg_20d> Cr)\n"
