@@ -40,6 +40,7 @@
       border-bottom: 1px solid var(--border);
     }
     h1 { font-size: 1.35rem; font-weight: 700; }
+    h2 { font-size: 1.05rem; margin-bottom: 8px; }
     .meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.85rem; color: var(--muted); }
     .badge {
       padding: 3px 9px;
@@ -176,6 +177,62 @@
       font-size: 0.8rem;
       color: var(--text);
     }
+
+    /* Backtest Section */
+    .backtest-section {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .backtest-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .bt-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .bt-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .bt-card .k {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .bt-card .v {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    .bt-rules {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .bt-rules b { color: var(--text); }
+    code {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      color: var(--accent);
+    }
   </style>
 </head>
 <body>
@@ -295,6 +352,44 @@
         <div class="sub">Click any row to view delivery breakdown, flow scores, ratios, and bulk/block deal references.</div>
       </aside>
     </div>
+
+    <!-- MTF Technical Backtest Report Section -->
+    <section class="backtest-section" id="backtestSection">
+      <div class="backtest-header">
+        <div>
+          <h2>MTF Technical Strategy Backtest</h2>
+          <div id="btMeta" class="meta">Loading tech_backtest_report.json...</div>
+        </div>
+        <span id="btStatusBadge" class="badge badge-sample">Pending</span>
+      </div>
+
+      <div id="btRules" class="bt-rules" style="display:none;"></div>
+
+      <div id="btSummary" class="bt-cards">
+        <div class="bt-card"><div class="k">Status</div><div class="v">Loading...</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Symbol</th>
+              <th>Entry Time</th>
+              <th>Entry ₹</th>
+              <th>Exit Time</th>
+              <th>Exit ₹</th>
+              <th>Exit Condition</th>
+              <th>Net %</th>
+              <th>Net P&amp;L ₹</th>
+            </tr>
+          </thead>
+          <tbody id="btTradesBody">
+            <tr><td colspan="9" style="text-align:center;padding:18px;color:var(--muted)">Loading backtest trade log...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -330,6 +425,14 @@
     let selectedSymbol = null;
     let sortKey = "composite_score";
     let sortDir = "desc";
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function inferCapCategory(stock) {
       const explicit = stock?.fundamentals?.cap_category;
@@ -376,7 +479,7 @@
       const sel = document.getElementById("sectorFilter");
       const current = sel.value;
       const sectors = [...new Set(stocks.map(s => s?.fundamentals?.profile || "GENERAL"))].sort();
-      sel.innerHTML = `<option value="ALL">All Sectors</option>` + sectors.map(sec => `<option value="${sec}">${sec}</option>`).join("");
+      sel.innerHTML = `<option value="ALL">All Sectors</option>` + sectors.map(sec => `<option value="${escapeHtml(sec)}">${escapeHtml(sec)}</option>`).join("");
       if (sectors.includes(current)) sel.value = current;
     }
 
@@ -426,37 +529,37 @@
       const br = stock.block_deal_reference || {};
 
       el.innerHTML = `
-        <h2>${stock.symbol} <span class="badge badge-cap">${cap}</span></h2>
-        <div class="sub">${stock.exchanges || "NSE"} &bull; ${f.sector || "N/A"} (${f.profile || "GENERAL"})</div>
+        <h2>${escapeHtml(stock.symbol)} <span class="badge badge-cap">${escapeHtml(cap)}</span></h2>
+        <div class="sub">${escapeHtml(stock.exchanges || "NSE")} &bull; ${escapeHtml(f.sector || "N/A")} (${escapeHtml(f.profile || "GENERAL")})</div>
 
         <div class="kv-grid">
-          <div class="kv"><div class="k">CMP</div><div class="v">₹${stock.close_price ?? "—"}</div></div>
+          <div class="kv"><div class="k">CMP</div><div class="v">₹${escapeHtml(stock.close_price ?? "—")}</div></div>
           <div class="kv"><div class="k">Market Cap</div><div class="v">${f.mcap_cr ? "₹" + Number(f.mcap_cr).toLocaleString("en-IN") + " Cr" : "N/A"}</div></div>
           <div class="kv"><div class="k">1M Flow (20D)</div><div class="v">${flowBadge(f1m.signal)} <span style="font-size:0.8rem">(${f1m.score})</span></div></div>
           <div class="kv"><div class="k">1W Flow (5D)</div><div class="v">${flowBadge(f1w.signal)} <span style="font-size:0.8rem">(${f1w.score})</span></div></div>
-          <div class="kv"><div class="k">20D Deliv Spike</div><div class="v">${stock.delivery_qty?.spike_vs_20d_avg ?? "—"}x</div></div>
-          <div class="kv"><div class="k">Health Score</div><div class="v">${f.health_score_1_to_5 ?? "N/A"} / 5</div></div>
+          <div class="kv"><div class="k">20D Deliv Spike</div><div class="v">${escapeHtml(stock.delivery_qty?.spike_vs_20d_avg ?? "—")}x</div></div>
+          <div class="kv"><div class="k">Health Score</div><div class="v">${escapeHtml(f.health_score_1_to_5 ?? "N/A")} / 5</div></div>
         </div>
 
         <div class="section-title">Delivery &amp; Price Action</div>
         <div class="ref-box">
-          <div>1D Deliv: <b>₹${stock.delivery_cr?.today_1d ?? 0} Cr</b> (${stock.delivery_pct?.today_1d ?? 0}%) &bull; ${stock.candle_1d || ""}</div>
-          <div>1W Deliv: <b>₹${stock.delivery_cr?.week_1w ?? 0} Cr</b> (${stock.delivery_pct?.week_1w ?? 0}%) &bull; Ret: ${stock.price_change_pct?.week_1w ?? 0}%</div>
-          <div>1M Deliv: <b>₹${stock.delivery_cr?.month_1m ?? 0} Cr</b> (${stock.delivery_pct?.month_1m ?? 0}%) &bull; Ret: ${stock.price_change_pct?.month_1m ?? 0}%</div>
-          <div>20D Avg Deliv %: <b>${stock.delivery_pct?.avg_20d ?? 0}%</b></div>
+          <div>1D Deliv: <b>₹${escapeHtml(stock.delivery_cr?.today_1d ?? 0)} Cr</b> (${escapeHtml(stock.delivery_pct?.today_1d ?? 0)}%) &bull; ${escapeHtml(stock.candle_1d || "")}</div>
+          <div>1W Deliv: <b>₹${escapeHtml(stock.delivery_cr?.week_1w ?? 0)} Cr</b> (${escapeHtml(stock.delivery_pct?.week_1w ?? 0)}%) &bull; Ret: ${escapeHtml(stock.price_change_pct?.week_1w ?? 0)}%</div>
+          <div>1M Deliv: <b>₹${escapeHtml(stock.delivery_cr?.month_1m ?? 0)} Cr</b> (${escapeHtml(stock.delivery_pct?.month_1m ?? 0)}%) &bull; Ret: ${escapeHtml(stock.price_change_pct?.month_1m ?? 0)}%</div>
+          <div>20D Avg Deliv %: <b>${escapeHtml(stock.delivery_pct?.avg_20d ?? 0)}%</b></div>
         </div>
 
         <div class="section-title">Fundamentals</div>
         <div class="ref-box">
-          <div>P/E: <b>${r.pe ?? "N/A"}</b> &bull; P/B: <b>${r.pb ?? "N/A"}</b> &bull; ROE: <b>${r.roe_pct ?? "N/A"}</b></div>
-          <div>OPM: <b>${r.op_margin_pct ?? "N/A"}</b> &bull; RevG: <b>${r.rev_growth_pct ?? "N/A"}</b> &bull; D/E: <b>${r.debt_to_equity ?? "N/A"}</b></div>
-          <div>Fair Value: <b>${f.fair_value ? "₹" + f.fair_value : "N/A"}</b> (${f.fair_value_upside_pct != null ? f.fair_value_upside_pct + "%" : "N/A"})</div>
+          <div>P/E: <b>${escapeHtml(r.pe ?? "N/A")}</b> &bull; P/B: <b>${escapeHtml(r.pb ?? "N/A")}</b> &bull; ROE: <b>${escapeHtml(r.roe_pct ?? "N/A")}</b></div>
+          <div>OPM: <b>${escapeHtml(r.op_margin_pct ?? "N/A")}</b> &bull; RevG: <b>${escapeHtml(r.rev_growth_pct ?? "N/A")}</b> &bull; D/E: <b>${escapeHtml(r.debt_to_equity ?? "N/A")}</b></div>
+          <div>Fair Value: <b>${f.fair_value ? "₹" + escapeHtml(f.fair_value) : "N/A"}</b> (${f.fair_value_upside_pct != null ? escapeHtml(f.fair_value_upside_pct) + "%" : "N/A"})</div>
         </div>
 
         <div class="section-title">Bulk / Block Deal Reference (1M)</div>
         <div class="ref-box">
-          <div><b>Buyers:</b> ${(br.ref_buyers_1m && br.ref_buyers_1m.length) ? br.ref_buyers_1m.join(", ") : "None disclosed"}</div>
-          <div style="margin-top:4px"><b>Sellers:</b> ${(br.ref_sellers_1m && br.ref_sellers_1m.length) ? br.ref_sellers_1m.join(", ") : "None disclosed"}</div>
+          <div><b>Buyers:</b> ${(br.ref_buyers_1m && br.ref_buyers_1m.length) ? escapeHtml(br.ref_buyers_1m.join(", ")) : "None disclosed"}</div>
+          <div style="margin-top:4px"><b>Sellers:</b> ${(br.ref_sellers_1m && br.ref_sellers_1m.length) ? escapeHtml(br.ref_sellers_1m.join(", ")) : "None disclosed"}</div>
         </div>
       `;
     }
@@ -512,11 +615,11 @@
         const f1w = inferFlow(s, "1w");
         const selClass = s.symbol === selectedSymbol ? "selected" : "";
         return `
-          <tr class="${selClass}" data-sym="${s.symbol}">
+          <tr class="${selClass}" data-sym="${escapeHtml(s.symbol)}">
             <td>${idx + 1}</td>
-            <td><b>${s.symbol}</b></td>
-            <td><span class="badge badge-cap">${capLabel}</span></td>
-            <td>${s.fundamentals?.profile || "GENERAL"}</td>
+            <td><b>${escapeHtml(s.symbol)}</b></td>
+            <td><span class="badge badge-cap">${escapeHtml(capLabel)}</span></td>
+            <td>${escapeHtml(s.fundamentals?.profile || "GENERAL")}</td>
             <td>₹${Number(s.close_price ?? 0).toFixed(2)}</td>
             <td>${Number(s.delivery_qty?.spike_vs_20d_avg ?? 0).toFixed(2)}x</td>
             <td>${Number(s.delivery_pct?.week_1w ?? 0).toFixed(1)}%</td>
@@ -541,6 +644,89 @@
       renderInspector(activeStock);
     }
 
+    async function loadBacktestReport() {
+      const metaEl = document.getElementById("btMeta");
+      const badgeEl = document.getElementById("btStatusBadge");
+      const rulesEl = document.getElementById("btRules");
+      const summaryEl = document.getElementById("btSummary");
+      const tbodyEl = document.getElementById("btTradesBody");
+
+      try {
+        const resp = await fetch("./tech_backtest_report.json?t=" + Date.now(), { cache: "no-store" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const rep = await resp.json();
+        const s = rep.summary || {};
+        const pnl = Number(s.total_net_pnl_inr ?? 0);
+        const avgRet = Number(s.avg_net_ret_pct ?? 0);
+
+        badgeEl.className = "badge badge-live";
+        badgeEl.textContent = "Backtest Loaded";
+        metaEl.textContent =
+          `Scan Session: ${rep.scan_session || "N/A"} | ` +
+          `Stocks Evaluated: ${rep.stocks_evaluated ?? 0} | ` +
+          `Capital/Trade: ₹${Number(rep.capital_per_trade_inr ?? 25000).toLocaleString("en-IN")} | ` +
+          `Updated: ${rep.generated_at || "N/A"}`;
+
+        if (rep.rules) {
+          rulesEl.style.display = "block";
+          rulesEl.innerHTML =
+            `<div><b>Entry (ALL required):</b> ${escapeHtml(rep.rules.entry_all || "")}</div>` +
+            `<div style="margin-top:4px"><b>Exit (ANY triggers):</b> ${escapeHtml(rep.rules.exit_any || "")}</div>`;
+        }
+
+        summaryEl.innerHTML = `
+          <div class="bt-card">
+            <div class="k">Total Trades</div>
+            <div class="v">${Number(s.total_trades ?? 0)} (${Number(s.winning_trades ?? 0)}W / ${Number(s.losing_trades ?? 0)}L)</div>
+          </div>
+          <div class="bt-card">
+            <div class="k">Win Rate</div>
+            <div class="v">${Number(s.win_rate_pct ?? 0).toFixed(1)}%</div>
+          </div>
+          <div class="bt-card">
+            <div class="k">Avg Net Return</div>
+            <div class="v ${avgRet >= 0 ? "pos" : "neg"}">${avgRet > 0 ? "+" : ""}${avgRet.toFixed(2)}%</div>
+          </div>
+          <div class="bt-card">
+            <div class="k">Total Net P&amp;L</div>
+            <div class="v ${pnl >= 0 ? "pos" : "neg"}">${pnl >= 0 ? "+" : ""}₹${pnl.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+          </div>
+        `;
+
+        const trades = Array.isArray(rep.trades) ? rep.trades.slice().reverse() : [];
+        if (!trades.length) {
+          tbodyEl.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:18px;color:var(--muted)">No virtual trades triggered for this run.</td></tr>`;
+          return;
+        }
+
+        tbodyEl.innerHTML = trades.map(t => {
+          const tPnl = Number(t.net_pnl_inr ?? 0);
+          const tRet = Number(t.net_ret_pct ?? 0);
+          const cls = tPnl >= 0 ? "pos" : "neg";
+          return `
+            <tr>
+              <td>#${escapeHtml(t.scanner_rank)}</td>
+              <td><b>${escapeHtml(t.symbol)}</b></td>
+              <td>${escapeHtml(t.entry_time)}</td>
+              <td>₹${Number(t.entry_price ?? 0).toFixed(2)}</td>
+              <td>${escapeHtml(t.exit_time)}</td>
+              <td>₹${Number(t.exit_price ?? 0).toFixed(2)}</td>
+              <td><code>${escapeHtml(t.exit_reason)}</code></td>
+              <td class="${cls}">${tRet > 0 ? "+" : ""}${tRet.toFixed(2)}%</td>
+              <td class="${cls}">${tPnl >= 0 ? "+" : ""}₹${tPnl.toFixed(2)}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        badgeEl.className = "badge badge-sample";
+        badgeEl.textContent = "No Report Yet";
+        metaEl.textContent = "tech_backtest_report.json not found in current folder.";
+        rulesEl.style.display = "none";
+        summaryEl.innerHTML = `<div class="bt-card"><div class="k">Status</div><div class="v">Awaiting Run</div></div>`;
+        tbodyEl.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:18px;color:var(--muted)">Run <code>python tech_backtester.py</code> to generate <code>tech_backtest_report.json</code>.</td></tr>`;
+      }
+    }
+
     async function loadScanData() {
       const badge = document.getElementById("statusBadge");
       try {
@@ -559,6 +745,7 @@
       }
       populateSectors(allStocks);
       applyFiltersAndRender();
+      loadBacktestReport();
     }
 
     document.querySelectorAll("th.sortable").forEach(th => {
