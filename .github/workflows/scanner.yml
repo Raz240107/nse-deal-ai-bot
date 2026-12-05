@@ -35,21 +35,25 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run delivery and fundamentals pipeline
+      - name: Run delivery scanner and MTF backtester
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           METADATA_CACHE_FILE: metadata_cache.json
           METADATA_CACHE_TTL_DAYS: "14"
-        run: python pipeline.py
+          BACKTEST_TOP_N: "8"
+          BACKTEST_ONLY_ACCUM: "true"
+        run: |
+          python pipeline.py
+          python tech_backtester.py
 
-      - name: Commit and push scan_latest.json
+      - name: Commit and push scan_latest.json and tech_backtest_report.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add scan_latest.json
+          git add scan_latest.json tech_backtest_report.json
           if ! git diff --staged --quiet; then
-            git commit -m "Update scan_latest.json"
+            git commit -m "Update scan_latest.json and tech_backtest_report.json"
             git push
           fi
