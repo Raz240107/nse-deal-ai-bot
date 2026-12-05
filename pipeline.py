@@ -143,15 +143,56 @@ def _candle_color(ret_pct: float) -> str:
   return "Flat Candle"
 
 
-def _classify_cap_category(mcap_cr: float | None) -> str:
-  """Classifies Indian equity market cap (in ₹ Cr) into Large, Mid, or Small Cap."""
-  if mcap_cr is None or mcap_cr <= 0:
-    return "Unclassified"
-  if mcap_cr >= 20000.0:
-    return "Large Cap"
-  if mcap_cr >= 5000.0:
-    return "Mid Cap"
-  return "Small Cap"
+def _fetch_nse_cap_tiers() -> dict[str, str]:
+  """Maps NSE equity symbols to Large / Mid / Small Cap using official index constituent lists."""
+  cap_map: dict[str, str] = {}
+
+  def _extract_symbols(df: pd.DataFrame | None) -> list[str]:
+    if df is None or df.empty:
+      return []
+    for col in ("Symbol", "SYMBOL", "symbol"):
+      if col in df.columns:
+        return [
+            str(s).strip().upper()
+            for s in df[col].dropna().tolist()
+            if str(s).strip()
+        ]
+    return []
+
+  tier_loaders = [
+      ("Large Cap", capital_market.nifty50_equity_list),
+      ("Large Cap", capital_market.niftynext50_equity_list),
+      ("Mid Cap", capital_market.niftymidcap150_equity_list),
+      ("Small Cap", capital_market.niftysmallcap250_equity_list),
+  ]
+
+  for tier, loader_fn in tier_loaders:
+    try:
+      for sym in _extract_symbols(loader_fn()):
+        if sym and sym != "NIFTY 50" and sym not in cap_map:
+          cap_map[sym] = tier
+    except Exception as exc:
+      print(f"[CapTier] warning loading {tier} list: {exc}")
+
+  return cap_map
+
+
+def _resolve_cap_category(
+    symbol: str, mcap_cr: float | None, index_cap_map: dict[str, str]
+) -> tuple[str, str]:
+  """Returns (cap_category, cap_source) prioritizing NSE index lists, then yfinance mcap_cr."""
+  sym_u = (symbol or "").strip().upper()
+  if sym_u in index_cap_map:
+    return index_cap_map[sym_u], "NSE_INDEX"
+
+  if mcap_cr is not None and mcap_cr > 0:
+    if mcap_cr >= 20000.0:
+      return "Large Cap", "YFINANCE_MCAP"
+    if mcap_cr >= 5000.0:
+      return "Mid Cap", "YFINANCE_MCAP"
+    return "Small Cap", "YFINANCE_MCAP"
+
+  return "Unclassified", "UNCLASSIFIED"
 
 
 def _compute_flow_signals(
@@ -172,19 +213,16 @@ def _compute_flow_signals(
   """
   # --- 1. Monthly (20D) Flow ---
   pct_above_20d_1m = deliv_pct_1m - avg_deliv_pct_20d
-  # Positive score = accumulation bias; negative score = distribution bias
   m_delivery_strength = max(0.0, min((deliv_pct_1m - 35.0) / 35.0, 1.5))
   m_value_factor = min(deliv_cr_1m / 250.0, 2.0)
 
   if ret_1m >= -3.0 and (deliv_pct_1m >= 50.0 or pct_above_20d_1m >= 3.0):
-    # Absorbing supply in sideways/constructive 1M price action
     price_align_1m = 1.15 if -3.0 <= ret_1m <= 12.0 else 0.95
     score_1m = round(
         (m_delivery_strength * 40.0 + m_value_factor * 25.0) * price_align_1m, 1
     )
     signal_1m = "ACCUMULATION"
   elif ret_1m <= -4.0 and deliv_pct_1m >= 45.0:
-    # High delivery alongside a meaningful 1M drop -> distribution / supply offload
     dist_severity = min(abs(ret_1m) / 10.0, 2.0)
     score_1m = round(
         -(m_delivery_strength * 35.0 + dist_severity * 30.0), 1
@@ -895,12 +933,19 @@ def _get_fundamentals_with_cache(
   return results
 
 
-def _score_sector_fundamentals(sym: str, cmp: float, raw: dict) -> dict:
-  """Soft sector-aware 1-5 Financial Health Score & Fair Value reference."""
+def _score_sector_fundamentals(
+    sym: str,
+    cmp: float,
+    raw: dict,
+    index_cap_map: dict[str, str] | None = None,
+) -> dict:
+  """Soft sector-aware 1-5 Financial Health Score, Cap Category & Fair Value reference."""
   sector_raw = raw.get("sector") or "N/A"
   industry_raw = raw.get("industry") or "N/A"
   mcap_cr = _safe_float(raw.get("mcap_cr"))
-  cap_category = _classify_cap_category(mcap_cr)
+  cap_category, cap_source = _resolve_cap_category(
+      sym, mcap_cr, index_cap_map or {}
+  )
   profile = _map_sector_profile(sector_raw, industry_raw, sym)
 
   points = []
@@ -985,6 +1030,7 @@ def _score_sector_fundamentals(sym: str, cmp: float, raw: dict) -> dict:
       "profile": profile,
       "mcap_cr": round(mcap_cr, 2) if mcap_cr is not None else None,
       "cap_category": cap_category,
+      "cap_source": cap_source,
       "health_score_1_to_5": health_score,
       "fair_value": fair_value,
       "fair_value_upside_pct": upside_pct,
@@ -1188,12 +1234,17 @@ def compute_delivery_priority_scan(
       [(s["symbol"], s["exchanges"]) for s in shortlisted],
       max_live_fetches=max_live_fundamental_fetches,
   )
+  index_cap_map = _fetch_nse_cap_tiers()
+  cap_counts = {"Large Cap": 0, "Mid Cap": 0, "Small Cap": 0, "Unclassified": 0}
 
   enriched = []
   for item in shortlisted:
     sym = item["symbol"]
     f_scored = _score_sector_fundamentals(
-        sym, item["close_price"], fund_map.get(sym, {})
+        sym, item["close_price"], fund_map.get(sym, {}), index_cap_map
+    )
+    cap_counts[f_scored["cap_category"]] = (
+        cap_counts.get(f_scored["cap_category"], 0) + 1
     )
     hs = f_scored["health_score_1_to_5"]
     health_mult = (0.85 + (0.06 * hs)) if hs is not None else 1.0
@@ -1202,6 +1253,8 @@ def compute_delivery_priority_scan(
         item["delivery_rank_score"] * health_mult, 2
     )
     enriched.append(item)
+
+  print(f"[CapTier Summary] {cap_counts}")
 
   enriched.sort(key=lambda x: x["composite_score"], reverse=True)
   final_stocks = enriched[:top_n] if top_n is not None else enriched
