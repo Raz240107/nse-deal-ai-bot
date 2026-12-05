@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NSE & BSE Delivery Accumulation Scanner</title>
+  <title>NSE &amp; BSE Delivery Accumulation Scanner</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -62,7 +62,7 @@
       padding: 14px;
       margin-bottom: 16px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 12px;
       align-items: end;
     }
@@ -116,6 +116,18 @@
       letter-spacing: 0.03em;
       position: sticky;
       top: 0;
+    }
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+    }
+    th.sortable:hover {
+      color: var(--text);
+    }
+    .sort-arrow {
+      font-size: 0.72rem;
+      margin-left: 3px;
+      color: var(--accent);
     }
     tbody tr { cursor: pointer; }
     tbody tr:hover { background: rgba(56, 189, 248, 0.06); }
@@ -176,6 +188,7 @@
         <span id="statusBadge" class="badge badge-sample">Loading scan_latest.json...</span>
         <span id="sessionInfo"></span>
         <span id="countInfo"></span>
+        <button id="refreshBtn" type="button">Refresh Data</button>
       </div>
     </header>
 
@@ -230,10 +243,20 @@
           <option value="spike_20d">20D Delivery Spike</option>
           <option value="deliv_pct_1w">1W Delivery %</option>
           <option value="deliv_pct_1m">1M Delivery %</option>
+          <option value="ret_1w">1W Return %</option>
+          <option value="ret_1m">1M Return %</option>
           <option value="score_1m">1M Flow Score</option>
           <option value="score_1w">1W Flow Score</option>
           <option value="deliv_cr_1d">1D Delivery (₹ Cr)</option>
           <option value="deliv_cr_1w">1W Delivery (₹ Cr)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="sortOrder">Sort Direction</label>
+        <select id="sortOrder">
+          <option value="desc">Descending (High &rarr; Low)</option>
+          <option value="asc">Ascending (Low &rarr; High)</option>
         </select>
       </div>
 
@@ -249,18 +272,18 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Symbol</th>
-              <th>Cap</th>
-              <th>Sector</th>
-              <th>CMP</th>
-              <th>20D Spike</th>
-              <th>1W Deliv %</th>
-              <th>1M Deliv %</th>
-              <th>1M Flow</th>
-              <th>1W Flow</th>
-              <th>1W Ret %</th>
-              <th>1M Ret %</th>
-              <th>Score</th>
+              <th class="sortable" data-sort="symbol">Symbol <span class="sort-arrow">⇅</span></th>
+              <th class="sortable" data-sort="cap">Cap <span class="sort-arrow">⇅</span></th>
+              <th class="sortable" data-sort="sector">Sector <span class="sort-arrow">⇅</span></th>
+              <th class="sortable" data-sort="cmp">CMP <span class="sort-arrow">⇅</span></th>
+              <th class="sortable" data-sort="spike_20d">20D Spike <span class="sort-arrow">⇅</span></th>
+              <th class="sortable" data-sort="deliv_pct_1w">1W Deliv % <span class="sort-arrow">⇅</span></th>
+              <th class="sortable" data-sort="deliv_pct_1m">1M Deliv % <span class="sort-arrow">⇅</span></th>
+              <th class="sortable" data-sort="score_1m">1M Flow <span class="sort-arrow">⇅</span></th>
+              <th class="sortable" data-sort="score_1w">1W Flow <span class="sort-arrow">⇅</span></th>
+              <th class="sortable" data-sort="ret_1w">1W Ret % <span class="sort-arrow">⇅</span></th>
+              <th class="sortable" data-sort="ret_1m">1M Ret % <span class="sort-arrow">⇅</span></th>
+              <th class="sortable" data-sort="composite_score">Score <span class="sort-arrow">▼</span></th>
             </tr>
           </thead>
           <tbody id="stocksBody"></tbody>
@@ -278,7 +301,7 @@
     const FALLBACK_DATA = {
       date: "Sample",
       week_from: "Sample",
-      scanned_pool_count: 2,
+      scanned_pool_count: 1,
       stocks: [
         {
           symbol: "SAMPLEA",
@@ -305,6 +328,8 @@
 
     let allStocks = [];
     let selectedSymbol = null;
+    let sortKey = "composite_score";
+    let sortDir = "desc";
 
     function inferCapCategory(stock) {
       const explicit = stock?.fundamentals?.cap_category;
@@ -353,6 +378,38 @@
       const sectors = [...new Set(stocks.map(s => s?.fundamentals?.profile || "GENERAL"))].sort();
       sel.innerHTML = `<option value="ALL">All Sectors</option>` + sectors.map(sec => `<option value="${sec}">${sec}</option>`).join("");
       if (sectors.includes(current)) sel.value = current;
+    }
+
+    function getSortValue(x, key) {
+      switch (key) {
+        case "symbol": return (x.symbol || "").toUpperCase();
+        case "cap": return inferCapCategory(x);
+        case "sector": return x.fundamentals?.profile || "GENERAL";
+        case "cmp": return Number(x.close_price ?? 0);
+        case "spike_20d": return Number(x.delivery_qty?.spike_vs_20d_avg ?? 0);
+        case "deliv_pct_1w": return Number(x.delivery_pct?.week_1w ?? 0);
+        case "deliv_pct_1m": return Number(x.delivery_pct?.month_1m ?? 0);
+        case "score_1m": return inferFlow(x, "1m").score;
+        case "score_1w": return inferFlow(x, "1w").score;
+        case "ret_1w": return Number(x.price_change_pct?.week_1w ?? 0);
+        case "ret_1m": return Number(x.price_change_pct?.month_1m ?? 0);
+        case "deliv_cr_1d": return Number(x.delivery_cr?.today_1d ?? 0);
+        case "deliv_cr_1w": return Number(x.delivery_cr?.week_1w ?? 0);
+        default: return Number(x.composite_score ?? x.delivery_rank_score ?? 0);
+      }
+    }
+
+    function updateHeaderArrows() {
+      document.querySelectorAll("th.sortable").forEach(th => {
+        const key = th.getAttribute("data-sort");
+        const arrow = th.querySelector(".sort-arrow");
+        if (!arrow) return;
+        if (key === sortKey) {
+          arrow.textContent = sortDir === "desc" ? "▼" : "▲";
+        } else {
+          arrow.textContent = "⇅";
+        }
+      });
     }
 
     function renderInspector(stock) {
@@ -410,7 +467,9 @@
       const f1mVal = document.getElementById("flow1mFilter").value;
       const f1wVal = document.getElementById("flow1wFilter").value;
       const sec = document.getElementById("sectorFilter").value;
-      const sortBy = document.getElementById("sortBy").value;
+
+      sortKey = document.getElementById("sortBy").value;
+      sortDir = document.getElementById("sortOrder").value;
 
       const filtered = allStocks.filter(s => {
         const sym = (s.symbol || "").toUpperCase();
@@ -423,22 +482,17 @@
         return true;
       });
 
+      const dir = sortDir === "asc" ? 1 : -1;
       filtered.sort((a, b) => {
-        const getVal = (x) => {
-          switch (sortBy) {
-            case "spike_20d": return Number(x.delivery_qty?.spike_vs_20d_avg ?? 0);
-            case "deliv_pct_1w": return Number(x.delivery_pct?.week_1w ?? 0);
-            case "deliv_pct_1m": return Number(x.delivery_pct?.month_1m ?? 0);
-            case "score_1m": return inferFlow(x, "1m").score;
-            case "score_1w": return inferFlow(x, "1w").score;
-            case "deliv_cr_1d": return Number(x.delivery_cr?.today_1d ?? 0);
-            case "deliv_cr_1w": return Number(x.delivery_cr?.week_1w ?? 0);
-            default: return Number(x.composite_score ?? x.delivery_rank_score ?? 0);
-          }
-        };
-        return getVal(b) - getVal(a);
+        const va = getSortValue(a, sortKey);
+        const vb = getSortValue(b, sortKey);
+        if (typeof va === "string" || typeof vb === "string") {
+          return String(va).localeCompare(String(vb)) * dir;
+        }
+        return (va - vb) * dir;
       });
 
+      updateHeaderArrows();
       document.getElementById("countInfo").textContent = `Showing ${filtered.length} of ${allStocks.length} qualifying stocks`;
 
       const tbody = document.getElementById("stocksBody");
@@ -507,10 +561,30 @@
       applyFiltersAndRender();
     }
 
-    ["searchInput", "capFilter", "flow1mFilter", "flow1wFilter", "sectorFilter", "sortBy"].forEach(id => {
+    document.querySelectorAll("th.sortable").forEach(th => {
+      th.addEventListener("click", () => {
+        const clickedKey = th.getAttribute("data-sort");
+        if (sortKey === clickedKey) {
+          sortDir = sortDir === "desc" ? "asc" : "desc";
+        } else {
+          sortKey = clickedKey;
+          sortDir = "desc";
+        }
+        const sortByEl = document.getElementById("sortBy");
+        if ([...sortByEl.options].some(o => o.value === sortKey)) {
+          sortByEl.value = sortKey;
+        }
+        document.getElementById("sortOrder").value = sortDir;
+        applyFiltersAndRender();
+      });
+    });
+
+    ["searchInput", "capFilter", "flow1mFilter", "flow1wFilter", "sectorFilter", "sortBy", "sortOrder"].forEach(id => {
       document.getElementById(id).addEventListener("input", applyFiltersAndRender);
       document.getElementById(id).addEventListener("change", applyFiltersAndRender);
     });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadScanData);
 
     document.getElementById("resetBtn").addEventListener("click", () => {
       document.getElementById("searchInput").value = "";
@@ -519,6 +593,7 @@
       document.getElementById("flow1wFilter").value = "ALL";
       document.getElementById("sectorFilter").value = "ALL";
       document.getElementById("sortBy").value = "composite_score";
+      document.getElementById("sortOrder").value = "desc";
       applyFiltersAndRender();
     });
 
