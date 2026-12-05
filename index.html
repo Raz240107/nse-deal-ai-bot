@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,966 +7,519 @@
   <style>
     :root {
       --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #182032;
+      --panel: #121826;
+      --panel-2: #182032;
       --border: #253047;
       --text: #e6edf7;
-      --muted: #93a4be;
+      --muted: #93a2be;
       --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.12);
       --green: #22c55e;
       --green-bg: rgba(34, 197, 94, 0.14);
       --red: #ef4444;
       --red-bg: rgba(239, 68, 68, 0.14);
-      --flat: #eab308;
-      --flat-bg: rgba(234, 179, 8, 0.14);
-      --warn-bg: rgba(245, 158, 11, 0.14);
-      --warn-border: rgba(245, 158, 11, 0.35);
-      --warn-text: #fbbf24;
-      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
     }
-
-    [data-theme="light"] {
-      --bg: #f4f7fb;
-      --surface: #ffffff;
-      --surface-2: #eef2f8;
-      --border: #d7e0ee;
-      --text: #0f172a;
-      --muted: #55657d;
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.1);
-      --green: #15803d;
-      --green-bg: rgba(21, 128, 61, 0.12);
-      --red: #b91c1c;
-      --red-bg: rgba(185, 28, 28, 0.12);
-      --flat: #a16207;
-      --flat-bg: rgba(161, 98, 7, 0.12);
-      --warn-bg: rgba(217, 119, 6, 0.12);
-      --warn-border: rgba(217, 119, 6, 0.32);
-      --warn-text: #b45309;
-      --shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      padding: 20px;
     }
-
-    .container {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 20px 18px 48px;
-    }
-
-    .header {
+    .container { max-width: 1480px; margin: 0 auto; }
+    header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    .title-group h1 {
-      margin: 0 0 4px;
-      font-size: 1.45rem;
-      display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
     }
-
+    h1 { font-size: 1.35rem; font-weight: 700; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.85rem; color: var(--muted); }
     .badge {
-      font-size: 0.75rem;
-      font-weight: 600;
       padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid var(--warn-border);
-      background: var(--warn-bg);
-      color: var(--warn-text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid transparent;
     }
-
-    .badge.live {
-      border-color: rgba(34, 197, 94, 0.4);
-      background: var(--green-bg);
-      color: var(--green);
-    }
-
-    .meta-sub {
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-
-    .actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 8px 13px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      font-weight: 500;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:hover {
-      background: var(--surface-2);
-      border-color: var(--accent);
-    }
-
-    .banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--warn-border);
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      font-size: 0.88rem;
-      margin-bottom: 16px;
-    }
-
-    .banner.hidden {
-      display: none;
-    }
-
-    .banner .dismiss-btn {
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      background: transparent;
-      color: inherit;
-      border-color: currentColor;
-    }
-
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .kpi-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .kpi-value {
-      font-size: 1.3rem;
-      font-weight: 700;
-    }
-
-    .kpi-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
+    .badge-live { background: var(--green-bg); color: var(--green); border-color: rgba(34,197,94,0.3); }
+    .badge-sample { background: var(--amber-bg); color: var(--amber); border-color: rgba(245,158,11,0.3); }
+    .badge-acc { background: var(--green-bg); color: var(--green); }
+    .badge-dist { background: var(--red-bg); color: var(--red); }
+    .badge-neu { background: rgba(148,163,184,0.14); color: var(--muted); }
+    .badge-cap { background: rgba(56,189,248,0.14); color: var(--accent); }
 
     .controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
-      background: var(--surface);
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 10px;
+      padding: 14px;
       margin-bottom: 16px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.86rem;
-    }
-
-    .main-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .control-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    input, select, button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: #222e47; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
       gap: 16px;
       align-items: start;
     }
-
-    @media (max-width: 1120px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; }
     }
 
     .table-wrap {
-      background: var(--surface);
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       overflow-x: auto;
-      box-shadow: var(--shadow);
     }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-      min-width: 960px;
-    }
-
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td {
-      padding: 10px 11px;
-      border-bottom: 1px solid var(--border);
+      padding: 10px 10px;
       text-align: left;
-      vertical-align: middle;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
     }
-
     th {
-      background: var(--surface-2);
+      background: var(--panel-2);
       color: var(--muted);
-      font-weight: 600;
-      font-size: 0.78rem;
-      user-select: none;
-      white-space: nowrap;
-    }
-
-    th.sortable {
-      cursor: pointer;
-    }
-
-    th.sortable:hover {
-      color: var(--text);
-    }
-
-    tr.stock-row {
-      cursor: pointer;
-      transition: background 0.12s ease;
-    }
-
-    tr.stock-row:hover {
-      background: var(--surface-2);
-    }
-
-    tr.stock-row.selected {
-      background: var(--accent-soft);
-    }
-
-    .sym-main {
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-
-    .sym-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    .candle-pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
       font-size: 0.75rem;
-      font-weight: 600;
-      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      position: sticky;
+      top: 0;
     }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.06); }
+    tbody tr.selected { background: rgba(56, 189, 248, 0.14); }
 
-    .candle-pill.green {
-      background: var(--green-bg);
-      color: var(--green);
-    }
-
-    .candle-pill.red {
-      background: var(--red-bg);
-      color: var(--red);
-    }
-
-    .candle-pill.flat {
-      background: var(--flat-bg);
-      color: var(--flat);
-    }
+    .pos { color: var(--green); font-weight: 600; }
+    .neg { color: var(--red); font-weight: 600; }
 
     .inspector {
-      background: var(--surface);
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 16px;
-      box-shadow: var(--shadow);
       position: sticky;
       top: 16px;
     }
-
-    .inspector h2 {
-      margin: 0 0 4px;
-      font-size: 1.15rem;
-    }
-
-    .section-block {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .section-title {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
+    .inspector h2 { font-size: 1.05rem; margin-bottom: 4px; }
+    .inspector .sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
     .kv-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
+      margin-bottom: 12px;
     }
-
-    .kv-item {
-      background: var(--surface-2);
-      border-radius: 8px;
-      padding: 8px 10px;
+    .kv {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px;
     }
-
-    .kv-k {
-      font-size: 0.72rem;
+    .kv .k { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .kv .v { font-size: 0.9rem; font-weight: 600; margin-top: 2px; }
+    .section-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
       color: var(--muted);
+      font-weight: 700;
+      margin: 12px 0 6px;
+      letter-spacing: 0.04em;
     }
-
-    .kv-v {
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    .deal-list {
-      margin: 0;
-      padding-left: 16px;
-      font-size: 0.82rem;
-    }
-
-    .deal-list li {
-      margin-bottom: 5px;
-    }
-
-    .muted {
-      color: var(--muted);
+    .ref-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px;
+      font-size: 0.8rem;
+      color: var(--text);
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <div class="title-group">
-        <h1>
-          NSE & BSE Delivery Accumulation Scanner
-          <span id="modeBadge" class="badge">Sample Fallback Data</span>
-        </h1>
-        <div id="sessionMeta" class="meta-sub">
-          Session: — • 1W since — • 1M lookback • Bulk/Block = Secondary Reference
-        </div>
-      </div>
-      <div class="actions">
-        <button id="refreshBtn" type="button">Refresh Data</button>
-        <button id="themeBtn" type="button">Light</button>
-      </div>
-    </div>
-
-    <div id="fallbackBanner" class="banner">
+    <header>
       <div>
-        <strong>./scan_latest.json</strong> was not found yet, so realistic sample NSE/BSE delivery data is displayed. Once your scanner exports <code>scan_latest.json</code> next to this page, click <strong>Refresh Data</strong> to load live results.
+        <h1>NSE &amp; BSE Delivery Accumulation Scanner</h1>
       </div>
-      <button id="dismissBannerBtn" class="dismiss-btn" type="button">Dismiss</button>
-    </div>
+      <div class="meta">
+        <span id="statusBadge" class="badge badge-sample">Loading scan_latest.json...</span>
+        <span id="sessionInfo"></span>
+        <span id="countInfo"></span>
+      </div>
+    </header>
 
-    <div class="kpis">
-      <div class="kpi-card">
-        <div class="kpi-label">Displayed / Scanned Pool</div>
-        <div id="kpiPool" class="kpi-value">—</div>
-        <div id="kpiPoolSub" class="kpi-sub">Ranked by composite score</div>
+    <section class="controls">
+      <div class="control-group">
+        <label for="searchInput">Symbol / Sector</label>
+        <input id="searchInput" type="text" placeholder="e.g. TIMKEN, BANK, Auto..." />
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Median 20D Delivery Spike</div>
-        <div id="kpiSpike" class="kpi-value">—</div>
-        <div class="kpi-sub">Today qty vs 20D average</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Total 1W Delivery Value</div>
-        <div id="kpi1wCr" class="kpi-value">—</div>
-        <div class="kpi-sub">Across displayed stocks (₹ Cr)</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">1D Candle Breakdown</div>
-        <div id="kpiCandles" class="kpi-value">—</div>
-        <div class="kpi-sub">Plain Green / Red / Flat labels</div>
-      </div>
-    </div>
 
-    <div class="controls">
-      <input id="searchInput" type="text" placeholder="Search symbol, sector, or bulk/block deal..." />
-      <select id="profileFilter">
-        <option value="ALL">All Sector Profiles</option>
-        <option value="MANUFACTURING_CYCLICAL">MANUFACTURING_CYCLICAL</option>
-        <option value="BANK">BANK</option>
-        <option value="NBFC_FINANCE">NBFC_FINANCE</option>
-        <option value="IT_SERVICES">IT_SERVICES</option>
-        <option value="REALTY_INFRA">REALTY_INFRA</option>
-        <option value="CONSUMER_PHARMA">CONSUMER_PHARMA</option>
-        <option value="INSURANCE">INSURANCE</option>
-        <option value="GENERAL">GENERAL</option>
-      </select>
-      <select id="candleFilter">
-        <option value="ALL">All 1D Candles</option>
-        <option value="Green Candle">Green Candle</option>
-        <option value="Red Candle">Red Candle</option>
-        <option value="Flat Candle">Flat Candle</option>
-      </select>
-      <select id="sortSelect">
-        <option value="composite_score">Sort: Composite Score</option>
-        <option value="delivery_rank_score">Sort: Delivery Rank Score</option>
-        <option value="spike_vs_20d_avg">Sort: 20D Delivery Spike</option>
-        <option value="week_1w">Sort: 1W Delivery (₹ Cr)</option>
-        <option value="today_1d">Sort: 1D Delivery (₹ Cr)</option>
-        <option value="health_score_1_to_5">Sort: Health Score (1–5)</option>
-      </select>
-    </div>
+      <div class="control-group">
+        <label for="capFilter">Market Cap</label>
+        <select id="capFilter">
+          <option value="ALL">All Caps</option>
+          <option value="Large Cap">Large Cap (&ge; ₹20,000 Cr)</option>
+          <option value="Mid Cap">Mid Cap (₹5,000–20,000 Cr)</option>
+          <option value="Small Cap">Small Cap (&lt; ₹5,000 Cr)</option>
+          <option value="Unclassified">Unclassified</option>
+        </select>
+      </div>
 
-    <div class="main-grid">
+      <div class="control-group">
+        <label for="flow1mFilter">1M Flow (20D)</label>
+        <select id="flow1mFilter">
+          <option value="ALL">All 1M Signals</option>
+          <option value="ACCUMULATION">1M Accumulation</option>
+          <option value="DISTRIBUTION">1M Distribution</option>
+          <option value="NEUTRAL">1M Neutral</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="flow1wFilter">1W Flow (5D)</label>
+        <select id="flow1wFilter">
+          <option value="ALL">All 1W Signals</option>
+          <option value="ACCUMULATION">1W Accumulation</option>
+          <option value="DISTRIBUTION">1W Distribution</option>
+          <option value="NEUTRAL">1W Neutral</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="sectorFilter">Sector Profile</label>
+        <select id="sectorFilter">
+          <option value="ALL">All Sectors</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="sortBy">Sort By</label>
+        <select id="sortBy">
+          <option value="composite_score">Composite Score</option>
+          <option value="spike_20d">20D Delivery Spike</option>
+          <option value="deliv_pct_1w">1W Delivery %</option>
+          <option value="deliv_pct_1m">1M Delivery %</option>
+          <option value="score_1m">1M Flow Score</option>
+          <option value="score_1w">1W Flow Score</option>
+          <option value="deliv_cr_1d">1D Delivery (₹ Cr)</option>
+          <option value="deliv_cr_1w">1W Delivery (₹ Cr)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>&nbsp;</label>
+        <button id="resetBtn" type="button">Reset Filters</button>
+      </div>
+    </section>
+
+    <div class="layout">
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>#</th>
-              <th class="sortable" data-sort="symbol">Stock</th>
-              <th class="sortable" data-sort="composite_score">Composite</th>
-              <th class="sortable" data-sort="spike_vs_20d_avg">20D Spike</th>
-              <th class="sortable" data-sort="week_1w">1W Deliv (₹ Cr)</th>
-              <th class="sortable" data-sort="today_1d">1D Deliv (₹ Cr)</th>
-              <th>1D Candle</th>
-              <th class="sortable" data-sort="health_score_1_to_5">Health</th>
-              <th>Fair Value</th>
+              <th>Symbol</th>
+              <th>Cap</th>
+              <th>Sector</th>
+              <th>CMP</th>
+              <th>20D Spike</th>
+              <th>1W Deliv %</th>
+              <th>1M Deliv %</th>
+              <th>1M Flow</th>
+              <th>1W Flow</th>
+              <th>1W Ret %</th>
+              <th>1M Ret %</th>
+              <th>Score</th>
             </tr>
           </thead>
-          <tbody id="tableBody"></tbody>
+          <tbody id="stocksBody"></tbody>
         </table>
       </div>
 
-      <aside id="inspector" class="inspector">
-        <div class="muted">Select a stock row to inspect details.</div>
+      <aside class="inspector" id="inspector">
+        <h2>Select a stock</h2>
+        <div class="sub">Click any row to view delivery breakdown, flow scores, ratios, and bulk/block deal references.</div>
       </aside>
     </div>
   </div>
 
   <script>
-    const SAMPLE_DATA = {
-      date: "2026-12-04",
-      week_from: "2026-11-30",
-      scanned_pool_count: 148,
+    const FALLBACK_DATA = {
+      date: "Sample",
+      week_from: "Sample",
+      scanned_pool_count: 2,
       stocks: [
         {
-          symbol: "CUMMINSIND",
-          exchanges: "NSE+BSE",
-          candle_1d: "Green Candle",
-          candle_1w: "Green Candle",
-          candle_1m: "Green Candle",
-          delivery_rank_score: 418.4,
-          composite_score: 468.61,
-          close_price: 3642.5,
-          delivery_cr: { today_1d: 64.2, week_1w: 248.6, month_1m: 782.4, avg_20d: 39.1 },
-          delivery_qty: { today_1d: 176250, week_1w: 689400, month_1m: 2195000, spike_vs_20d_avg: 1.61 },
-          delivery_pct: { today_1d: 61.4, week_1w: 56.8, month_1m: 52.1, avg_20d: 51.0, jump_vs_20d_avg: 10.4 },
-          price_change_pct: { today_1d: 2.15, week_1w: 5.4, month_1m: 11.2 },
-          fundamentals: {
-            sector: "Industrials",
-            industry: "Specialty Industrial Machinery",
-            profile: "MANUFACTURING_CYCLICAL",
-            health_score_1_to_5: 4.5,
-            fair_value: 3890.0,
-            fair_value_upside_pct: 6.8,
-            ratios: {
-              pe: "48.2", pb: "19.1", roe_pct: "28.4%", roa_pct: "N/A",
-              op_margin_pct: "20.6%", rev_growth_pct: "14.8%", earn_growth_pct: "19.2%",
-              debt_to_equity: "0.02x", ocf_cr: "1420.5 Cr", fcf_cr: "1185.0 Cr"
-            },
-            context_notes: ["Capex cycle context; no hard D/E cutoff applied"]
-          },
-          block_deal_reference: {
-            ref_buyers_1m: ["NIPPON INDIA MUTUAL FUND [MF/FII/Inst, 2d/₹54.0Cr]"],
-            ref_sellers_1m: [],
-            ref_buyers_1w: ["NIPPON INDIA MUTUAL FUND [MF/FII/Inst, 1d/₹31.2Cr]"],
-            ref_sellers_1w: [],
-            ref_sources_1m: ["NSE-BLOCK"]
-          }
-        },
-        {
-          symbol: "FEDERALBNK",
+          symbol: "SAMPLEA",
           exchanges: "NSE",
-          candle_1d: "Green Candle",
-          candle_1w: "Green Candle",
-          candle_1m: "Red Candle",
-          delivery_rank_score: 352.8,
-          composite_score: 388.08,
-          close_price: 204.8,
-          delivery_cr: { today_1d: 88.5, week_1w: 312.0, month_1m: 940.2, avg_20d: 47.0 },
-          delivery_qty: { today_1d: 4321000, week_1w: 15420000, month_1m: 46800000, spike_vs_20d_avg: 1.88 },
-          delivery_pct: { today_1d: 58.2, week_1w: 53.9, month_1m: 49.5, avg_20d: 48.7, jump_vs_20d_avg: 9.5 },
-          price_change_pct: { today_1d: 1.45, week_1w: 3.1, month_1m: -1.8 },
+          close_price: 1250.0,
+          composite_score: 88.4,
+          delivery_rank_score: 82.0,
+          flow_signals: { signal_1m: "ACCUMULATION", score_1m: 54.2, signal_1w: "ACCUMULATION", score_1w: 48.0 },
+          delivery_cr: { today_1d: 24.5, week_1w: 112.0, month_1m: 410.0, avg_20d: 20.5 },
+          delivery_qty: { today_1d: 196000, week_1w: 890000, month_1m: 3280000, spike_vs_20d_avg: 1.9 },
+          delivery_pct: { today_1d: 64.2, week_1w: 61.0, month_1m: 59.5, avg_20d: 52.0, jump_vs_20d_avg: 12.2 },
+          price_change_pct: { today_1d: 1.4, week_1w: 3.2, month_1m: 4.5 },
+          candle_1d: "Green Candle", candle_1w: "Green Candle", candle_1m: "Green Candle",
           fundamentals: {
-            sector: "Financial Services",
-            industry: "Banks - Regional",
-            profile: "BANK",
-            health_score_1_to_5: 3.8,
-            fair_value: 228.0,
-            fair_value_upside_pct: 11.3,
-            ratios: {
-              pe: "12.6", pb: "1.58", roe_pct: "13.9%", roa_pct: "1.32%",
-              op_margin_pct: "N/A", rev_growth_pct: "16.1%", earn_growth_pct: "12.4%",
-              debt_to_equity: "N/A", ocf_cr: "N/A", fcf_cr: "N/A"
-            },
-            context_notes: ["BANK: D/E & FCF not used as rejection rules"]
+            sector: "Industrials", industry: "Industrial Machinery", profile: "MANUFACTURING_CYCLICAL",
+            mcap_cr: 14500, cap_category: "Mid Cap", health_score_1_to_5: 4.1,
+            fair_value: 1380, fair_value_upside_pct: 10.4,
+            ratios: { pe: "34.2", pb: "6.1", roe_pct: "18.4%", op_margin_pct: "17.2%", rev_growth_pct: "14.1%", debt_to_equity: "0.12x", fcf_cr: "220.0 Cr" }
           },
-          block_deal_reference: {
-            ref_buyers_1m: ["VANGUARD EMERGING MARKETS [MF/FII/Inst, 1d/₹42.5Cr]"],
-            ref_sellers_1m: ["DOMESTIC PORTFOLIO DESK [BigPlayer, 1d/₹19.0Cr]"],
-            ref_buyers_1w: [],
-            ref_sellers_1w: [],
-            ref_sources_1m: ["NSE-BULK"]
-          }
-        },
-        {
-          symbol: "KPITTECH",
-          exchanges: "NSE",
-          candle_1d: "Red Candle",
-          candle_1w: "Green Candle",
-          candle_1m: "Flat Candle",
-          delivery_rank_score: 289.5,
-          composite_score: 318.45,
-          close_price: 1468.0,
-          delivery_cr: { today_1d: 46.8, week_1w: 194.2, month_1m: 615.0, avg_20d: 30.7 },
-          delivery_qty: { today_1d: 318800, week_1w: 1325000, month_1m: 4190000, spike_vs_20d_avg: 1.52 },
-          delivery_pct: { today_1d: 55.0, week_1w: 51.4, month_1m: 48.2, avg_20d: 47.9, jump_vs_20d_avg: 7.1 },
-          price_change_pct: { today_1d: -0.65, week_1w: 2.25, month_1m: 0.0 },
-          fundamentals: {
-            sector: "Technology",
-            industry: "Software - Application",
-            profile: "IT_SERVICES",
-            health_score_1_to_5: 3.8,
-            fair_value: null,
-            fair_value_upside_pct: null,
-            ratios: {
-              pe: "54.1", pb: "14.2", roe_pct: "26.5%", roa_pct: "N/A",
-              op_margin_pct: "21.1%", rev_growth_pct: "18.4%", earn_growth_pct: "22.0%",
-              debt_to_equity: "0.08x", ocf_cr: "610.2 Cr", fcf_cr: "N/A"
-            },
-            context_notes: ["Partial ratios shown as N/A without penalty"]
-          },
-          block_deal_reference: {
-            ref_buyers_1m: [],
-            ref_sellers_1m: [],
-            ref_buyers_1w: [],
-            ref_sellers_1w: [],
-            ref_sources_1m: []
-          }
-        },
-        {
-          symbol: "PRESTIGE",
-          exchanges: "NSE+BSE",
-          candle_1d: "Green Candle",
-          candle_1w: "Red Candle",
-          candle_1m: "Green Candle",
-          delivery_rank_score: 264.1,
-          composite_score: 277.31,
-          close_price: 1712.4,
-          delivery_cr: { today_1d: 52.4, week_1w: 176.8, month_1m: 589.0, avg_20d: 29.4 },
-          delivery_qty: { today_1d: 306000, week_1w: 1038000, month_1m: 3440000, spike_vs_20d_avg: 1.78 },
-          delivery_pct: { today_1d: 59.6, week_1w: 50.8, month_1m: 47.6, avg_20d: 46.8, jump_vs_20d_avg: 12.8 },
-          price_change_pct: { today_1d: 1.92, week_1w: -1.35, month_1m: 6.7 },
-          fundamentals: {
-            sector: "Real Estate",
-            industry: "Real Estate - Development",
-            profile: "REALTY_INFRA",
-            health_score_1_to_5: 3.0,
-            fair_value: 1845.0,
-            fair_value_upside_pct: 7.7,
-            ratios: {
-              pe: "41.0", pb: "5.2", roe_pct: "11.8%", roa_pct: "N/A",
-              op_margin_pct: "29.4%", rev_growth_pct: "12.1%", earn_growth_pct: "8.5%",
-              debt_to_equity: "1.12x", ocf_cr: "-140.0 Cr", fcf_cr: "-310.5 Cr"
-            },
-            context_notes: ["Realty project cash flows vary across quarters"]
-          },
-          block_deal_reference: {
-            ref_buyers_1m: ["SBI MUTUAL FUND [MF/FII/Inst, 1d/₹68.0Cr]"],
-            ref_sellers_1m: [],
-            ref_buyers_1w: ["SBI MUTUAL FUND [MF/FII/Inst, 1d/₹68.0Cr]"],
-            ref_sellers_1w: [],
-            ref_sources_1m: ["NSE-BLOCK"]
-          }
-        },
-        {
-          symbol: "CHOLAFIN",
-          exchanges: "NSE",
-          candle_1d: "Flat Candle",
-          candle_1w: "Green Candle",
-          candle_1m: "Green Candle",
-          delivery_rank_score: 238.9,
-          composite_score: 267.57,
-          close_price: 1384.6,
-          delivery_cr: { today_1d: 41.2, week_1w: 168.5, month_1m: 542.3, avg_20d: 27.1 },
-          delivery_qty: { today_1d: 297500, week_1w: 1218000, month_1m: 3916000, spike_vs_20d_avg: 1.44 },
-          delivery_pct: { today_1d: 53.7, week_1w: 52.0, month_1m: 50.1, avg_20d: 49.4, jump_vs_20d_avg: 4.3 },
-          price_change_pct: { today_1d: 0.0, week_1w: 2.8, month_1m: 7.9 },
-          fundamentals: {
-            sector: "Financial Services",
-            industry: "Credit Services",
-            profile: "NBFC_FINANCE",
-            health_score_1_to_5: 4.2,
-            fair_value: 1490.0,
-            fair_value_upside_pct: 7.6,
-            ratios: {
-              pe: "28.4", pb: "5.4", roe_pct: "19.6%", roa_pct: "2.35%",
-              op_margin_pct: "N/A", rev_growth_pct: "24.5%", earn_growth_pct: "21.0%",
-              debt_to_equity: "N/A", ocf_cr: "N/A", fcf_cr: "N/A"
-            },
-            context_notes: ["NBFC_FINANCE: D/E & FCF not used as rejection rules"]
-          },
-          block_deal_reference: {
-            ref_buyers_1m: ["MOTILAL OSWAL AMC [MF/FII/Inst, 1d/₹37.4Cr]"],
-            ref_sellers_1m: [],
-            ref_buyers_1w: [],
-            ref_sellers_1w: [],
-            ref_sources_1m: ["NSE-BULK"]
-          }
-        },
-        {
-          symbol: "AEGISLOG",
-          exchanges: "NSE+BSE",
-          candle_1d: "Red Candle",
-          candle_1w: "Red Candle",
-          candle_1m: "Green Candle",
-          delivery_rank_score: 211.2,
-          composite_score: null,
-          close_price: 824.0,
-          delivery_cr: { today_1d: 29.6, week_1w: 118.4, month_1m: 386.0, avg_20d: 18.5 },
-          delivery_qty: { today_1d: 359200, week_1w: 1436000, month_1m: 4684000, spike_vs_20d_avg: 1.66 },
-          delivery_pct: { today_1d: 57.5, week_1w: 54.2, month_1m: 51.8, avg_20d: 50.2, jump_vs_20d_avg: 7.3 },
-          price_change_pct: { today_1d: -1.1, week_1w: -2.05, month_1m: 4.4 },
-          fundamentals: {
-            sector: "N/A",
-            industry: "N/A",
-            profile: "GENERAL",
-            health_score_1_to_5: null,
-            fair_value: null,
-            fair_value_upside_pct: null,
-            ratios: {
-              pe: "N/A", pb: "N/A", roe_pct: "N/A", roa_pct: "N/A",
-              op_margin_pct: "N/A", rev_growth_pct: "N/A", earn_growth_pct: "N/A",
-              debt_to_equity: "N/A", ocf_cr: "N/A", fcf_cr: "N/A"
-            },
-            context_notes: ["Fundamentals N/A (excluded from score)"]
-          },
-          block_deal_reference: {
-            ref_buyers_1m: [],
-            ref_sellers_1m: [],
-            ref_buyers_1w: [],
-            ref_sellers_1w: [],
-            ref_sources_1m: []
-          }
+          block_deal_reference: { ref_buyers_1m: [], ref_sellers_1m: [] }
         }
       ]
     };
 
-    let state = {
-      payload: SAMPLE_DATA,
-      isLive: false,
-      sortKey: "composite_score",
-      sortAsc: false,
-      selectedSymbol: null
-    };
+    let allStocks = [];
+    let selectedSymbol = null;
 
-    function candleClass(label) {
-      if (label === "Green Candle") return "green";
-      if (label === "Red Candle") return "red";
-      return "flat";
+    function inferCapCategory(stock) {
+      const explicit = stock?.fundamentals?.cap_category;
+      if (explicit) return explicit;
+      const mcap = Number(stock?.fundamentals?.mcap_cr);
+      if (!Number.isFinite(mcap) || mcap <= 0) return "Unclassified";
+      if (mcap >= 20000) return "Large Cap";
+      if (mcap >= 5000) return "Mid Cap";
+      return "Small Cap";
     }
 
-    function fmtNum(v, decimals = 2) {
-      if (v === null || v === undefined || Number.isNaN(Number(v))) return "N/A";
-      return Number(v).toFixed(decimals);
-    }
-
-    function getSortValue(stock, key) {
-      if (key === "symbol") return stock.symbol || "";
-      if (key === "composite_score") return stock.composite_score ?? -Infinity;
-      if (key === "delivery_rank_score") return stock.delivery_rank_score ?? -Infinity;
-      if (key === "spike_vs_20d_avg") return stock.delivery_qty?.spike_vs_20d_avg ?? -Infinity;
-      if (key === "week_1w") return stock.delivery_cr?.week_1w ?? -Infinity;
-      if (key === "today_1d") return stock.delivery_cr?.today_1d ?? -Infinity;
-      if (key === "health_score_1_to_5") return stock.fundamentals?.health_score_1_to_5 ?? -Infinity;
-      return -Infinity;
-    }
-
-    function getFilteredSortedStocks() {
-      const q = (document.getElementById("searchInput").value || "").trim().toUpperCase();
-      const profile = document.getElementById("profileFilter").value;
-      const candle = document.getElementById("candleFilter").value;
-      const stocks = Array.isArray(state.payload?.stocks) ? state.payload.stocks : [];
-
-      const filtered = stocks.filter((s) => {
-        if (profile !== "ALL" && (s.fundamentals?.profile || "GENERAL") !== profile) {
-          return false;
-        }
-        if (candle !== "ALL" && s.candle_1d !== candle) {
-          return false;
-        }
-        if (q) {
-          const buyers = (s.block_deal_reference?.ref_buyers_1m || []).join(" ");
-          const sellers = (s.block_deal_reference?.ref_sellers_1m || []).join(" ");
-          const hay = `${s.symbol} ${s.fundamentals?.sector || ""} ${s.fundamentals?.industry || ""} ${buyers} ${sellers}`.toUpperCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      filtered.sort((a, b) => {
-        const va = getSortValue(a, state.sortKey);
-        const vb = getSortValue(b, state.sortKey);
-        if (typeof va === "string" && typeof vb === "string") {
-          return state.sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
-        }
-        return state.sortAsc ? va - vb : vb - va;
-      });
-
-      return filtered;
-    }
-
-    function renderHeaderAndKpis(filtered) {
-      const p = state.payload || {};
-      const badge = document.getElementById("modeBadge");
-      if (state.isLive) {
-        badge.textContent = "Live Scan Data";
-        badge.className = "badge live";
+    function inferFlow(stock, period) {
+      const fs = stock?.flow_signals;
+      if (period === "1m") {
+        if (fs?.signal_1m) return { signal: fs.signal_1m, score: Number(fs.score_1m ?? 0) };
+        const d1m = Number(stock?.delivery_pct?.month_1m ?? 0);
+        const r1m = Number(stock?.price_change_pct?.month_1m ?? 0);
+        if (r1m >= -3 && d1m >= 50) return { signal: "ACCUMULATION", score: d1m };
+        if (r1m <= -4 && d1m >= 45) return { signal: "DISTRIBUTION", score: -d1m };
+        return { signal: "NEUTRAL", score: 0 };
       } else {
-        badge.textContent = "Sample Fallback Data";
-        badge.className = "badge";
+        if (fs?.signal_1w) return { signal: fs.signal_1w, score: Number(fs.score_1w ?? 0) };
+        const d1w = Number(stock?.delivery_pct?.week_1w ?? 0);
+        const r1w = Number(stock?.price_change_pct?.week_1w ?? 0);
+        if (r1w >= -1.5 && d1w >= 50) return { signal: "ACCUMULATION", score: d1w };
+        if (r1w <= -2.5 && d1w >= 45) return { signal: "DISTRIBUTION", score: -d1w };
+        return { signal: "NEUTRAL", score: 0 };
       }
-
-      document.getElementById("sessionMeta").textContent =
-        `Session: ${p.date || "—"} • 1W since ${p.week_from || "—"} • 1M lookback • Bulk/Block = Secondary Reference`;
-
-      const poolCount = p.scanned_pool_count ?? filtered.length;
-      document.getElementById("kpiPool").textContent = `${filtered.length} / ${poolCount}`;
-
-      const spikes = filtered
-        .map((s) => s.delivery_qty?.spike_vs_20d_avg)
-        .filter((v) => typeof v === "number" && !Number.isNaN(v))
-        .sort((a, b) => a - b);
-      let medianSpike = "N/A";
-      if (spikes.length) {
-        const mid = Math.floor(spikes.length / 2);
-        const m = spikes.length % 2 ? spikes[mid] : (spikes[mid - 1] + spikes[mid]) / 2;
-        medianSpike = `${m.toFixed(2)}x`;
-      }
-      document.getElementById("kpiSpike").textContent = medianSpike;
-
-      const sum1w = filtered.reduce((acc, s) => acc + (Number(s.delivery_cr?.week_1w) || 0), 0);
-      document.getElementById("kpi1wCr").textContent = `₹${sum1w.toFixed(1)} Cr`;
-
-      const greenCount = filtered.filter((s) => s.candle_1d === "Green Candle").length;
-      const redCount = filtered.filter((s) => s.candle_1d === "Red Candle").length;
-      const flatCount = filtered.filter((s) => s.candle_1d === "Flat Candle").length;
-      document.getElementById("kpiCandles").textContent = `${greenCount}G • ${redCount}R • ${flatCount}F`;
     }
 
-    function renderTable(filtered) {
-      const tbody = document.getElementById("tableBody");
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="muted" style="text-align:center;padding:24px;">No matching stocks in current filter.</td></tr>`;
-        return;
-      }
-
-      if (!state.selectedSymbol || !filtered.some((s) => s.symbol === state.selectedSymbol)) {
-        state.selectedSymbol = filtered[0].symbol;
-      }
-
-      tbody.innerHTML = filtered.map((s, idx) => {
-        const isSelected = s.symbol === state.selectedSymbol;
-        const c1d = s.candle_1d || "Flat Candle";
-        const hs = s.fundamentals?.health_score_1_to_5;
-        const fv = s.fundamentals?.fair_value;
-        const up = s.fundamentals?.fair_value_upside_pct;
-        const fvText = fv != null
-          ? `₹${fmtNum(fv, 2)}${up != null ? ` (${up > 0 ? "+" : ""}${fmtNum(up, 1)}%)` : ""}`
-          : "N/A";
-
-        return `
-          <tr class="stock-row ${isSelected ? "selected" : ""}" data-symbol="${s.symbol}">
-            <td>${idx + 1}</td>
-            <td>
-              <div class="sym-main">${s.symbol}</div>
-              <div class="sym-sub">${s.exchanges || "—"} • ${s.fundamentals?.profile || "GENERAL"}</div>
-            </td>
-            <td><strong>${fmtNum(s.composite_score, 2)}</strong><div class="sym-sub">Deliv: ${fmtNum(s.delivery_rank_score, 1)}</div></td>
-            <td>${fmtNum(s.delivery_qty?.spike_vs_20d_avg, 2)}x</td>
-            <td>₹${fmtNum(s.delivery_cr?.week_1w, 1)}</td>
-            <td>₹${fmtNum(s.delivery_cr?.today_1d, 1)}</td>
-            <td><span class="candle-pill ${candleClass(c1d)}">${c1d}</span></td>
-            <td>${hs != null ? `${fmtNum(hs, 1)}/5` : "N/A"}</td>
-            <td>${fvText}</td>
-          </tr>
-        `;
-      }).join("");
-
-      tbody.querySelectorAll("tr.stock-row").forEach((row) => {
-        row.addEventListener("click", () => {
-          state.selectedSymbol = row.dataset.symbol;
-          renderAll();
-        });
-      });
+    function flowBadge(signal) {
+      if (signal === "ACCUMULATION") return `<span class="badge badge-acc">ACCUM</span>`;
+      if (signal === "DISTRIBUTION") return `<span class="badge badge-dist">DIST</span>`;
+      return `<span class="badge badge-neu">NEUTRAL</span>`;
     }
 
-    function renderInspector(filtered) {
-      const box = document.getElementById("inspector");
-      const stock = filtered.find((s) => s.symbol === state.selectedSymbol) || filtered[0];
+    function fmtPct(v) {
+      const n = Number(v ?? 0);
+      const cls = n > 0 ? "pos" : (n < 0 ? "neg" : "");
+      return `<span class="${cls}">${n > 0 ? "+" : ""}${n.toFixed(1)}%</span>`;
+    }
+
+    function populateSectors(stocks) {
+      const sel = document.getElementById("sectorFilter");
+      const current = sel.value;
+      const sectors = [...new Set(stocks.map(s => s?.fundamentals?.profile || "GENERAL"))].sort();
+      sel.innerHTML = `<option value="ALL">All Sectors</option>` + sectors.map(sec => `<option value="${sec}">${sec}</option>`).join("");
+      if (sectors.includes(current)) sel.value = current;
+    }
+
+    function renderInspector(stock) {
+      const el = document.getElementById("inspector");
       if (!stock) {
-        box.innerHTML = `<div class="muted">No stock selected.</div>`;
+        el.innerHTML = `<h2>No matching stock</h2><div class="sub">Try relaxing your filters.</div>`;
         return;
       }
-
+      const cap = inferCapCategory(stock);
+      const f1m = inferFlow(stock, "1m");
+      const f1w = inferFlow(stock, "1w");
       const f = stock.fundamentals || {};
       const r = f.ratios || {};
-      const d = stock.block_deal_reference || {};
-      const buyers = (d.ref_buyers_1m && d.ref_buyers_1m.length)
-        ? d.ref_buyers_1m.map((x) => `<li>Buy: ${x}</li>`).join("")
-        : `<li class="muted">No named institutional/big-player buyers in 1M bulk/block reference</li>`;
-      const sellers = (d.ref_sellers_1m && d.ref_sellers_1m.length)
-        ? d.ref_sellers_1m.map((x) => `<li>Sell: ${x}</li>`).join("")
-        : `<li class="muted">No named institutional/big-player sellers in 1M bulk/block reference</li>`;
-      const notes = (f.context_notes && f.context_notes.length)
-        ? f.context_notes.map((n) => `<li>${n}</li>`).join("")
-        : `<li class="muted">No additional context notes</li>`;
+      const br = stock.block_deal_reference || {};
 
-      box.innerHTML = `
-        <h2>${stock.symbol} <span class="muted" style="font-size:0.88rem;font-weight:500;">(${stock.exchanges || "—"})</span></h2>
-        <div class="meta-sub">CMP: ₹${fmtNum(stock.close_price, 2)} • ${f.sector || "N/A"} / ${f.industry || "N/A"}</div>
+      el.innerHTML = `
+        <h2>${stock.symbol} <span class="badge badge-cap">${cap}</span></h2>
+        <div class="sub">${stock.exchanges || "NSE"} &bull; ${f.sector || "N/A"} (${f.profile || "GENERAL"})</div>
 
-        <div class="section-block">
-          <div class="section-title">Plain Candle States</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <span class="candle-pill ${candleClass(stock.candle_1d)}">1D: ${stock.candle_1d || "Flat Candle"} (${fmtNum(stock.price_change_pct?.today_1d, 2)}%)</span>
-            <span class="candle-pill ${candleClass(stock.candle_1w)}">1W: ${stock.candle_1w || "Flat Candle"} (${fmtNum(stock.price_change_pct?.week_1w, 2)}%)</span>
-            <span class="candle-pill ${candleClass(stock.candle_1m)}">1M: ${stock.candle_1m || "Flat Candle"} (${fmtNum(stock.price_change_pct?.month_1m, 2)}%)</span>
-          </div>
+        <div class="kv-grid">
+          <div class="kv"><div class="k">CMP</div><div class="v">₹${stock.close_price ?? "—"}</div></div>
+          <div class="kv"><div class="k">Market Cap</div><div class="v">${f.mcap_cr ? "₹" + Number(f.mcap_cr).toLocaleString("en-IN") + " Cr" : "N/A"}</div></div>
+          <div class="kv"><div class="k">1M Flow (20D)</div><div class="v">${flowBadge(f1m.signal)} <span style="font-size:0.8rem">(${f1m.score})</span></div></div>
+          <div class="kv"><div class="k">1W Flow (5D)</div><div class="v">${flowBadge(f1w.signal)} <span style="font-size:0.8rem">(${f1w.score})</span></div></div>
+          <div class="kv"><div class="k">20D Deliv Spike</div><div class="v">${stock.delivery_qty?.spike_vs_20d_avg ?? "—"}x</div></div>
+          <div class="kv"><div class="k">Health Score</div><div class="v">${f.health_score_1_to_5 ?? "N/A"} / 5</div></div>
         </div>
 
-        <div class="section-block">
-          <div class="section-title">Delivery Accumulation (1D / 1W / 1M)</div>
-          <div class="kv-grid">
-            <div class="kv-item"><div class="kv-k">1D Delivery</div><div class="kv-v">₹${fmtNum(stock.delivery_cr?.today_1d, 2)} Cr (${fmtNum(stock.delivery_pct?.today_1d, 1)}%)</div></div>
-            <div class="kv-item"><div class="kv-k">1W Delivery</div><div class="kv-v">₹${fmtNum(stock.delivery_cr?.week_1w, 2)} Cr (${fmtNum(stock.delivery_pct?.week_1w, 1)}%)</div></div>
-            <div class="kv-item"><div class="kv-k">1M Delivery</div><div class="kv-v">₹${fmtNum(stock.delivery_cr?.month_1m, 2)} Cr (${fmtNum(stock.delivery_pct?.month_1m, 1)}%)</div></div>
-            <div class="kv-item"><div class="kv-k">20D Spike / Jump</div><div class="kv-v">${fmtNum(stock.delivery_qty?.spike_vs_20d_avg, 2)}x / ${fmtNum(stock.delivery_pct?.jump_vs_20d_avg, 1)}%</div></div>
-          </div>
+        <div class="section-title">Delivery &amp; Price Action</div>
+        <div class="ref-box">
+          <div>1D Deliv: <b>₹${stock.delivery_cr?.today_1d ?? 0} Cr</b> (${stock.delivery_pct?.today_1d ?? 0}%) &bull; ${stock.candle_1d || ""}</div>
+          <div>1W Deliv: <b>₹${stock.delivery_cr?.week_1w ?? 0} Cr</b> (${stock.delivery_pct?.week_1w ?? 0}%) &bull; Ret: ${stock.price_change_pct?.week_1w ?? 0}%</div>
+          <div>1M Deliv: <b>₹${stock.delivery_cr?.month_1m ?? 0} Cr</b> (${stock.delivery_pct?.month_1m ?? 0}%) &bull; Ret: ${stock.price_change_pct?.month_1m ?? 0}%</div>
+          <div>20D Avg Deliv %: <b>${stock.delivery_pct?.avg_20d ?? 0}%</b></div>
         </div>
 
-        <div class="section-block">
-          <div class="section-title">Sector-Aware Fundamentals & Fair Value</div>
-          <div class="kv-grid">
-            <div class="kv-item"><div class="kv-k">Health Score</div><div class="kv-v">${f.health_score_1_to_5 != null ? `${fmtNum(f.health_score_1_to_5, 1)} / 5` : "N/A"}</div></div>
-            <div class="kv-item"><div class="kv-k">Fair Value Ref</div><div class="kv-v">${f.fair_value != null ? `₹${fmtNum(f.fair_value, 2)}` : "N/A"}</div></div>
-            <div class="kv-item"><div class="kv-k">P/E • P/B</div><div class="kv-v">${r.pe || "N/A"} • ${r.pb || "N/A"}</div></div>
-            <div class="kv-item"><div class="kv-k">ROE • ROA</div><div class="kv-v">${r.roe_pct || "N/A"} • ${r.roa_pct || "N/A"}</div></div>
-            <div class="kv-item"><div class="kv-k">OPM • Rev Growth</div><div class="kv-v">${r.op_margin_pct || "N/A"} • ${r.rev_growth_pct || "N/A"}</div></div>
-            <div class="kv-item"><div class="kv-k">D/E • FCF</div><div class="kv-v">${r.debt_to_equity || "N/A"} • ${r.fcf_cr || "N/A"}</div></div>
-          </div>
-          <ul class="deal-list" style="margin-top:8px;">${notes}</ul>
+        <div class="section-title">Fundamentals</div>
+        <div class="ref-box">
+          <div>P/E: <b>${r.pe ?? "N/A"}</b> &bull; P/B: <b>${r.pb ?? "N/A"}</b> &bull; ROE: <b>${r.roe_pct ?? "N/A"}</b></div>
+          <div>OPM: <b>${r.op_margin_pct ?? "N/A"}</b> &bull; RevG: <b>${r.rev_growth_pct ?? "N/A"}</b> &bull; D/E: <b>${r.debt_to_equity ?? "N/A"}</b></div>
+          <div>Fair Value: <b>${f.fair_value ? "₹" + f.fair_value : "N/A"}</b> (${f.fair_value_upside_pct != null ? f.fair_value_upside_pct + "%" : "N/A"})</div>
         </div>
 
-        <div class="section-block">
-          <div class="section-title">Bulk / Block Deal Reference (Secondary)</div>
-          <ul class="deal-list">${buyers}${sellers}</ul>
+        <div class="section-title">Bulk / Block Deal Reference (1M)</div>
+        <div class="ref-box">
+          <div><b>Buyers:</b> ${(br.ref_buyers_1m && br.ref_buyers_1m.length) ? br.ref_buyers_1m.join(", ") : "None disclosed"}</div>
+          <div style="margin-top:4px"><b>Sellers:</b> ${(br.ref_sellers_1m && br.ref_sellers_1m.length) ? br.ref_sellers_1m.join(", ") : "None disclosed"}</div>
         </div>
       `;
     }
 
-    function renderAll() {
-      const filtered = getFilteredSortedStocks();
-      renderHeaderAndKpis(filtered);
-      renderTable(filtered);
-      renderInspector(filtered);
+    function applyFiltersAndRender() {
+      const q = document.getElementById("searchInput").value.trim().toUpperCase();
+      const cap = document.getElementById("capFilter").value;
+      const f1mVal = document.getElementById("flow1mFilter").value;
+      const f1wVal = document.getElementById("flow1wFilter").value;
+      const sec = document.getElementById("sectorFilter").value;
+      const sortBy = document.getElementById("sortBy").value;
+
+      const filtered = allStocks.filter(s => {
+        const sym = (s.symbol || "").toUpperCase();
+        const sectorText = `${s.fundamentals?.sector || ""} ${s.fundamentals?.industry || ""} ${s.fundamentals?.profile || ""}`.toUpperCase();
+        if (q && !sym.includes(q) && !sectorText.includes(q)) return false;
+        if (cap !== "ALL" && inferCapCategory(s) !== cap) return false;
+        if (f1mVal !== "ALL" && inferFlow(s, "1m").signal !== f1mVal) return false;
+        if (f1wVal !== "ALL" && inferFlow(s, "1w").signal !== f1wVal) return false;
+        if (sec !== "ALL" && (s.fundamentals?.profile || "GENERAL") !== sec) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const getVal = (x) => {
+          switch (sortBy) {
+            case "spike_20d": return Number(x.delivery_qty?.spike_vs_20d_avg ?? 0);
+            case "deliv_pct_1w": return Number(x.delivery_pct?.week_1w ?? 0);
+            case "deliv_pct_1m": return Number(x.delivery_pct?.month_1m ?? 0);
+            case "score_1m": return inferFlow(x, "1m").score;
+            case "score_1w": return inferFlow(x, "1w").score;
+            case "deliv_cr_1d": return Number(x.delivery_cr?.today_1d ?? 0);
+            case "deliv_cr_1w": return Number(x.delivery_cr?.week_1w ?? 0);
+            default: return Number(x.composite_score ?? x.delivery_rank_score ?? 0);
+          }
+        };
+        return getVal(b) - getVal(a);
+      });
+
+      document.getElementById("countInfo").textContent = `Showing ${filtered.length} of ${allStocks.length} qualifying stocks`;
+
+      const tbody = document.getElementById("stocksBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;padding:24px;color:var(--muted)">No stocks match the selected filters.</td></tr>`;
+        renderInspector(null);
+        return;
+      }
+
+      if (!filtered.some(s => s.symbol === selectedSymbol)) {
+        selectedSymbol = filtered[0].symbol;
+      }
+
+      tbody.innerHTML = filtered.map((s, idx) => {
+        const capLabel = inferCapCategory(s);
+        const f1m = inferFlow(s, "1m");
+        const f1w = inferFlow(s, "1w");
+        const selClass = s.symbol === selectedSymbol ? "selected" : "";
+        return `
+          <tr class="${selClass}" data-sym="${s.symbol}">
+            <td>${idx + 1}</td>
+            <td><b>${s.symbol}</b></td>
+            <td><span class="badge badge-cap">${capLabel}</span></td>
+            <td>${s.fundamentals?.profile || "GENERAL"}</td>
+            <td>₹${Number(s.close_price ?? 0).toFixed(2)}</td>
+            <td>${Number(s.delivery_qty?.spike_vs_20d_avg ?? 0).toFixed(2)}x</td>
+            <td>${Number(s.delivery_pct?.week_1w ?? 0).toFixed(1)}%</td>
+            <td>${Number(s.delivery_pct?.month_1m ?? 0).toFixed(1)}%</td>
+            <td>${flowBadge(f1m.signal)}</td>
+            <td>${flowBadge(f1w.signal)}</td>
+            <td>${fmtPct(s.price_change_pct?.week_1w)}</td>
+            <td>${fmtPct(s.price_change_pct?.month_1m)}</td>
+            <td><b>${Number(s.composite_score ?? s.delivery_rank_score ?? 0).toFixed(1)}</b></td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("tr").forEach(tr => {
+        tr.addEventListener("click", () => {
+          selectedSymbol = tr.getAttribute("data-sym");
+          applyFiltersAndRender();
+        });
+      });
+
+      const activeStock = filtered.find(s => s.symbol === selectedSymbol) || filtered[0];
+      renderInspector(activeStock);
     }
 
     async function loadScanData() {
+      const badge = document.getElementById("statusBadge");
       try {
-        const res = await fetch(`./scan_latest.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        if (!json || !Array.isArray(json.stocks)) throw new Error("Invalid scan_latest.json shape");
-        state.payload = json;
-        state.isLive = true;
-        document.getElementById("fallbackBanner").classList.add("hidden");
-      } catch (_err) {
-        state.payload = SAMPLE_DATA;
-        state.isLive = false;
-        document.getElementById("fallbackBanner").classList.remove("hidden");
+        const resp = await fetch("./scan_latest.json?t=" + Date.now(), { cache: "no-store" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const json = await resp.json();
+        allStocks = Array.isArray(json.stocks) ? json.stocks : [];
+        badge.className = "badge badge-live";
+        badge.textContent = "Live Scan Data";
+        document.getElementById("sessionInfo").textContent = `Session: ${json.date || "N/A"} (1W since ${json.week_from || "N/A"})`;
+      } catch (err) {
+        allStocks = FALLBACK_DATA.stocks;
+        badge.className = "badge badge-sample";
+        badge.textContent = "Sample Fallback Data";
+        document.getElementById("sessionInfo").textContent = "Session: Sample";
       }
-      renderAll();
+      populateSectors(allStocks);
+      applyFiltersAndRender();
     }
 
-    document.getElementById("refreshBtn").addEventListener("click", loadScanData);
-    document.getElementById("dismissBannerBtn").addEventListener("click", () => {
-      document.getElementById("fallbackBanner").classList.add("hidden");
+    ["searchInput", "capFilter", "flow1mFilter", "flow1wFilter", "sectorFilter", "sortBy"].forEach(id => {
+      document.getElementById(id).addEventListener("input", applyFiltersAndRender);
+      document.getElementById(id).addEventListener("change", applyFiltersAndRender);
     });
 
-    document.getElementById("themeBtn").addEventListener("click", (e) => {
-      const html = document.documentElement;
-      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      html.setAttribute("data-theme", next);
-      e.target.textContent = next === "dark" ? "Light" : "Dark";
-    });
-
-    ["searchInput", "profileFilter", "candleFilter"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", renderAll);
-      document.getElementById(id).addEventListener("change", renderAll);
-    });
-
-    document.getElementById("sortSelect").addEventListener("change", (e) => {
-      state.sortKey = e.target.value;
-      state.sortAsc = false;
-      renderAll();
-    });
-
-    document.querySelectorAll("th.sortable").forEach((th) => {
-      th.addEventListener("click", () => {
-        const key = th.dataset.sort;
-        if (state.sortKey === key) {
-          state.sortAsc = !state.sortAsc;
-        } else {
-          state.sortKey = key;
-          state.sortAsc = key === "symbol";
-        }
-        document.getElementById("sortSelect").value = state.sortKey;
-        renderAll();
-      });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("capFilter").value = "ALL";
+      document.getElementById("flow1mFilter").value = "ALL";
+      document.getElementById("flow1wFilter").value = "ALL";
+      document.getElementById("sectorFilter").value = "ALL";
+      document.getElementById("sortBy").value = "composite_score";
+      applyFiltersAndRender();
     });
 
     loadScanData();
