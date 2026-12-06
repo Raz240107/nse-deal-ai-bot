@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T15:08:01.035623",
+  "generated_at": "2026-12-06T15:21:46.539094",
   "scan_session": "2026-12-04",
   "rules": {
     "entry_all": "1D near/in bullish demand/order-block AND 1H RSI(14) > 50 AND 1H EMA(9) > EMA(21)",
