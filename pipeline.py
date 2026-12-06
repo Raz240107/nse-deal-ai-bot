@@ -21,7 +21,7 @@ CACHE_TTL_DAYS = int(os.environ.get("METADATA_CACHE_TTL_DAYS", "14"))
 SHP_HISTORY_FILE = Path(
     os.environ.get("SHAREHOLDING_HISTORY_FILE", "shareholding_history.json")
 )
-PROFILE_SCHEMA_VERSION = "screener_v2"
+PROFILE_SCHEMA_VERSION = "screener_v3_grounded"
 
 INSTITUTIONAL_KEYWORDS = (
     "MUTUAL FUND",
@@ -857,7 +857,9 @@ def _build_shareholding_5y(
             else (prev_item or {}).get("government")
         ),
         "public": (
-            public_pct if public_pct is not None else (prev_item or {}).get("public")
+            public_pct
+            if public_pct is not None
+            else (prev_item or {}).get("public")
         ),
         "pledged_pct": (
             pledged_pct
@@ -1163,9 +1165,9 @@ def _screener_style_fallback_profile(
 
   if summary and not _is_placeholder(summary):
     sentences = [s.strip() for s in summary.split(". ") if s.strip()]
-    core = (". ".join(sentences[:1]).rstrip(".") + ".") if sentences else ""
-    if len(core) > 260:
-      core = core[:257].rsplit(" ", 1)[0] + "..."
+    core = (". ".join(sentences[:2]).rstrip(".") + ".") if sentences else ""
+    if len(core) > 420:
+      core = core[:417].rsplit(" ", 1)[0] + "..."
     side = ""
   else:
     focus = ind_clean or sec_clean or "its core operations"
@@ -1175,8 +1177,8 @@ def _screener_style_fallback_profile(
         else ""
     )
     core = (
-        f"{display_name} operates in {focus}{sec_clause}, serving domestic and"
-        " institutional customers."
+        f"{display_name} operates in {focus}{sec_clause}, generating revenue"
+        " through its core operating segments."
     )
     side = ""
 
@@ -1225,10 +1227,8 @@ def _extract_json_from_text(raw_text: str) -> dict | None:
 def _enrich_profiles_batch_with_gemini(
     items: list[dict],
 ) -> dict[str, dict]:
-  """Generates concise, high-signal Screener.in-style company profiles covering:
-  - Core business model & key verticals (short, no raw product laundry lists)
-  - Key clients / customer base
-  - Domestic vs. international/export presence & competitive moat
+  """Uses Gemini with live Google Search grounding to generate an elaborated,
+  investor-grade Screener.in-style 'About' & 'Key Notes' profile.
   """
   fallbacks = {
       it["symbol"]: _screener_style_fallback_profile(
@@ -1250,25 +1250,36 @@ def _enrich_profiles_batch_with_gemini(
           "name": it.get("full_name") or it["symbol"],
           "sector": it.get("sector") or "N/A",
           "industry": it.get("industry") or "N/A",
-          "summary": (it.get("raw_summary") or "")[:400],
+          "summary": (it.get("raw_summary") or "")[:350],
       }
       for it in items
   ]
 
   prompt = (
-      "Write a crisp, high-signal Screener.in-style 'About' profile for each Indian "
-      "listed company below using factual knowledge and the provided context. "
-      "Summarize cleanly—NEVER copy long raw product lists.\n\n"
-      "Return ONLY valid JSON mapping each `symbol` to an object with:\n"
+      "You are an equity research analyst writing an elaborated Screener.in-style "
+      "'About' and 'Key Notes' section for each Indian listed company below. "
+      "Use Google Search to verify each company's business verticals, revenue drivers, "
+      "geographic footprint, and major customer/order-book dynamics.\n\n"
+      "Analytical Guidelines:\n"
+      "- Elaborate clearly on HOW the company makes money, its main business verticals/segments, "
+      "and its market positioning (do NOT paste raw product catalogs).\n"
+      "- About Clients & Order Book: ONLY include client/customer details when there are "
+      "meaningful anchor clients, institutional/government buyers (e.g., DRDO, ISRO, Indian Railways, "
+      "utilities, global OEMs), or customer concentration / long-term contract dynamics that materially "
+      "affect how an investor tracks the business. If the business is broad B2C/retail/banking with no "
+      "notable client concentration, skip forcing a client mention and instead focus on distribution, "
+      "branch/store network, or unit economics.\n"
+      "- Include domestic vs. international/export exposure, manufacturing/capacity scale, "
+      "competitive moat, or key cyclical/regulatory sensitivities in Key Notes.\n\n"
+      "Return ONLY valid JSON (no markdown commentary outside JSON) mapping each `symbol` to:\n"
       "- full_name: Official company name\n"
-      "- core_business: 2 short, crisp sentences explaining what the company does, "
-      "its main business verticals, and its key clients/customer segments "
-      "(e.g. 'Caters to four segments... Key clients include DRDO, ISRO, Indian Armed Forces, and global OEMs.')\n"
-      "- side_business: 1 short sentence on domestic vs. international/export presence "
-      "and key moat/leadership (e.g. 'Operates across India with exports to Israel, France, and Europe; "
-      "sole Indian private maker of submarine periscopes and space hyperspectral cameras.')\n"
-      "- key_details: Compact bullet-separated highlights using ' • ' in this exact style: "
-      "'Clients: <named clients/segments> • Presence: <Domestic + Export markets> • Strength: <key moat/leadership>'\n\n"
+      "- core_business: 3-4 well-structured, informative sentences explaining the core business model, "
+      "key revenue verticals, and primary operating drivers.\n"
+      "- side_business: 2-3 sentences covering geographic mix (domestic vs. exports/global subsidiaries), "
+      "notable anchor clients/order-book visibility (ONLY where material to the thesis), and secondary growth segments.\n"
+      "- key_details: 3-4 concise, investor-relevant analytical bullet phrases separated by ' • ' "
+      "(e.g. 'Revenue Mix: ... • Footprint: ... • Client/Order Visibility: ... • Moat/Watchpoint: ...' — "
+      "adapt labels naturally to what actually matters for that specific business).\n\n"
       f"Companies:\n{json.dumps(compact_inputs, ensure_ascii=False)}"
   )
 
@@ -1282,14 +1293,26 @@ def _enrich_profiles_batch_with_gemini(
   for model_name in models_to_try:
     for attempt in range(3):
       try:
-        resp = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-            config={
-                "response_mime_type": "application/json",
-                "temperature": 0.2,
-            },
-        )
+        # Use Google Search grounding on attempts 0-1; fall back to pure JSON mode on attempt 2
+        if attempt < 2:
+          resp = client.models.generate_content(
+              model=model_name,
+              contents=prompt,
+              config={
+                  "tools": [{"google_search": {}}],
+                  "temperature": 0.3,
+              },
+          )
+        else:
+          resp = client.models.generate_content(
+              model=model_name,
+              contents=prompt,
+              config={
+                  "response_mime_type": "application/json",
+                  "temperature": 0.25,
+              },
+          )
+
         parsed = _extract_json_from_text(resp.text or "")
         if not parsed:
           continue
@@ -1332,6 +1355,8 @@ def _enrich_profiles_batch_with_gemini(
         break
       except Exception as exc:
         print(f"[Gemini Profile Batch] warning ({model_name}): {exc}")
+        if attempt < 2:
+          continue
         break
 
   return fallbacks
@@ -1530,7 +1555,7 @@ def _get_fundamentals_with_cache(
     candidates: list[tuple[str, str]],
     max_live_fetches: int = 200,
     max_gemini_enrichment: int = 120,
-    batch_size: int = 15,
+    batch_size: int = 10,
 ) -> dict[str, dict]:
   cache = _load_cache()
   hist_store = _load_shp_history()
@@ -1580,11 +1605,11 @@ def _get_fundamentals_with_cache(
 
     existing_bp = record.get("business_profile") or {}
     core_txt = existing_bp.get("core_business") or ""
-    has_screener_v2 = (
+    has_latest_schema = (
         existing_bp.get("profile_source") == PROFILE_SCHEMA_VERSION
         and not _is_placeholder(core_txt)
     )
-    needs_gemini = not has_screener_v2
+    needs_gemini = not has_latest_schema
 
     if needs_gemini and len(pending_gemini) < max_gemini_enrichment:
       pending_gemini.append({
@@ -1647,7 +1672,7 @@ def _get_fundamentals_with_cache(
         cache[sym] = rec
         cache_dirty = True
       if idx + batch_size < len(pending_gemini):
-        time.sleep(4.5)
+        time.sleep(5.0)
 
   if shp_dirty:
     _save_shp_history(hist_store)
