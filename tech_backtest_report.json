@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T15:54:07.820379",
+  "generated_at": "2026-12-06T16:10:01.972330",
   "scan_session": "2026-12-04",
   "rules": {
     "entry_all": "1D near/in bullish demand/order-block AND 1H RSI(14) > 50 AND 1H EMA(9) > EMA(21)",
@@ -8,18 +8,18 @@
   "stocks_evaluated": 7,
   "capital_per_trade_inr": 25000.0,
   "summary": {
-    "total_trades": 127,
+    "total_trades": 125,
     "winning_trades": 44,
-    "losing_trades": 83,
-    "win_rate_pct": 34.6,
-    "avg_net_ret_pct": -0.05,
-    "total_net_pnl_inr": -1646.12
+    "losing_trades": 81,
+    "win_rate_pct": 35.2,
+    "avg_net_ret_pct": 0.04,
+    "total_net_pnl_inr": 1252.73
   },
   "by_stock_sequence": [
     {
       "rank": 1,
       "symbol": "PARAS",
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "trades": 35,
       "wins": 10,
       "win_rate_pct": 28.6,
@@ -28,7 +28,7 @@
     {
       "rank": 2,
       "symbol": "OLAELEC",
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "trades": 20,
       "wins": 11,
       "win_rate_pct": 55.0,
@@ -55,7 +55,7 @@
     {
       "rank": 5,
       "symbol": "KAYNES",
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "trades": 30,
       "wins": 11,
       "win_rate_pct": 36.7,
@@ -72,19 +72,19 @@
     },
     {
       "rank": 8,
-      "symbol": "WIPRO",
-      "composite_score": 768.91,
-      "trades": 11,
+      "symbol": "LALPATHLAB",
+      "composite_score": 770.61,
+      "trades": 9,
       "wins": 5,
-      "win_rate_pct": 45.5,
-      "net_pnl_inr": -1693.55
+      "win_rate_pct": 55.6,
+      "net_pnl_inr": 1205.3
     }
   ],
   "trades": [
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-06-11 11:15",
       "entry_price": 46.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -96,6 +96,22 @@
       "gross_ret_pct": 2.54,
       "net_ret_pct": 2.19,
       "net_pnl_inr": 548.37
+    },
+    {
+      "symbol": "LALPATHLAB",
+      "scanner_rank": 8,
+      "composite_score": 770.61,
+      "entry_time": "2026-06-10 14:15",
+      "entry_price": 1578.5,
+      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
+      "entry_rsi_1h": 51.5,
+      "hold_bars_1h": 10,
+      "exit_time": "2026-06-12 09:15",
+      "exit_price": 1625.57,
+      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
+      "gross_ret_pct": 2.98,
+      "net_ret_pct": 2.63,
+      "net_pnl_inr": 658.03
     },
     {
       "symbol": "LICHSGFIN",
@@ -148,7 +164,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-06-15 10:15",
       "entry_price": 1101.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -162,9 +178,25 @@
       "net_pnl_inr": -4.69
     },
     {
+      "symbol": "LALPATHLAB",
+      "scanner_rank": 8,
+      "composite_score": 770.61,
+      "entry_time": "2026-06-12 11:15",
+      "entry_price": 1591.4,
+      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
+      "entry_rsi_1h": 52.9,
+      "hold_bars_1h": 12,
+      "exit_time": "2026-06-15 15:15",
+      "exit_price": 1625.57,
+      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
+      "gross_ret_pct": 2.15,
+      "net_ret_pct": 1.8,
+      "net_pnl_inr": 449.33
+    },
+    {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-06-15 10:15",
       "entry_price": 3136.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -178,9 +210,25 @@
       "net_pnl_inr": 342.98
     },
     {
+      "symbol": "LALPATHLAB",
+      "scanner_rank": 8,
+      "composite_score": 770.61,
+      "entry_time": "2026-06-16 10:15",
+      "entry_price": 1753.3,
+      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
+      "entry_rsi_1h": 87.8,
+      "hold_bars_1h": 1,
+      "exit_time": "2026-06-16 10:15",
+      "exit_price": 1779.0,
+      "exit_reason": "EXIT_1D_PREV_HIGH",
+      "gross_ret_pct": 1.47,
+      "net_ret_pct": 1.12,
+      "net_pnl_inr": 278.95
+    },
+    {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-06-16 11:15",
       "entry_price": 3174.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -194,9 +242,25 @@
       "net_pnl_inr": 36.94
     },
     {
+      "symbol": "LALPATHLAB",
+      "scanner_rank": 8,
+      "composite_score": 770.61,
+      "entry_time": "2026-06-16 15:15",
+      "entry_price": 1634.9,
+      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
+      "entry_rsi_1h": 50.5,
+      "hold_bars_1h": 1,
+      "exit_time": "2026-06-16 15:15",
+      "exit_price": 1650.0,
+      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
+      "gross_ret_pct": 0.92,
+      "net_ret_pct": 0.57,
+      "net_pnl_inr": 143.4
+    },
+    {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-06-16 14:15",
       "entry_price": 3176.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -212,7 +276,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-06-23 15:15",
       "entry_price": 43.57,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -228,7 +292,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-01 12:15",
       "entry_price": 1266.4,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -244,7 +308,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-07-03 10:15",
       "entry_price": 3276.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -260,7 +324,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-03 10:15",
       "entry_price": 1329.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -276,7 +340,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-03 13:15",
       "entry_price": 1302.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -292,7 +356,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-06 10:15",
       "entry_price": 1357.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -306,9 +370,89 @@
       "net_pnl_inr": -349.11
     },
     {
+      "symbol": "LALPATHLAB",
+      "scanner_rank": 8,
+      "composite_score": 770.61,
+      "entry_time": "2026-07-07 11:15",
+      "entry_price": 1674.4,
+      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
+      "entry_rsi_1h": 58.6,
+      "hold_bars_1h": 1,
+      "exit_time": "2026-07-07 11:15",
+      "exit_price": 1673.2,
+      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
+      "gross_ret_pct": -0.07,
+      "net_ret_pct": -0.42,
+      "net_pnl_inr": -105.42
+    },
+    {
+      "symbol": "LALPATHLAB",
+      "scanner_rank": 8,
+      "composite_score": 770.61,
+      "entry_time": "2026-07-07 13:15",
+      "entry_price": 1679.6,
+      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
+      "entry_rsi_1h": 60.1,
+      "hold_bars_1h": 1,
+      "exit_time": "2026-07-07 13:15",
+      "exit_price": 1679.9,
+      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
+      "gross_ret_pct": 0.02,
+      "net_ret_pct": -0.33,
+      "net_pnl_inr": -83.03
+    },
+    {
+      "symbol": "LALPATHLAB",
+      "scanner_rank": 8,
+      "composite_score": 770.61,
+      "entry_time": "2026-07-08 12:15",
+      "entry_price": 1679.2,
+      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
+      "entry_rsi_1h": 58.6,
+      "hold_bars_1h": 1,
+      "exit_time": "2026-07-08 12:15",
+      "exit_price": 1673.1,
+      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
+      "gross_ret_pct": -0.36,
+      "net_ret_pct": -0.71,
+      "net_pnl_inr": -178.32
+    },
+    {
+      "symbol": "LALPATHLAB",
+      "scanner_rank": 8,
+      "composite_score": 770.61,
+      "entry_time": "2026-07-09 10:15",
+      "entry_price": 1680.0,
+      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
+      "entry_rsi_1h": 57.1,
+      "hold_bars_1h": 1,
+      "exit_time": "2026-07-09 10:15",
+      "exit_price": 1677.9,
+      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
+      "gross_ret_pct": -0.12,
+      "net_ret_pct": -0.47,
+      "net_pnl_inr": -118.75
+    },
+    {
+      "symbol": "LALPATHLAB",
+      "scanner_rank": 8,
+      "composite_score": 770.61,
+      "entry_time": "2026-07-09 13:15",
+      "entry_price": 1669.3,
+      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
+      "entry_rsi_1h": 50.8,
+      "hold_bars_1h": 1,
+      "exit_time": "2026-07-09 13:15",
+      "exit_price": 1685.9,
+      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
+      "gross_ret_pct": 0.99,
+      "net_ret_pct": 0.64,
+      "net_pnl_inr": 161.11
+    },
+    {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-07-10 15:15",
       "entry_price": 3343.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -324,7 +468,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-07-15 15:15",
       "entry_price": 3336.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -340,7 +484,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-21 11:15",
       "entry_price": 1201.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -356,7 +500,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-22 11:15",
       "entry_price": 1214.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -372,7 +516,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-06-30 12:15",
       "entry_price": 44.16,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -388,7 +532,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-07-29 09:15",
       "entry_price": 3278.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -404,7 +548,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-29 12:15",
       "entry_price": 1221.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -420,7 +564,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-29 14:15",
       "entry_price": 1210.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -452,7 +596,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-30 09:15",
       "entry_price": 1204.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -468,7 +612,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-30 11:15",
       "entry_price": 1210.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -484,7 +628,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-30 13:15",
       "entry_price": 1211.8,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -500,7 +644,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-30 15:15",
       "entry_price": 1210.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -516,7 +660,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-31 10:15",
       "entry_price": 1253.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -532,7 +676,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-07-30 10:15",
       "entry_price": 37.75,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -564,7 +708,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-08-13 14:15",
       "entry_price": 3773.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -580,7 +724,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-08-19 12:15",
       "entry_price": 3786.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -596,7 +740,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-08-19 14:15",
       "entry_price": 3799.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -628,7 +772,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-08-26 14:15",
       "entry_price": 37.78,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -644,7 +788,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-08-27 09:15",
       "entry_price": 37.99,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -660,7 +804,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-08-27 15:15",
       "entry_price": 37.64,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -676,7 +820,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-08-28 10:15",
       "entry_price": 37.82,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -690,25 +834,9 @@
       "net_pnl_inr": 322.34
     },
     {
-      "symbol": "WIPRO",
-      "scanner_rank": 8,
-      "composite_score": 768.91,
-      "entry_time": "2026-08-04 10:15",
-      "entry_price": 188.08,
-      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 63.6,
-      "hold_bars_1h": 126,
-      "exit_time": "2026-08-28 10:15",
-      "exit_price": 179.98,
-      "exit_reason": "EXIT_1H_RSI_DIVERGENCE",
-      "gross_ret_pct": -4.31,
-      "net_ret_pct": -4.66,
-      "net_pnl_inr": -1164.17
-    },
-    {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-08-28 12:15",
       "entry_price": 39.08,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -724,7 +852,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-08-31 11:15",
       "entry_price": 38.88,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -740,7 +868,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-03 11:15",
       "entry_price": 1435.4,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -772,7 +900,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-03 13:15",
       "entry_price": 1427.1,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -788,7 +916,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-04 11:15",
       "entry_price": 1423.4,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -804,7 +932,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-07 11:15",
       "entry_price": 1457.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -820,7 +948,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-09-07 10:15",
       "entry_price": 3695.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -836,7 +964,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-07 13:15",
       "entry_price": 1456.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -852,7 +980,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-07 15:15",
       "entry_price": 1488.1,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -868,7 +996,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-09-08 10:15",
       "entry_price": 3657.1,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -884,7 +1012,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-09-17 12:15",
       "entry_price": 3532.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -900,7 +1028,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-09-17 14:15",
       "entry_price": 3540.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -916,7 +1044,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-09-18 09:15",
       "entry_price": 3528.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -964,7 +1092,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-18 12:15",
       "entry_price": 1377.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -980,7 +1108,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-09-22 12:15",
       "entry_price": 3545.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -996,7 +1124,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-09-22 10:15",
       "entry_price": 38.34,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1012,7 +1140,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-09-24 14:15",
       "entry_price": 3546.3,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1028,7 +1156,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-09-25 10:15",
       "entry_price": 3616.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1042,25 +1170,9 @@
       "net_pnl_inr": -50.86
     },
     {
-      "symbol": "WIPRO",
-      "scanner_rank": 8,
-      "composite_score": 768.91,
-      "entry_time": "2026-08-28 12:15",
-      "entry_price": 180.06,
-      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 59.3,
-      "hold_bars_1h": 152,
-      "exit_time": "2026-09-30 10:15",
-      "exit_price": 161.56,
-      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
-      "gross_ret_pct": -10.27,
-      "net_ret_pct": -10.62,
-      "net_pnl_inr": -2656.09
-    },
-    {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-06 14:15",
       "entry_price": 1312.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1252,7 +1364,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-12 10:15",
       "entry_price": 1306.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1300,7 +1412,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-12 12:15",
       "entry_price": 1300.1,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1332,7 +1444,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-12 14:15",
       "entry_price": 1292.8,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1364,7 +1476,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-13 09:15",
       "entry_price": 1296.1,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1376,22 +1488,6 @@
       "gross_ret_pct": -0.23,
       "net_ret_pct": -0.58,
       "net_pnl_inr": -145.37
-    },
-    {
-      "symbol": "WIPRO",
-      "scanner_rank": 8,
-      "composite_score": 768.91,
-      "entry_time": "2026-10-13 09:15",
-      "entry_price": 162.81,
-      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 50.4,
-      "hold_bars_1h": 1,
-      "exit_time": "2026-10-13 09:15",
-      "exit_price": 166.81,
-      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
-      "gross_ret_pct": 2.46,
-      "net_ret_pct": 2.11,
-      "net_pnl_inr": 526.71
     },
     {
       "symbol": "LICHSGFIN",
@@ -1412,7 +1508,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-13 12:15",
       "entry_price": 1284.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1444,7 +1540,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-13 15:15",
       "entry_price": 1290.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1460,7 +1556,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-14 10:15",
       "entry_price": 1296.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1476,7 +1572,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-14 12:15",
       "entry_price": 1287.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1572,7 +1668,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-16 13:15",
       "entry_price": 1286.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1588,7 +1684,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-16 15:15",
       "entry_price": 1296.3,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1604,7 +1700,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-10-26 12:15",
       "entry_price": 3283.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1620,7 +1716,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-26 14:15",
       "entry_price": 1261.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1636,7 +1732,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-10-26 14:15",
       "entry_price": 3276.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1652,7 +1748,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-27 09:15",
       "entry_price": 1254.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1668,7 +1764,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-10-27 10:15",
       "entry_price": 3301.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1684,7 +1780,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-10-27 12:15",
       "entry_price": 3286.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1700,7 +1796,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-10-27 14:15",
       "entry_price": 3338.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1714,25 +1810,9 @@
       "net_pnl_inr": -148.91
     },
     {
-      "symbol": "WIPRO",
-      "scanner_rank": 8,
-      "composite_score": 768.91,
-      "entry_time": "2026-10-26 10:15",
-      "entry_price": 188.8,
-      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 55.3,
-      "hold_bars_1h": 32,
-      "exit_time": "2026-10-30 13:15",
-      "exit_price": 197.26,
-      "exit_reason": "EXIT_1D_PREV_HIGH",
-      "gross_ret_pct": 4.48,
-      "net_ret_pct": 4.13,
-      "net_pnl_inr": 1032.73
-    },
-    {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-11-03 10:15",
       "entry_price": 34.86,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1748,7 +1828,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-11-02 13:15",
       "entry_price": 3215.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1764,7 +1844,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-11-03 15:15",
       "entry_price": 34.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1780,7 +1860,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-11-04 12:15",
       "entry_price": 3290.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1796,7 +1876,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-11-04 15:15",
       "entry_price": 35.02,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1812,7 +1892,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-11-05 09:15",
       "entry_price": 3379.1,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1828,7 +1908,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-11-05 12:15",
       "entry_price": 35.87,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1844,7 +1924,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-11-05 13:15",
       "entry_price": 3319.8,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1860,7 +1940,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-11-05 14:15",
       "entry_price": 35.57,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1876,7 +1956,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-11-05 15:15",
       "entry_price": 3292.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1892,7 +1972,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-11-09 12:15",
       "entry_price": 3296.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1908,7 +1988,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 938.79,
+      "composite_score": 944.16,
       "entry_time": "2026-11-09 15:15",
       "entry_price": 3301.3,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1924,7 +2004,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-11-06 09:15",
       "entry_price": 34.77,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1940,7 +2020,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-11-12 12:15",
       "entry_price": 35.66,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1956,7 +2036,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-11-12 14:15",
       "entry_price": 35.75,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1972,7 +2052,7 @@
     {
       "symbol": "OLAELEC",
       "scanner_rank": 2,
-      "composite_score": 1792.13,
+      "composite_score": 1781.76,
       "entry_time": "2026-11-13 09:15",
       "entry_price": 34.3,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1988,7 +2068,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-11-27 10:15",
       "entry_price": 1305.8,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -2000,118 +2080,6 @@
       "gross_ret_pct": 0.97,
       "net_ret_pct": 0.62,
       "net_pnl_inr": 155.65
-    },
-    {
-      "symbol": "WIPRO",
-      "scanner_rank": 8,
-      "composite_score": 768.91,
-      "entry_time": "2026-11-23 13:15",
-      "entry_price": 187.28,
-      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 50.5,
-      "hold_bars_1h": 25,
-      "exit_time": "2026-11-30 09:15",
-      "exit_price": 192.26,
-      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
-      "gross_ret_pct": 2.66,
-      "net_ret_pct": 2.31,
-      "net_pnl_inr": 577.28
-    },
-    {
-      "symbol": "WIPRO",
-      "scanner_rank": 8,
-      "composite_score": 768.91,
-      "entry_time": "2026-11-30 11:15",
-      "entry_price": 193.18,
-      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 55.2,
-      "hold_bars_1h": 1,
-      "exit_time": "2026-11-30 11:15",
-      "exit_price": 193.44,
-      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
-      "gross_ret_pct": 0.13,
-      "net_ret_pct": -0.22,
-      "net_pnl_inr": -53.85
-    },
-    {
-      "symbol": "WIPRO",
-      "scanner_rank": 8,
-      "composite_score": 768.91,
-      "entry_time": "2026-11-30 13:15",
-      "entry_price": 193.54,
-      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 56.6,
-      "hold_bars_1h": 1,
-      "exit_time": "2026-11-30 13:15",
-      "exit_price": 194.99,
-      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
-      "gross_ret_pct": 0.75,
-      "net_ret_pct": 0.4,
-      "net_pnl_inr": 99.8
-    },
-    {
-      "symbol": "WIPRO",
-      "scanner_rank": 8,
-      "composite_score": 768.91,
-      "entry_time": "2026-12-01 09:15",
-      "entry_price": 192.84,
-      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 54.4,
-      "hold_bars_1h": 1,
-      "exit_time": "2026-12-01 09:15",
-      "exit_price": 192.9,
-      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
-      "gross_ret_pct": 0.03,
-      "net_ret_pct": -0.32,
-      "net_pnl_inr": -79.72
-    },
-    {
-      "symbol": "WIPRO",
-      "scanner_rank": 8,
-      "composite_score": 768.91,
-      "entry_time": "2026-12-01 11:15",
-      "entry_price": 193.27,
-      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 52.7,
-      "hold_bars_1h": 1,
-      "exit_time": "2026-12-01 11:15",
-      "exit_price": 193.31,
-      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
-      "gross_ret_pct": 0.02,
-      "net_ret_pct": -0.33,
-      "net_pnl_inr": -82.33
-    },
-    {
-      "symbol": "WIPRO",
-      "scanner_rank": 8,
-      "composite_score": 768.91,
-      "entry_time": "2026-12-01 13:15",
-      "entry_price": 193.89,
-      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 55.8,
-      "hold_bars_1h": 1,
-      "exit_time": "2026-12-01 13:15",
-      "exit_price": 195.46,
-      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
-      "gross_ret_pct": 0.81,
-      "net_ret_pct": 0.46,
-      "net_pnl_inr": 114.94
-    },
-    {
-      "symbol": "WIPRO",
-      "scanner_rank": 8,
-      "composite_score": 768.91,
-      "entry_time": "2026-12-04 14:15",
-      "entry_price": 193.89,
-      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 58.7,
-      "hold_bars_1h": 1,
-      "exit_time": "2026-12-04 14:15",
-      "exit_price": 194.5,
-      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
-      "gross_ret_pct": 0.31,
-      "net_ret_pct": -0.04,
-      "net_pnl_inr": -8.85
     }
   ]
 }
