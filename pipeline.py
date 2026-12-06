@@ -1250,7 +1250,6 @@ def _enrich_profiles_batch_with_gemini(
       os.environ.get("GEMINI_PROFILE_MODEL", "gemini-3.5-flash-lite"),
       "gemini-4-hydrogen",
   ]
-  # Deduplicate while preserving order
   models_to_try = list(dict.fromkeys(m for m in models_to_try if m))
 
   client = genai.Client(api_key=api_key)
@@ -1298,7 +1297,9 @@ def _enrich_profiles_batch_with_gemini(
         return out
       except errors.APIError as exc:
         code = getattr(exc, "code", None)
-        print(f"[Gemini Profile Batch] API error ({model_name}) [code={code}]: {exc}")
+        print(
+            f"[Gemini Profile Batch] API error ({model_name}) [code={code}]: {exc}"
+        )
         if code == 404:
           break
         if code in (429, 503) and attempt < 2:
@@ -2057,17 +2058,48 @@ def send_telegram(text: str):
   token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
   chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
   if not token or not chat_id:
-    raise RuntimeError("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID.")
+    print("[Telegram] Skipped: missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID.")
+    return
 
   url = f"https://api.telegram.org/bot{token}/sendMessage"
-  for idx, i in enumerate(range(0, len(text), 4000), start=1):
-    chunk = text[i : i + 4000]
-    r = requests.post(
-        url, json={"chat_id": chat_id, "text": chunk}, timeout=30
-    )
-    if not r.ok:
-      raise RuntimeError(f"Telegram failed (HTTP {r.status_code}): {r.text}")
-    print(f"Telegram chunk {idx} sent.")
+  session = requests.Session()
+  chunks = [text[i : i + 4000] for i in range(0, len(text), 4000)]
+
+  for idx, chunk in enumerate(chunks, start=1):
+    sent = False
+    last_err = None
+    for attempt in range(4):
+      try:
+        r = session.post(
+            url, json={"chat_id": chat_id, "text": chunk}, timeout=30
+        )
+        if r.status_code in (429, 500, 502, 503, 504):
+          retry_after = 2.0 * (attempt + 1)
+          try:
+            retry_after = float(
+                r.json().get("parameters", {}).get("retry_after", retry_after)
+            )
+          except Exception:
+            pass
+          time.sleep(min(retry_after + 0.5, 15.0))
+          last_err = RuntimeError(f"Telegram HTTP {r.status_code}: {r.text}")
+          continue
+        if not r.ok:
+          raise RuntimeError(f"Telegram failed (HTTP {r.status_code}): {r.text}")
+        print(f"Telegram chunk {idx}/{len(chunks)} sent.")
+        sent = True
+        break
+      except requests.RequestException as exc:
+        last_err = exc
+        time.sleep(1.5 * (attempt + 1))
+
+    if not sent:
+      raise RuntimeError(
+          f"Telegram chunk {idx}/{len(chunks)} failed after retries: {last_err}"
+      )
+
+    if idx < len(chunks):
+      time.sleep(0.35)
 
 
 def main():
