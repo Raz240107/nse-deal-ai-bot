@@ -88,7 +88,7 @@
 
     .layout {
       display: grid;
-      grid-template-columns: 1fr 380px;
+      grid-template-columns: 1fr 390px;
       gap: 16px;
       align-items: start;
     }
@@ -194,28 +194,31 @@
       font-size: 0.8rem;
       color: var(--text);
     }
-    .profile-box {
+    .about-box {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 10px;
-      font-size: 0.8rem;
+      padding: 11px;
+      font-size: 0.81rem;
       color: var(--text);
-      line-height: 1.48;
+      line-height: 1.52;
     }
-    .profile-row + .profile-row {
+    .about-summary {
+      color: var(--text);
+    }
+    .about-summary p + p {
       margin-top: 7px;
-      padding-top: 7px;
-      border-top: 1px dashed var(--border);
     }
-    .profile-label {
+    .about-highlights {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .about-highlights b {
       color: var(--accent);
-      font-weight: 700;
-      font-size: 0.73rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      display: block;
-      margin-bottom: 2px;
+      font-weight: 600;
     }
 
     /* Backtest Section */
@@ -389,7 +392,7 @@
 
       <aside class="inspector" id="inspector">
         <h2>Select a stock</h2>
-        <div class="sub">Click any row to view company profile, delivery breakdown, flow scores, ratios, and bulk/block deal references.</div>
+        <div class="sub">Click any row to view company overview, delivery flow, fundamentals, and bulk/block deal references.</div>
       </aside>
     </div>
 
@@ -446,9 +449,9 @@
           composite_score: 88.4,
           delivery_rank_score: 82.0,
           business_profile: {
-            core_business: "Designs and manufactures precision industrial bearings and motion-control components.",
-            side_business: "Supplies automotive drivetrain assemblies and industrial aftermarket service kits.",
-            key_details: "Established domestic manufacturing footprint • Strong OEM relationships • High-precision engineering focus"
+            core_business: "Sample Industrial Systems Limited manufactures precision industrial bearings, rollers, and engineered motion components for industrial and mobility customers.",
+            side_business: "Also supplies aftermarket replacement kits, precision assemblies, and allied engineering services.",
+            key_details: "Domestic manufacturing plants • OEM & industrial aftermarket mix"
           },
           flow_signals: { signal_1m: "ACCUMULATION", score_1m: 54.2, signal_1w: "ACCUMULATION", score_1w: 48.0 },
           delivery_cr: { today_1d: 24.5, week_1w: 112.0, month_1m: 410.0, avg_20d: 20.5 },
@@ -481,6 +484,21 @@
         .replace(/"/g, "&quot;");
     }
 
+    function isPlaceholderText(txt) {
+      if (!txt) return true;
+      const clean = String(txt).trim().toLowerCase();
+      return [
+        "not available yet.",
+        "not available yet",
+        "not specified.",
+        "not specified",
+        "n/a",
+        "na",
+        "none",
+        "run pipeline update to generate gemini business profile."
+      ].includes(clean);
+    }
+
     function getCompanyName(stock) {
       return (
         stock?.company_name ||
@@ -491,13 +509,45 @@
       );
     }
 
-    function getBusinessProfile(stock) {
+    function getScreenerAbout(stock) {
       const bp = stock?.business_profile || stock?.fundamentals?.business_profile || {};
       const f = stock?.fundamentals || {};
+      const name = getCompanyName(stock) || stock.symbol;
+      const industry = f.industry && f.industry !== "N/A" ? f.industry : "";
+      const sector = f.sector && f.sector !== "N/A" ? f.sector : "";
+
+      let primaryPara = "";
+      if (!isPlaceholderText(bp.core_business)) {
+        primaryPara = String(bp.core_business).trim();
+      } else if (!isPlaceholderText(f.business_summary)) {
+        primaryPara = String(f.business_summary).trim();
+      } else if (industry || sector) {
+        primaryPara = `${name} operates in the ${industry || sector} space${sector && industry && sector !== industry ? ` within the ${sector} sector` : ""}. Detailed product lines, key subsidiaries, and business-model notes will populate automatically once the pipeline refreshes company profiles.`;
+      } else {
+        primaryPara = `${name} is listed on ${stock.exchanges || "NSE/BSE"}. Detailed business profile notes will populate automatically once the pipeline refreshes company metadata.`;
+      }
+
+      let secondaryPara = "";
+      if (!isPlaceholderText(bp.side_business)) {
+        secondaryPara = String(bp.side_business).trim();
+      }
+
+      const highlights = [];
+      if (!isPlaceholderText(bp.key_details)) {
+        highlights.push(String(bp.key_details).trim());
+      }
+      if (f.mcap_cr) {
+        highlights.push(`Market Cap: ₹${Number(f.mcap_cr).toLocaleString("en-IN")} Cr (${inferCapCategory(stock)})`);
+      }
+      if (f.fair_value) {
+        const up = f.fair_value_upside_pct != null ? ` (${Number(f.fair_value_upside_pct) >= 0 ? "+" : ""}${escapeHtml(f.fair_value_upside_pct)}% vs CMP)` : "";
+        highlights.push(`Est. Fair Value: ₹${escapeHtml(f.fair_value)}${up}`);
+      }
+
       return {
-        core_business: bp.core_business || f.business_summary || "Run pipeline update to generate Gemini business profile.",
-        side_business: bp.side_business || "Not specified.",
-        key_details: bp.key_details || `Sector: ${f.sector || "N/A"} • Industry: ${f.industry || "N/A"}`
+        primaryPara,
+        secondaryPara,
+        highlightsText: highlights.join(" • ")
       };
     }
 
@@ -595,7 +645,7 @@
       const r = f.ratios || {};
       const br = stock.block_deal_reference || {};
       const fullName = getCompanyName(stock);
-      const bp = getBusinessProfile(stock);
+      const about = getScreenerAbout(stock);
 
       el.innerHTML = `
         <h2>${escapeHtml(stock.symbol)} <span class="badge badge-cap">${escapeHtml(cap)}</span></h2>
@@ -611,20 +661,13 @@
           <div class="kv"><div class="k">Health Score</div><div class="v">${escapeHtml(f.health_score_1_to_5 ?? "N/A")} / 5</div></div>
         </div>
 
-        <div class="section-title">What The Company Does</div>
-        <div class="profile-box">
-          <div class="profile-row">
-            <span class="profile-label">Core Business</span>
-            <div>${escapeHtml(bp.core_business)}</div>
+        <div class="section-title">About ${escapeHtml(stock.symbol)}</div>
+        <div class="about-box">
+          <div class="about-summary">
+            <p>${escapeHtml(about.primaryPara)}</p>
+            ${about.secondaryPara ? `<p>${escapeHtml(about.secondaryPara)}</p>` : ""}
           </div>
-          <div class="profile-row">
-            <span class="profile-label">Side / Allied Business</span>
-            <div>${escapeHtml(bp.side_business)}</div>
-          </div>
-          <div class="profile-row">
-            <span class="profile-label">Important Details</span>
-            <div>${escapeHtml(bp.key_details)}</div>
-          </div>
+          ${about.highlightsText ? `<div class="about-highlights"><b>Key Notes:</b> ${escapeHtml(about.highlightsText)}</div>` : ""}
         </div>
 
         <div class="section-title">Delivery &amp; Price Action</div>
@@ -663,8 +706,8 @@
       const filtered = allStocks.filter(s => {
         const sym = (s.symbol || "").toUpperCase();
         const cname = getCompanyName(s).toUpperCase();
-        const bp = getBusinessProfile(s);
-        const sectorText = `${s.fundamentals?.sector || ""} ${s.fundamentals?.industry || ""} ${s.fundamentals?.profile || ""} ${bp.core_business} ${bp.side_business} ${bp.key_details}`.toUpperCase();
+        const about = getScreenerAbout(s);
+        const sectorText = `${s.fundamentals?.sector || ""} ${s.fundamentals?.industry || ""} ${s.fundamentals?.profile || ""} ${about.primaryPara} ${about.secondaryPara} ${about.highlightsText}`.toUpperCase();
         if (q && !sym.includes(q) && !cname.includes(q) && !sectorText.includes(q)) return false;
         if (cap !== "ALL" && inferCapCategory(s) !== cap) return false;
         if (f1mVal !== "ALL" && inferFlow(s, "1m").signal !== f1mVal) return false;
