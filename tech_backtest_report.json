@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T15:21:46.539094",
+  "generated_at": "2026-12-06T15:34:52.442675",
   "scan_session": "2026-12-04",
   "rules": {
     "entry_all": "1D near/in bullish demand/order-block AND 1H RSI(14) > 50 AND 1H EMA(9) > EMA(21)",
@@ -12,8 +12,8 @@
     "winning_trades": 44,
     "losing_trades": 81,
     "win_rate_pct": 35.2,
-    "avg_net_ret_pct": 0.04,
-    "total_net_pnl_inr": 1252.73
+    "avg_net_ret_pct": 0.03,
+    "total_net_pnl_inr": 881.6
   },
   "by_stock_sequence": [
     {
@@ -23,7 +23,7 @@
       "trades": 35,
       "wins": 10,
       "win_rate_pct": 28.6,
-      "net_pnl_inr": -231.35
+      "net_pnl_inr": -388.93
     },
     {
       "rank": 2,
@@ -56,10 +56,10 @@
       "rank": 5,
       "symbol": "KAYNES",
       "composite_score": 944.16,
-      "trades": 30,
+      "trades": 29,
       "wins": 11,
-      "win_rate_pct": 36.7,
-      "net_pnl_inr": -508.21
+      "win_rate_pct": 37.9,
+      "net_pnl_inr": -485.91
     },
     {
       "rank": 6,
@@ -74,10 +74,10 @@
       "rank": 8,
       "symbol": "LALPATHLAB",
       "composite_score": 770.61,
-      "trades": 9,
+      "trades": 10,
       "wins": 5,
-      "win_rate_pct": 55.6,
-      "net_pnl_inr": 1205.3
+      "win_rate_pct": 50.0,
+      "net_pnl_inr": 969.45
     }
   ],
   "trades": [
@@ -466,36 +466,36 @@
       "net_pnl_inr": -117.41
     },
     {
-      "symbol": "KAYNES",
-      "scanner_rank": 5,
-      "composite_score": 944.16,
-      "entry_time": "2026-07-15 15:15",
-      "entry_price": 3336.0,
+      "symbol": "LALPATHLAB",
+      "scanner_rank": 8,
+      "composite_score": 770.61,
+      "entry_time": "2026-07-17 10:15",
+      "entry_price": 1702.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 54.7,
-      "hold_bars_1h": 1,
-      "exit_time": "2026-07-15 15:15",
-      "exit_price": 3344.7,
+      "entry_rsi_1h": 50.2,
+      "hold_bars_1h": 2,
+      "exit_time": "2026-07-17 11:15",
+      "exit_price": 1691.9,
       "exit_reason": "EXIT_1D_SUPPLY_ZONE",
-      "gross_ret_pct": 0.26,
-      "net_ret_pct": -0.09,
-      "net_pnl_inr": -22.3
+      "gross_ret_pct": -0.59,
+      "net_ret_pct": -0.94,
+      "net_pnl_inr": -235.85
     },
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
       "composite_score": 1824.57,
-      "entry_time": "2026-07-21 11:15",
-      "entry_price": 1201.6,
+      "entry_time": "2026-07-21 14:15",
+      "entry_price": 1209.1,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 50.5,
-      "hold_bars_1h": 6,
+      "entry_rsi_1h": 52.4,
+      "hold_bars_1h": 3,
       "exit_time": "2026-07-22 09:15",
       "exit_price": 1221.0,
       "exit_reason": "EXIT_1H_RSI_DIVERGENCE",
-      "gross_ret_pct": 1.61,
-      "net_ret_pct": 1.26,
-      "net_pnl_inr": 316.13
+      "gross_ret_pct": 0.98,
+      "net_ret_pct": 0.63,
+      "net_pnl_inr": 158.55
     },
     {
       "symbol": "PARAS",
@@ -504,7 +504,7 @@
       "entry_time": "2026-07-22 11:15",
       "entry_price": 1214.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 55.2,
+      "entry_rsi_1h": 53.7,
       "hold_bars_1h": 34,
       "exit_time": "2026-07-29 09:15",
       "exit_price": 1213.0,
@@ -521,7 +521,7 @@
       "entry_price": 44.16,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
       "entry_rsi_1h": 65.5,
-      "hold_bars_1h": 142,
+      "hold_bars_1h": 124,
       "exit_time": "2026-07-29 09:15",
       "exit_price": 38.72,
       "exit_reason": "EXIT_1D_SUPPLY_ZONE",
@@ -536,7 +536,7 @@
       "entry_time": "2026-07-29 09:15",
       "entry_price": 3278.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 58.9,
+      "entry_rsi_1h": 58.8,
       "hold_bars_1h": 1,
       "exit_time": "2026-07-29 09:15",
       "exit_price": 3400.0,
@@ -552,7 +552,7 @@
       "entry_time": "2026-07-29 12:15",
       "entry_price": 1221.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 59.9,
+      "entry_rsi_1h": 59.8,
       "hold_bars_1h": 1,
       "exit_time": "2026-07-29 12:15",
       "exit_price": 1215.8,
@@ -584,7 +584,7 @@
       "entry_time": "2026-07-27 12:15",
       "entry_price": 171.07,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 54.6,
+      "entry_rsi_1h": 55.6,
       "hold_bars_1h": 17,
       "exit_time": "2026-07-29 14:15",
       "exit_price": 171.17,
@@ -600,7 +600,7 @@
       "entry_time": "2026-07-30 09:15",
       "entry_price": 1204.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 52.7,
+      "entry_rsi_1h": 52.6,
       "hold_bars_1h": 1,
       "exit_time": "2026-07-30 09:15",
       "exit_price": 1200.37,
@@ -696,7 +696,7 @@
       "entry_time": "2026-07-30 09:15",
       "entry_price": 170.23,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 54.4,
+      "entry_rsi_1h": 54.7,
       "hold_bars_1h": 29,
       "exit_time": "2026-08-05 09:15",
       "exit_price": 176.61,
