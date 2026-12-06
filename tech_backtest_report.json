@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T14:26:32.105968",
+  "generated_at": "2026-12-06T15:08:01.035623",
   "scan_session": "2026-12-04",
   "rules": {
     "entry_all": "1D near/in bullish demand/order-block AND 1H RSI(14) > 50 AND 1H EMA(9) > EMA(21)",
@@ -19,7 +19,7 @@
     {
       "rank": 1,
       "symbol": "PARAS",
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "trades": 35,
       "wins": 10,
       "win_rate_pct": 28.6,
@@ -55,7 +55,7 @@
     {
       "rank": 5,
       "symbol": "KAYNES",
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "trades": 30,
       "wins": 11,
       "win_rate_pct": 36.7,
@@ -164,7 +164,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-06-15 10:15",
       "entry_price": 1101.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -196,7 +196,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-06-15 10:15",
       "entry_price": 3136.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -228,7 +228,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-06-16 11:15",
       "entry_price": 3174.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -260,7 +260,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-06-16 14:15",
       "entry_price": 3176.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -292,7 +292,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-01 12:15",
       "entry_price": 1266.4,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -308,7 +308,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-07-03 10:15",
       "entry_price": 3276.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -324,7 +324,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-03 10:15",
       "entry_price": 1329.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -340,7 +340,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-03 13:15",
       "entry_price": 1302.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -356,7 +356,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-06 10:15",
       "entry_price": 1357.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -452,7 +452,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-07-10 15:15",
       "entry_price": 3343.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -468,7 +468,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-07-15 15:15",
       "entry_price": 3336.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -484,7 +484,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-21 11:15",
       "entry_price": 1201.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -500,7 +500,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-22 11:15",
       "entry_price": 1214.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -532,7 +532,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-07-29 09:15",
       "entry_price": 3278.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -548,7 +548,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-29 12:15",
       "entry_price": 1221.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -564,7 +564,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-29 14:15",
       "entry_price": 1210.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -596,7 +596,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-30 09:15",
       "entry_price": 1204.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -612,7 +612,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-30 11:15",
       "entry_price": 1210.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -628,7 +628,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-30 13:15",
       "entry_price": 1211.8,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -644,7 +644,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-30 15:15",
       "entry_price": 1210.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -660,7 +660,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-07-31 10:15",
       "entry_price": 1253.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -708,7 +708,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-08-13 14:15",
       "entry_price": 3773.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -724,7 +724,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-08-19 12:15",
       "entry_price": 3786.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -740,7 +740,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-08-19 14:15",
       "entry_price": 3799.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -868,7 +868,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-03 11:15",
       "entry_price": 1435.4,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -900,7 +900,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-03 13:15",
       "entry_price": 1427.1,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -916,7 +916,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-04 11:15",
       "entry_price": 1423.4,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -932,7 +932,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-07 11:15",
       "entry_price": 1457.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -948,7 +948,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-09-07 10:15",
       "entry_price": 3695.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -964,7 +964,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-07 13:15",
       "entry_price": 1456.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -980,7 +980,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-07 15:15",
       "entry_price": 1488.1,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -996,7 +996,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-09-08 10:15",
       "entry_price": 3657.1,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1012,7 +1012,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-09-17 12:15",
       "entry_price": 3532.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1028,7 +1028,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-09-17 14:15",
       "entry_price": 3540.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1044,7 +1044,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-09-18 09:15",
       "entry_price": 3528.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1092,7 +1092,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-09-18 12:15",
       "entry_price": 1377.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1108,7 +1108,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-09-22 12:15",
       "entry_price": 3545.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1140,7 +1140,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-09-24 14:15",
       "entry_price": 3546.3,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1156,7 +1156,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-09-25 10:15",
       "entry_price": 3616.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1172,7 +1172,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-06 14:15",
       "entry_price": 1312.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1364,7 +1364,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-12 10:15",
       "entry_price": 1306.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1412,7 +1412,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-12 12:15",
       "entry_price": 1300.1,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1444,7 +1444,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-12 14:15",
       "entry_price": 1292.8,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1476,7 +1476,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-13 09:15",
       "entry_price": 1296.1,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1508,7 +1508,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-13 12:15",
       "entry_price": 1284.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1540,7 +1540,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-13 15:15",
       "entry_price": 1290.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1556,7 +1556,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-14 10:15",
       "entry_price": 1296.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1572,7 +1572,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-14 12:15",
       "entry_price": 1287.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1668,7 +1668,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-16 13:15",
       "entry_price": 1286.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1684,7 +1684,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-16 15:15",
       "entry_price": 1296.3,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1700,7 +1700,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-10-26 12:15",
       "entry_price": 3283.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1716,7 +1716,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-26 14:15",
       "entry_price": 1261.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1732,7 +1732,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-10-26 14:15",
       "entry_price": 3276.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1748,7 +1748,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-10-27 09:15",
       "entry_price": 1254.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1764,7 +1764,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-10-27 10:15",
       "entry_price": 3301.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1780,7 +1780,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-10-27 12:15",
       "entry_price": 3286.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1796,7 +1796,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-10-27 14:15",
       "entry_price": 3338.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1828,7 +1828,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-11-02 13:15",
       "entry_price": 3215.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1860,7 +1860,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-11-04 12:15",
       "entry_price": 3290.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1892,7 +1892,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-11-05 09:15",
       "entry_price": 3379.1,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1924,7 +1924,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-11-05 13:15",
       "entry_price": 3319.8,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1956,7 +1956,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-11-05 15:15",
       "entry_price": 3292.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1972,7 +1972,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-11-09 12:15",
       "entry_price": 3296.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1988,7 +1988,7 @@
     {
       "symbol": "KAYNES",
       "scanner_rank": 5,
-      "composite_score": 933.41,
+      "composite_score": 944.16,
       "entry_time": "2026-11-09 15:15",
       "entry_price": 3301.3,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -2068,7 +2068,7 @@
     {
       "symbol": "PARAS",
       "scanner_rank": 1,
-      "composite_score": 1814.64,
+      "composite_score": 1824.57,
       "entry_time": "2026-11-27 10:15",
       "entry_price": 1305.8,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
