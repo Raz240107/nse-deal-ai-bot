@@ -21,6 +21,7 @@ CACHE_TTL_DAYS = int(os.environ.get("METADATA_CACHE_TTL_DAYS", "14"))
 SHP_HISTORY_FILE = Path(
     os.environ.get("SHAREHOLDING_HISTORY_FILE", "shareholding_history.json")
 )
+PROFILE_SCHEMA_VERSION = "screener_v2"
 
 INSTITUTIONAL_KEYWORDS = (
     "MUTUAL FUND",
@@ -856,9 +857,7 @@ def _build_shareholding_5y(
             else (prev_item or {}).get("government")
         ),
         "public": (
-            public_pct
-            if public_pct is not None
-            else (prev_item or {}).get("public")
+            public_pct if public_pct is not None else (prev_item or {}).get("public")
         ),
         "pledged_pct": (
             pledged_pct
@@ -1164,12 +1163,10 @@ def _screener_style_fallback_profile(
 
   if summary and not _is_placeholder(summary):
     sentences = [s.strip() for s in summary.split(". ") if s.strip()]
-    core = (". ".join(sentences[:2]).rstrip(".") + ".") if sentences else ""
-    side = (
-        (". ".join(sentences[2:4]).rstrip(".") + ".")
-        if len(sentences) > 2
-        else ""
-    )
+    core = (". ".join(sentences[:1]).rstrip(".") + ".") if sentences else ""
+    if len(core) > 260:
+      core = core[:257].rsplit(" ", 1)[0] + "..."
+    side = ""
   else:
     focus = ind_clean or sec_clean or "its core operations"
     sec_clause = (
@@ -1178,8 +1175,8 @@ def _screener_style_fallback_profile(
         else ""
     )
     core = (
-        f"{display_name} operates in {focus}{sec_clause}, serving domestic and "
-        "export/institutional customers."
+        f"{display_name} operates in {focus}{sec_clause}, serving domestic and"
+        " institutional customers."
     )
     side = ""
 
@@ -1193,7 +1190,8 @@ def _screener_style_fallback_profile(
       "full_name": full_name or symbol,
       "core_business": core,
       "side_business": side,
-      "key_details": " | ".join(highlights),
+      "key_details": " • ".join(highlights),
+      "profile_source": "fallback",
   }
 
 
@@ -1227,10 +1225,10 @@ def _extract_json_from_text(raw_text: str) -> dict | None:
 def _enrich_profiles_batch_with_gemini(
     items: list[dict],
 ) -> dict[str, dict]:
-  """Builds rich Screener.in-style company profiles covering:
-  - Core business model & key products/services
-  - Key clients / customer segments / distribution or execution strengths
-  - Domestic vs. export / international footprint & operational highlights
+  """Generates concise, high-signal Screener.in-style company profiles covering:
+  - Core business model & key verticals (short, no raw product laundry lists)
+  - Key clients / customer base
+  - Domestic vs. international/export presence & competitive moat
   """
   fallbacks = {
       it["symbol"]: _screener_style_fallback_profile(
@@ -1252,24 +1250,25 @@ def _enrich_profiles_batch_with_gemini(
           "name": it.get("full_name") or it["symbol"],
           "sector": it.get("sector") or "N/A",
           "industry": it.get("industry") or "N/A",
-          "summary": (it.get("raw_summary") or "")[:450],
+          "summary": (it.get("raw_summary") or "")[:400],
       }
       for it in items
   ]
 
   prompt = (
-      "Write a rich, factual Screener.in-style 'About' summary for each Indian "
-      "listed company below using factual knowledge and the provided fields. "
-      "Be informative and specific—do NOT use placeholders like 'Not available yet'.\n\n"
+      "Write a crisp, high-signal Screener.in-style 'About' profile for each Indian "
+      "listed company below using factual knowledge and the provided context. "
+      "Summarize cleanly—NEVER copy long raw product lists.\n\n"
       "Return ONLY valid JSON mapping each `symbol` to an object with:\n"
       "- full_name: Official company name\n"
-      "- core_business: 2 crisp sentences explaining what the company makes/does, "
-      "its core revenue streams, and key clients/customer segments (e.g., OEMs, "
-      "retail/enterprise clients, utilities, healthcare chains, or institutional buyers)\n"
-      "- side_business: 1-2 crisp sentences covering domestic vs. international/export "
-      "presence, subsidiary/adjacent lines, or key strengths/moats\n"
-      "- key_details: Compact Screener-style summary separated by ' | ' covering "
-      "Clients, Domestic/Global Footprint, and Moat/Scale\n\n"
+      "- core_business: 2 short, crisp sentences explaining what the company does, "
+      "its main business verticals, and its key clients/customer segments "
+      "(e.g. 'Caters to four segments... Key clients include DRDO, ISRO, Indian Armed Forces, and global OEMs.')\n"
+      "- side_business: 1 short sentence on domestic vs. international/export presence "
+      "and key moat/leadership (e.g. 'Operates across India with exports to Israel, France, and Europe; "
+      "sole Indian private maker of submarine periscopes and space hyperspectral cameras.')\n"
+      "- key_details: Compact bullet-separated highlights using ' • ' in this exact style: "
+      "'Clients: <named clients/segments> • Presence: <Domestic + Export markets> • Strength: <key moat/leadership>'\n\n"
       f"Companies:\n{json.dumps(compact_inputs, ensure_ascii=False)}"
   )
 
@@ -1288,7 +1287,7 @@ def _enrich_profiles_batch_with_gemini(
             contents=prompt,
             config={
                 "response_mime_type": "application/json",
-                "temperature": 0.25,
+                "temperature": 0.2,
             },
         )
         parsed = _extract_json_from_text(resp.text or "")
@@ -1317,6 +1316,7 @@ def _enrich_profiles_batch_with_gemini(
               "key_details": (
                   key_val if not _is_placeholder(key_val) else fb["key_details"]
               ),
+              "profile_source": PROFILE_SCHEMA_VERSION,
           }
         return out
       except errors.APIError as exc:
@@ -1580,15 +1580,11 @@ def _get_fundamentals_with_cache(
 
     existing_bp = record.get("business_profile") or {}
     core_txt = existing_bp.get("core_business") or ""
-    has_real_name = (
-        bool(record.get("full_name"))
-        and record.get("full_name", "").strip().upper() != sym.upper()
+    has_screener_v2 = (
+        existing_bp.get("profile_source") == PROFILE_SCHEMA_VERSION
+        and not _is_placeholder(core_txt)
     )
-    needs_gemini = (
-        _is_placeholder(core_txt)
-        or "will populate automatically once the pipeline refreshes" in core_txt
-        or (not has_real_name and not is_fresh)
-    )
+    needs_gemini = not has_screener_v2
 
     if needs_gemini and len(pending_gemini) < max_gemini_enrichment:
       pending_gemini.append({
@@ -1621,6 +1617,7 @@ def _get_fundamentals_with_cache(
               if not _is_placeholder(existing_bp.get("key_details"))
               else fb["key_details"]
           ),
+          "profile_source": existing_bp.get("profile_source") or "fallback",
       }
 
     cache[sym] = record
@@ -1645,6 +1642,7 @@ def _get_fundamentals_with_cache(
             "core_business": enr["core_business"],
             "side_business": enr["side_business"],
             "key_details": enr["key_details"],
+            "profile_source": enr.get("profile_source", PROFILE_SCHEMA_VERSION),
         }
         cache[sym] = rec
         cache_dirty = True
@@ -2025,10 +2023,11 @@ def summarize_with_gemini(payload: dict, max_stocks: int = 50) -> str:
       "- Do NOT add buy/sell/hold verdicts or moving-average/breakout commentary.\n"
       "- Present each stock cleanly with:\n"
       "  1) #RANK SYMBOL (company_name) | CMP ₹close_price | fundamentals.cap_category | fundamentals.profile\n"
-      "  2) About: business_profile.core_business business_profile.side_business | business_profile.key_details\n"
-      "  3) Base & Health: Health fundamentals.health_score_1_to_5/5 | Fair Value ₹fundamentals.fair_value (fundamentals.fair_value_upside_pct%) | "
+      "  2) About: business_profile.core_business business_profile.side_business\n"
+      "  3) Key Notes: business_profile.key_details\n"
+      "  4) Base & Health: Health fundamentals.health_score_1_to_5/5 | Fair Value ₹fundamentals.fair_value (fundamentals.fair_value_upside_pct%) | "
       "P/E fundamentals.ratios.pe (Ind fundamentals.ratios.industry_pe) | P/B fundamentals.ratios.pb | ROE fundamentals.ratios.roe_pct | ROCE fundamentals.ratios.roce_pct | D/E fundamentals.ratios.debt_to_equity\n"
-      "  4) Flow & Deliv: 1M flow_signals.signal_1m (flow_signals.score_1m) | 1W flow_signals.signal_1w (flow_signals.score_1w) | "
+      "  5) Flow & Deliv: 1M flow_signals.signal_1m (flow_signals.score_1m) | 1W flow_signals.signal_1w (flow_signals.score_1w) | "
       "Deliv 1D ₹delivery_cr.today_1d Cr (delivery_pct.today_1d%, spike delivery_qty.spike_vs_20d_avgx) | 1W ₹delivery_cr.week_1w Cr | "
       "1D/1W/1M price_change_pct.today_1d%/price_change_pct.week_1w%/price_change_pct.month_1m% (candle_1d/candle_1w/candle_1m)\n\n"
       f"JSON Data:\n{json.dumps(telegram_payload, indent=2)}"
