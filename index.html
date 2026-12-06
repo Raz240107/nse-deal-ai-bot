@@ -88,7 +88,7 @@
 
     .layout {
       display: grid;
-      grid-template-columns: 1fr 360px;
+      grid-template-columns: 1fr 380px;
       gap: 16px;
       align-items: start;
     }
@@ -134,6 +134,21 @@
     tbody tr:hover { background: rgba(56, 189, 248, 0.06); }
     tbody tr.selected { background: rgba(56, 189, 248, 0.14); }
 
+    .company-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .company-full-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
     .pos { color: var(--green); font-weight: 600; }
     .neg { color: var(--red); font-weight: 600; }
 
@@ -145,7 +160,7 @@
       position: sticky;
       top: 16px;
     }
-    .inspector h2 { font-size: 1.05rem; margin-bottom: 4px; }
+    .inspector h2 { font-size: 1.05rem; margin-bottom: 2px; }
     .inspector .sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
     .kv-grid {
       display: grid;
@@ -176,6 +191,29 @@
       padding: 9px;
       font-size: 0.8rem;
       color: var(--text);
+    }
+    .profile-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px;
+      font-size: 0.8rem;
+      color: var(--text);
+      line-height: 1.48;
+    }
+    .profile-row + .profile-row {
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+    }
+    .profile-label {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: block;
+      margin-bottom: 2px;
     }
 
     /* Backtest Section */
@@ -251,8 +289,8 @@
 
     <section class="controls">
       <div class="control-group">
-        <label for="searchInput">Symbol / Sector</label>
-        <input id="searchInput" type="text" placeholder="e.g. TIMKEN, BANK, Auto..." />
+        <label for="searchInput">Company / Symbol / Sector</label>
+        <input id="searchInput" type="text" placeholder="e.g. SCHAEFFLER, Bearing, Auto..." />
       </div>
 
       <div class="control-group">
@@ -329,7 +367,7 @@
           <thead>
             <tr>
               <th>#</th>
-              <th class="sortable" data-sort="symbol">Symbol <span class="sort-arrow">⇅</span></th>
+              <th class="sortable" data-sort="symbol">Company / Symbol <span class="sort-arrow">⇅</span></th>
               <th class="sortable" data-sort="cap">Cap <span class="sort-arrow">⇅</span></th>
               <th class="sortable" data-sort="sector">Sector <span class="sort-arrow">⇅</span></th>
               <th class="sortable" data-sort="cmp">CMP <span class="sort-arrow">⇅</span></th>
@@ -349,7 +387,7 @@
 
       <aside class="inspector" id="inspector">
         <h2>Select a stock</h2>
-        <div class="sub">Click any row to view delivery breakdown, flow scores, ratios, and bulk/block deal references.</div>
+        <div class="sub">Click any row to view company profile, delivery breakdown, flow scores, ratios, and bulk/block deal references.</div>
       </aside>
     </div>
 
@@ -400,10 +438,16 @@
       stocks: [
         {
           symbol: "SAMPLEA",
+          company_name: "Sample Industrial Systems Limited",
           exchanges: "NSE",
           close_price: 1250.0,
           composite_score: 88.4,
           delivery_rank_score: 82.0,
+          business_profile: {
+            core_business: "Designs and manufactures precision industrial bearings and motion-control components.",
+            side_business: "Supplies automotive drivetrain assemblies and industrial aftermarket service kits.",
+            key_details: "Established domestic manufacturing footprint • Strong OEM relationships • High-precision engineering focus"
+          },
           flow_signals: { signal_1m: "ACCUMULATION", score_1m: 54.2, signal_1w: "ACCUMULATION", score_1w: 48.0 },
           delivery_cr: { today_1d: 24.5, week_1w: 112.0, month_1m: 410.0, avg_20d: 20.5 },
           delivery_qty: { today_1d: 196000, week_1w: 890000, month_1m: 3280000, spike_vs_20d_avg: 1.9 },
@@ -411,6 +455,7 @@
           price_change_pct: { today_1d: 1.4, week_1w: 3.2, month_1m: 4.5 },
           candle_1d: "Green Candle", candle_1w: "Green Candle", candle_1m: "Green Candle",
           fundamentals: {
+            full_name: "Sample Industrial Systems Limited",
             sector: "Industrials", industry: "Industrial Machinery", profile: "MANUFACTURING_CYCLICAL",
             mcap_cr: 14500, cap_category: "Mid Cap", health_score_1_to_5: 4.1,
             fair_value: 1380, fair_value_upside_pct: 10.4,
@@ -432,6 +477,26 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function getCompanyName(stock) {
+      return (
+        stock?.company_name ||
+        stock?.fundamentals?.full_name ||
+        stock?.business_profile?.full_name ||
+        stock?.symbol ||
+        ""
+      );
+    }
+
+    function getBusinessProfile(stock) {
+      const bp = stock?.business_profile || stock?.fundamentals?.business_profile || {};
+      const f = stock?.fundamentals || {};
+      return {
+        core_business: bp.core_business || f.business_summary || "Run pipeline update to generate Gemini business profile.",
+        side_business: bp.side_business || "Not specified.",
+        key_details: bp.key_details || `Sector: ${f.sector || "N/A"} • Industry: ${f.industry || "N/A"}`
+      };
     }
 
     function inferCapCategory(stock) {
@@ -485,7 +550,7 @@
 
     function getSortValue(x, key) {
       switch (key) {
-        case "symbol": return (x.symbol || "").toUpperCase();
+        case "symbol": return `${x.symbol || ""} ${getCompanyName(x)}`.toUpperCase();
         case "cap": return inferCapCategory(x);
         case "sector": return x.fundamentals?.profile || "GENERAL";
         case "cmp": return Number(x.close_price ?? 0);
@@ -527,10 +592,13 @@
       const f = stock.fundamentals || {};
       const r = f.ratios || {};
       const br = stock.block_deal_reference || {};
+      const fullName = getCompanyName(stock);
+      const bp = getBusinessProfile(stock);
 
       el.innerHTML = `
         <h2>${escapeHtml(stock.symbol)} <span class="badge badge-cap">${escapeHtml(cap)}</span></h2>
-        <div class="sub">${escapeHtml(stock.exchanges || "NSE")} &bull; ${escapeHtml(f.sector || "N/A")} (${escapeHtml(f.profile || "GENERAL")})</div>
+        <div class="company-full-name">${escapeHtml(fullName)}</div>
+        <div class="sub">${escapeHtml(stock.exchanges || "NSE")} &bull; ${escapeHtml(f.sector || "N/A")} &bull; ${escapeHtml(f.industry || "N/A")} (${escapeHtml(f.profile || "GENERAL")})</div>
 
         <div class="kv-grid">
           <div class="kv"><div class="k">CMP</div><div class="v">₹${escapeHtml(stock.close_price ?? "—")}</div></div>
@@ -539,6 +607,22 @@
           <div class="kv"><div class="k">1W Flow (5D)</div><div class="v">${flowBadge(f1w.signal)} <span style="font-size:0.8rem">(${f1w.score})</span></div></div>
           <div class="kv"><div class="k">20D Deliv Spike</div><div class="v">${escapeHtml(stock.delivery_qty?.spike_vs_20d_avg ?? "—")}x</div></div>
           <div class="kv"><div class="k">Health Score</div><div class="v">${escapeHtml(f.health_score_1_to_5 ?? "N/A")} / 5</div></div>
+        </div>
+
+        <div class="section-title">What The Company Does</div>
+        <div class="profile-box">
+          <div class="profile-row">
+            <span class="profile-label">Core Business</span>
+            <div>${escapeHtml(bp.core_business)}</div>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Side / Allied Business</span>
+            <div>${escapeHtml(bp.side_business)}</div>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Important Details</span>
+            <div>${escapeHtml(bp.key_details)}</div>
+          </div>
         </div>
 
         <div class="section-title">Delivery &amp; Price Action</div>
@@ -576,8 +660,10 @@
 
       const filtered = allStocks.filter(s => {
         const sym = (s.symbol || "").toUpperCase();
-        const sectorText = `${s.fundamentals?.sector || ""} ${s.fundamentals?.industry || ""} ${s.fundamentals?.profile || ""}`.toUpperCase();
-        if (q && !sym.includes(q) && !sectorText.includes(q)) return false;
+        const cname = getCompanyName(s).toUpperCase();
+        const bp = getBusinessProfile(s);
+        const sectorText = `${s.fundamentals?.sector || ""} ${s.fundamentals?.industry || ""} ${s.fundamentals?.profile || ""} ${bp.core_business} ${bp.side_business} ${bp.key_details}`.toUpperCase();
+        if (q && !sym.includes(q) && !cname.includes(q) && !sectorText.includes(q)) return false;
         if (cap !== "ALL" && inferCapCategory(s) !== cap) return false;
         if (f1mVal !== "ALL" && inferFlow(s, "1m").signal !== f1mVal) return false;
         if (f1wVal !== "ALL" && inferFlow(s, "1w").signal !== f1wVal) return false;
@@ -614,10 +700,14 @@
         const f1m = inferFlow(s, "1m");
         const f1w = inferFlow(s, "1w");
         const selClass = s.symbol === selectedSymbol ? "selected" : "";
+        const fullName = getCompanyName(s);
         return `
           <tr class="${selClass}" data-sym="${escapeHtml(s.symbol)}">
             <td>${idx + 1}</td>
-            <td><b>${escapeHtml(s.symbol)}</b></td>
+            <td>
+              <div><b>${escapeHtml(s.symbol)}</b></div>
+              <div class="company-sub" title="${escapeHtml(fullName)}">${escapeHtml(fullName)}</div>
+            </td>
             <td><span class="badge badge-cap">${escapeHtml(capLabel)}</span></td>
             <td>${escapeHtml(s.fundamentals?.profile || "GENERAL")}</td>
             <td>₹${Number(s.close_price ?? 0).toFixed(2)}</td>
@@ -781,6 +871,8 @@
       document.getElementById("sectorFilter").value = "ALL";
       document.getElementById("sortBy").value = "composite_score";
       document.getElementById("sortOrder").value = "desc";
+      sortKey = "composite_score";
+      sortDir = "desc";
       applyFiltersAndRender();
     });
 
