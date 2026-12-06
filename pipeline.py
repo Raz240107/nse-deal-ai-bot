@@ -773,10 +773,87 @@ def _map_sector_profile(raw_sector: str, raw_industry: str, symbol: str) -> str:
   return "GENERAL"
 
 
+def _empty_business_profile(
+    full_name: str, sector: str = "", industry: str = "", summary: str = ""
+) -> dict:
+  return {
+      "full_name": full_name or "",
+      "core_business": (
+          summary[:260].strip() if summary else "Not available yet."
+      ),
+      "side_business": "Not specified.",
+      "key_details": f"Sector: {sector or 'N/A'} | Industry: {industry or 'N/A'}",
+  }
+
+
+def _enrich_company_profile_with_gemini(
+    symbol: str,
+    full_name: str,
+    sector: str,
+    industry: str,
+    raw_summary: str,
+) -> dict:
+  """Uses GEMINI_API_KEY via google-genai to structure core business, side business, and key details."""
+  fallback = _empty_business_profile(full_name, sector, industry, raw_summary)
+  api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+  if not api_key:
+    return fallback
+
+  prompt = (
+      f"Provide a concise, factual business breakdown for the Indian listed company "
+      f"{full_name or symbol} (ticker: {symbol}).\n"
+      f"Sector: {sector or 'N/A'} | Industry: {industry or 'N/A'}\n"
+      f"Reference description: {raw_summary or 'Use your knowledge of this company.'}\n\n"
+      "Return ONLY valid JSON with these exact string keys:\n"
+      "- full_name: Official full company name (e.g. 'Schaeffler India Limited').\n"
+      "- core_business: 1-2 clear sentences on its main products/services and primary revenue engine.\n"
+      "- side_business: 1 sentence on secondary verticals, exports, aftermarket, or allied businesses (or 'Primarily focused on core business').\n"
+      "- key_details: 2-3 important details separated by ' • ' (market position, marquee clients/brands, parent group, or plant/capacity highlights)."
+  )
+
+  try:
+    client = genai.Client(api_key=api_key)
+    resp = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
+        config={
+            "response_mime_type": "application/json",
+            "temperature": 0.2,
+        },
+    )
+    text = (resp.text or "").strip()
+    if not text:
+      return fallback
+    parsed = json.loads(text)
+    return {
+        "full_name": str(
+            parsed.get("full_name") or fallback["full_name"] or symbol
+        ).strip(),
+        "core_business": str(
+            parsed.get("core_business") or fallback["core_business"]
+        ).strip(),
+        "side_business": str(
+            parsed.get("side_business") or fallback["side_business"]
+        ).strip(),
+        "key_details": str(
+            parsed.get("key_details") or fallback["key_details"]
+        ).strip(),
+    }
+  except errors.APIError as exc:
+    print(f"[Gemini Profile] API error for {symbol}: {exc}")
+    return fallback
+  except Exception as exc:
+    print(f"[Gemini Profile] warning for {symbol}: {exc}")
+    return fallback
+
+
 def _empty_fundamental_record() -> dict:
   return {
       "fetched_at": datetime.now().isoformat(),
       "ticker_used": None,
+      "full_name": "",
+      "business_summary": "",
+      "business_profile": _empty_business_profile(""),
       "sector": "N/A",
       "industry": "N/A",
       "mcap_cr": None,
@@ -797,7 +874,7 @@ def _empty_fundamental_record() -> dict:
 
 
 def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
-  """Fetches fundamental fields from yfinance with .NS / .BO fallback."""
+  """Fetches fundamental fields + company name & summary from yfinance with .NS / .BO fallback."""
   if yf is None:
     return _empty_fundamental_record()
 
@@ -815,6 +892,10 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
       info = yf.Ticker(ticker_sym).info or {}
       if not info:
         continue
+      full_name = str(
+          info.get("longName") or info.get("shortName") or symbol
+      ).strip()
+      business_summary = str(info.get("longBusinessSummary") or "").strip()
       sector = str(info.get("sector") or "").strip()
       industry = str(info.get("industry") or "").strip()
       pe = _safe_float(info.get("trailingPE") or info.get("forwardPE"))
@@ -858,11 +939,17 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
               eps,
               bvps,
               target_mean,
+              mcap_cr,
           )
-      ):
+      ) or business_summary:
         return {
             "fetched_at": datetime.now().isoformat(),
             "ticker_used": ticker_sym,
+            "full_name": full_name,
+            "business_summary": business_summary,
+            "business_profile": _empty_business_profile(
+                full_name, sector, industry, business_summary
+            ),
             "sector": sector or "N/A",
             "industry": industry or "N/A",
             "mcap_cr": mcap_cr,
@@ -897,13 +984,17 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
 
 
 def _get_fundamentals_with_cache(
-    candidates: list[tuple[str, str]], max_live_fetches: int = 120
+    candidates: list[tuple[str, str]],
+    max_live_fetches: int = 120,
+    max_gemini_enrichment: int = 40,
 ) -> dict[str, dict]:
-  """Loads cached fundamentals and fetches missing/stale symbols safely."""
+  """Loads cached fundamentals + Gemini company profiles and refreshes stale/missing entries."""
   cache = _load_cache()
   now = datetime.now()
   results = {}
   live_fetches = 0
+  gemini_calls = 0
+  cache_dirty = False
 
   for sym, exchanges in candidates:
     entry = cache.get(sym)
@@ -916,19 +1007,51 @@ def _get_fundamentals_with_cache(
         is_fresh = False
 
     if is_fresh:
-      results[sym] = entry
-      continue
-
-    if live_fetches < max_live_fetches:
-      fetched = _fetch_single_yf_fundamental(sym, exchanges)
-      cache[sym] = fetched
-      results[sym] = fetched
+      record = dict(entry)
+    elif live_fetches < max_live_fetches:
+      record = _fetch_single_yf_fundamental(sym, exchanges)
       live_fetches += 1
+      cache_dirty = True
       time.sleep(0.15)
     else:
-      results[sym] = entry or _empty_fundamental_record()
+      record = dict(entry or _empty_fundamental_record())
 
-  if live_fetches > 0:
+    existing_bp = record.get("business_profile") or {}
+    needs_gemini = (
+        not existing_bp.get("core_business")
+        or existing_bp.get("core_business") == "Not available yet."
+        or not record.get("full_name")
+        or not is_fresh
+    )
+    if needs_gemini and gemini_calls < max_gemini_enrichment:
+      enriched = _enrich_company_profile_with_gemini(
+          symbol=sym,
+          full_name=record.get("full_name") or sym,
+          sector=record.get("sector") or "N/A",
+          industry=record.get("industry") or "N/A",
+          raw_summary=record.get("business_summary") or "",
+      )
+      record["full_name"] = enriched["full_name"]
+      record["business_profile"] = {
+          "core_business": enriched["core_business"],
+          "side_business": enriched["side_business"],
+          "key_details": enriched["key_details"],
+      }
+      gemini_calls += 1
+      cache_dirty = True
+      time.sleep(0.25)
+    elif not existing_bp:
+      record["business_profile"] = _empty_business_profile(
+          record.get("full_name") or sym,
+          record.get("sector") or "N/A",
+          record.get("industry") or "N/A",
+          record.get("business_summary") or "",
+      )
+
+    cache[sym] = record
+    results[sym] = record
+
+  if cache_dirty:
     _save_cache(cache)
   return results
 
@@ -1025,6 +1148,11 @@ def _score_sector_fundamentals(
     return f"{v}{suffix}" if v is not None else "N/A"
 
   return {
+      "full_name": raw.get("full_name") or sym,
+      "business_profile": raw.get("business_profile")
+      or _empty_business_profile(
+          raw.get("full_name") or sym, sector_raw, industry_raw, ""
+      ),
       "sector": sector_raw,
       "industry": industry_raw,
       "profile": profile,
@@ -1248,6 +1376,8 @@ def compute_delivery_priority_scan(
     )
     hs = f_scored["health_score_1_to_5"]
     health_mult = (0.85 + (0.06 * hs)) if hs is not None else 1.0
+    item["company_name"] = f_scored.get("full_name") or sym
+    item["business_profile"] = f_scored.get("business_profile")
     item["fundamentals"] = f_scored
     item["composite_score"] = round(
         item["delivery_rank_score"] * health_mult, 2
@@ -1288,7 +1418,8 @@ def summarize_with_gemini(payload: dict, max_stocks: int = 50) -> str:
       "- Treat `block_deal_reference` strictly as secondary reference context "
       "showing named MFs, FIIs, or big players over 1W/1M.\n"
       "- For EVERY stock, output compact mobile-friendly lines:\n"
-      "  * #RANK SYMBOL [exchanges | <fundamentals.cap_category> | <fundamentals.profile> | 1D: <candle_1d>, 1W: <candle_1w>, 1M: <candle_1m> | CMP ₹<close_price>]\n"
+      "  * #RANK SYMBOL (<company_name>) [exchanges | <fundamentals.cap_category> | <fundamentals.profile> | 1D: <candle_1d>, 1W: <candle_1w>, 1M: <candle_1m> | CMP ₹<close_price>]\n"
+      "  * Business: Core: <business_profile.core_business> | Side: <business_profile.side_business> | Key: <business_profile.key_details>\n"
       "  * Flow Signals: 1M <flow_signals.signal_1m> (<flow_signals.score_1m>) | 1W <flow_signals.signal_1w> (<flow_signals.score_1w>)\n"
       "  * Health & Fair Value: Score <fundamentals.health_score_1_to_5 or 'N/A'>/5 | Fair Value ₹<fundamentals.fair_value or 'N/A'> (<fundamentals.fair_value_upside_pct or 'N/A'>%) | Sector: <fundamentals.sector>\n"
       "  * Ratios: P/E <fundamentals.ratios.pe> | P/B <fundamentals.ratios.pb> | ROE <fundamentals.ratios.roe_pct> | OPM <fundamentals.ratios.op_margin_pct> | RevG <fundamentals.ratios.rev_growth_pct> | D/E <fundamentals.ratios.debt_to_equity> | FCF <fundamentals.ratios.fcf_cr>\n"
