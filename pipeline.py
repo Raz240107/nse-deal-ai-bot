@@ -856,7 +856,9 @@ def _build_shareholding_5y(
             else (prev_item or {}).get("government")
         ),
         "public": (
-            public_pct if public_pct is not None else (prev_item or {}).get("public")
+            public_pct
+            if public_pct is not None
+            else (prev_item or {}).get("public")
         ),
         "pledged_pct": (
             pledged_pct
@@ -1195,80 +1197,119 @@ def _screener_style_fallback_profile(
   }
 
 
-def _enrich_company_profile_with_gemini(
-    symbol: str,
-    full_name: str,
-    sector: str,
-    industry: str,
-    raw_summary: str,
-) -> dict:
-  fallback = _screener_style_fallback_profile(
-      symbol, full_name, sector, industry, raw_summary
-  )
+def _extract_retry_seconds(exc: Exception, default: float = 12.0) -> float:
+  msg = str(exc)
+  m = re.search(r"retry in\s+([0-9]+(?:\.[0-9]+)?)s", msg, re.IGNORECASE)
+  if m:
+    return min(float(m.group(1)) + 1.5, 45.0)
+  return default
+
+
+def _enrich_profiles_batch_with_gemini(
+    items: list[dict],
+) -> dict[str, dict]:
+  """Enriches up to ~15-20 companies per Gemini request to stay well within free-tier RPM limits."""
+  fallbacks = {
+      it["symbol"]: _screener_style_fallback_profile(
+          it["symbol"],
+          it.get("full_name") or it["symbol"],
+          it.get("sector") or "N/A",
+          it.get("industry") or "N/A",
+          it.get("raw_summary") or "",
+      )
+      for it in items
+  }
   api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-  if not api_key:
-    return fallback
+  if not api_key or not items:
+    return fallbacks
+
+  compact_inputs = [
+      {
+          "symbol": it["symbol"],
+          "name": it.get("full_name") or it["symbol"],
+          "sector": it.get("sector") or "N/A",
+          "industry": it.get("industry") or "N/A",
+          "summary": (it.get("raw_summary") or "")[:320],
+      }
+      for it in items
+  ]
 
   prompt = (
-      "Write a crisp, factual Screener.in-style 'About' company overview for the Indian "
-      f"listed company {full_name or symbol} (ticker: {symbol}).\n"
-      f"Sector: {sector or 'N/A'} | Industry: {industry or 'N/A'}\n"
-      f"Reference description: {raw_summary or 'Use your knowledge of this company.'}\n\n"
-      "Focus on what the company manufactures or provides, key products/segments, "
-      "end-markets/customers, subsidiaries or group backing, and scale/capacity highlights. "
-      "Avoid filler or placeholders like 'Not available yet'.\n\n"
-      "Return ONLY valid JSON with these exact string keys:\n"
-      "- full_name: Official full company name (e.g. 'Schaeffler India Limited').\n"
-      "- core_business: 1-2 crisp, factual sentences describing core products/services, segments, and main revenue drivers.\n"
-      "- side_business: 1 concise sentence on secondary business lines, subsidiaries, exports, or allied verticals (or '' if single-focus).\n"
-      "- key_details: 2-3 concise Screener-style highlights separated by ' • ' (e.g., key brands/OEMs, manufacturing plants, market share, or group parentage)."
+      "Write concise Screener.in-style 'About' company profiles for these Indian "
+      "listed equities using ONLY factual knowledge and the provided fields.\n"
+      "Avoid placeholders like 'Not available yet'.\n\n"
+      "Return ONLY valid JSON: a JSON object mapping each `symbol` to an object with keys:\n"
+      "- full_name: Official full company name\n"
+      "- core_business: 1-2 crisp factual sentences on core products/services/segments\n"
+      "- side_business: 1 concise sentence on secondary lines/subsidiaries/exports (or '')\n"
+      "- key_details: 2-3 concise facts separated by ' • '\n\n"
+      f"Companies:\n{json.dumps(compact_inputs, ensure_ascii=False)}"
   )
 
   models_to_try = [
-      os.environ.get("GEMINI_PROFILE_MODEL", "gemini-2.5-flash"),
-      "gemini-3.5-flash-lite",
+      os.environ.get("GEMINI_PROFILE_MODEL", "gemini-3.5-flash-lite"),
+      "gemini-4-hydrogen",
   ]
-  for model_name in models_to_try:
-    try:
-      client = genai.Client(api_key=api_key)
-      resp = client.models.generate_content(
-          model=model_name,
-          contents=prompt,
-          config={
-              "response_mime_type": "application/json",
-              "temperature": 0.2,
-          },
-      )
-      text = (resp.text or "").strip()
-      if not text:
-        continue
-      parsed = json.loads(text)
-      core_val = str(parsed.get("core_business") or "").strip()
-      side_val = str(parsed.get("side_business") or "").strip()
-      key_val = str(parsed.get("key_details") or "").strip()
-      name_val = str(
-          parsed.get("full_name") or fallback["full_name"] or symbol
-      ).strip()
-      return {
-          "full_name": name_val,
-          "core_business": (
-              core_val
-              if not _is_placeholder(core_val)
-              else fallback["core_business"]
-          ),
-          "side_business": "" if _is_placeholder(side_val) else side_val,
-          "key_details": (
-              key_val
-              if not _is_placeholder(key_val)
-              else fallback["key_details"]
-          ),
-      }
-    except errors.APIError as exc:
-      print(f"[Gemini Profile] API error ({model_name}) for {symbol}: {exc}")
-    except Exception as exc:
-      print(f"[Gemini Profile] warning ({model_name}) for {symbol}: {exc}")
+  # Deduplicate while preserving order
+  models_to_try = list(dict.fromkeys(m for m in models_to_try if m))
 
-  return fallback
+  client = genai.Client(api_key=api_key)
+  for model_name in models_to_try:
+    for attempt in range(3):
+      try:
+        resp = client.models.generate_content(
+            model=model_name,
+            contents=prompt,
+            config={
+                "response_mime_type": "application/json",
+                "temperature": 0.2,
+            },
+        )
+        text = (resp.text or "").strip()
+        if not text:
+          continue
+        parsed = json.loads(text)
+        if not isinstance(parsed, dict):
+          continue
+
+        out = dict(fallbacks)
+        for sym, fb in fallbacks.items():
+          rec = parsed.get(sym)
+          if not isinstance(rec, dict):
+            continue
+          core_val = str(rec.get("core_business") or "").strip()
+          side_val = str(rec.get("side_business") or "").strip()
+          key_val = str(rec.get("key_details") or "").strip()
+          name_val = str(rec.get("full_name") or fb["full_name"] or sym).strip()
+          out[sym] = {
+              "full_name": name_val,
+              "core_business": (
+                  core_val
+                  if not _is_placeholder(core_val)
+                  else fb["core_business"]
+              ),
+              "side_business": (
+                  "" if _is_placeholder(side_val) else side_val
+              ),
+              "key_details": (
+                  key_val if not _is_placeholder(key_val) else fb["key_details"]
+              ),
+          }
+        return out
+      except errors.APIError as exc:
+        code = getattr(exc, "code", None)
+        print(f"[Gemini Profile Batch] API error ({model_name}) [code={code}]: {exc}")
+        if code == 404:
+          break
+        if code in (429, 503) and attempt < 2:
+          time.sleep(_extract_retry_seconds(exc, default=6.0 * (attempt + 1)))
+          continue
+        break
+      except Exception as exc:
+        print(f"[Gemini Profile Batch] warning ({model_name}): {exc}")
+        break
+
+  return fallbacks
 
 
 def _empty_fundamental_record(symbol: str = "") -> dict:
@@ -1464,15 +1505,16 @@ def _get_fundamentals_with_cache(
     candidates: list[tuple[str, str]],
     max_live_fetches: int = 200,
     max_gemini_enrichment: int = 120,
+    batch_size: int = 15,
 ) -> dict[str, dict]:
   cache = _load_cache()
   hist_store = _load_shp_history()
   now = datetime.now()
   results = {}
   live_fetches = 0
-  gemini_calls = 0
   cache_dirty = False
   shp_dirty = False
+  pending_gemini: list[dict] = []
 
   for sym, exchanges in candidates:
     entry = cache.get(sym)
@@ -1523,23 +1565,14 @@ def _get_fundamentals_with_cache(
         or (not has_real_name and not is_fresh)
     )
 
-    if needs_gemini and gemini_calls < max_gemini_enrichment:
-      enriched = _enrich_company_profile_with_gemini(
-          symbol=sym,
-          full_name=record.get("full_name") or sym,
-          sector=record.get("sector") or "N/A",
-          industry=record.get("industry") or "N/A",
-          raw_summary=record.get("business_summary") or "",
-      )
-      record["full_name"] = enriched["full_name"]
-      record["business_profile"] = {
-          "core_business": enriched["core_business"],
-          "side_business": enriched["side_business"],
-          "key_details": enriched["key_details"],
-      }
-      gemini_calls += 1
-      cache_dirty = True
-      time.sleep(0.25)
+    if needs_gemini and len(pending_gemini) < max_gemini_enrichment:
+      pending_gemini.append({
+          "symbol": sym,
+          "full_name": record.get("full_name") or sym,
+          "sector": record.get("sector") or "N/A",
+          "industry": record.get("industry") or "N/A",
+          "raw_summary": record.get("business_summary") or "",
+      })
     else:
       fb = _screener_style_fallback_profile(
           sym,
@@ -1567,6 +1600,31 @@ def _get_fundamentals_with_cache(
 
     cache[sym] = record
     results[sym] = record
+
+  if pending_gemini:
+    for idx in range(0, len(pending_gemini), batch_size):
+      chunk = pending_gemini[idx : idx + batch_size]
+      enriched_map = _enrich_profiles_batch_with_gemini(chunk)
+      for it in chunk:
+        sym = it["symbol"]
+        rec = results[sym]
+        enr = enriched_map.get(sym) or _screener_style_fallback_profile(
+            sym,
+            it["full_name"],
+            it["sector"],
+            it["industry"],
+            it["raw_summary"],
+        )
+        rec["full_name"] = enr["full_name"]
+        rec["business_profile"] = {
+            "core_business": enr["core_business"],
+            "side_business": enr["side_business"],
+            "key_details": enr["key_details"],
+        }
+        cache[sym] = rec
+        cache_dirty = True
+      if idx + batch_size < len(pending_gemini):
+        time.sleep(4.5)
 
   if shp_dirty:
     _save_shp_history(hist_store)
@@ -1965,10 +2023,10 @@ def summarize_with_gemini(payload: dict, max_stocks: int = 50) -> str:
   )
 
   models_to_try = [
-      "gemini-3.8-flash",
+      os.environ.get("GEMINI_DIGEST_MODEL", "gemini-3.5-flash-lite"),
       "gemini-4-hydrogen",
-      "gemini-3.5-flash-lite",
   ]
+  models_to_try = list(dict.fromkeys(m for m in models_to_try if m))
   last_err = None
 
   for model_name in models_to_try:
@@ -1979,10 +2037,13 @@ def summarize_with_gemini(payload: dict, max_stocks: int = 50) -> str:
         if text:
           print(f"Formatted report with {model_name}")
           return text
-      except errors.ServerError as exc:
+      except errors.APIError as exc:
         last_err = exc
-        if exc.code == 503 and attempt < 2:
-          time.sleep(2 * (attempt + 1))
+        code = getattr(exc, "code", None)
+        if code == 404:
+          break
+        if code in (429, 503) and attempt < 2:
+          time.sleep(_extract_retry_seconds(exc, default=6.0 * (attempt + 1)))
           continue
         break
       except Exception as exc:
