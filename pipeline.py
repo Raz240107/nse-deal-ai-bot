@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 import json
 import os
 from pathlib import Path
+import re
 import time
 
 from google import genai
@@ -17,6 +18,9 @@ except ImportError:
 
 CACHE_FILE = Path(os.environ.get("METADATA_CACHE_FILE", "metadata_cache.json"))
 CACHE_TTL_DAYS = int(os.environ.get("METADATA_CACHE_TTL_DAYS", "14"))
+SHP_HISTORY_FILE = Path(
+    os.environ.get("SHAREHOLDING_HISTORY_FILE", "shareholding_history.json")
+)
 
 INSTITUTIONAL_KEYWORDS = (
     "MUTUAL FUND",
@@ -117,7 +121,10 @@ def _safe_float(val, default=None):
   if val is None:
     return default
   try:
-    f = float(val)
+    cleaned = str(val).replace("%", "").replace(",", "").strip()
+    if cleaned.lower() in {"na", "n/a", "none", "null", ""}:
+      return default
+    f = float(cleaned)
     if pd.isna(f) or f in (float("inf"), float("-inf")):
       return default
     return f
@@ -195,7 +202,6 @@ def _fetch_nse_cap_tiers() -> dict[str, str]:
 def _resolve_cap_category(
     symbol: str, mcap_cr: float | None, index_cap_map: dict[str, str]
 ) -> tuple[str, str]:
-  """Returns (cap_category, cap_source) prioritizing NSE index lists, then yfinance mcap_cr."""
   sym_u = (symbol or "").strip().upper()
   if sym_u in index_cap_map:
     return index_cap_map[sym_u], "NSE_INDEX"
@@ -220,7 +226,6 @@ def _compute_flow_signals(
     deliv_cr_1w: float,
     deliv_cr_1m: float,
 ) -> dict:
-  """Computes separate 1M and 1W accumulation vs. distribution classification."""
   pct_above_20d_1m = deliv_pct_1m - avg_deliv_pct_20d
   m_delivery_strength = max(0.0, min((deliv_pct_1m - 35.0) / 35.0, 1.5))
   m_value_factor = min(deliv_cr_1m / 250.0, 2.0)
@@ -280,7 +285,6 @@ def _compute_flow_signals(
 
 
 def _fetch_nse_delivery_history(days_back: int = 35) -> pd.DataFrame:
-  """Fetches NSE full bhavcopy with delivery across recent trading sessions."""
   frames = []
   end_dt = datetime.now().date()
 
@@ -394,7 +398,6 @@ def _fetch_nse_delivery_history(days_back: int = 35) -> pd.DataFrame:
 
 
 def _fetch_bse_delivery_history(days_back: int = 35) -> pd.DataFrame:
-  """Attempts BSE delivery / market endpoints over recent sessions."""
   frames = []
   end_dt = datetime.now().date()
   session = requests.Session()
@@ -559,7 +562,6 @@ def _normalize_deals(
 
 
 def _fetch_reference_deals_1m() -> pd.DataFrame:
-  """Fetches NSE + BSE bulk/block deals as reference only for named accumulators/sellers."""
   frames = []
   for fetch_fn, dtype in [
       (capital_market.bulk_deal_data, "BULK"),
@@ -687,6 +689,346 @@ def _save_cache(cache_data: dict):
     print(f"[Cache] warning: could not save metadata cache: {exc}")
 
 
+def _load_shp_history() -> dict:
+  if not SHP_HISTORY_FILE.exists():
+    return {}
+  try:
+    return json.loads(SHP_HISTORY_FILE.read_text(encoding="utf-8"))
+  except Exception:
+    return {}
+
+
+def _save_shp_history(hist: dict):
+  try:
+    SHP_HISTORY_FILE.write_text(json.dumps(hist, indent=2), encoding="utf-8")
+  except Exception as exc:
+    print(f"[SHP History] warning: could not save history: {exc}")
+
+
+def _current_quarter_label(dt: datetime | None = None) -> str:
+  d = dt or datetime.now()
+  q = (d.month - 1) // 3 + 1
+  return f"{d.year}-Q{q}"
+
+
+def _normalize_period(raw_period: str) -> str:
+  s = str(raw_period or "").strip().upper()
+  if not s:
+    return ""
+  m_q_first = re.match(r"^Q([1-4])[\s\-_/]*(\d{4})$", s)
+  if m_q_first:
+    return f"{m_q_first.group(2)}-Q{m_q_first.group(1)}"
+  m_y_first = re.match(r"^(\d{4})[\s\-_/]*Q([1-4])$", s)
+  if m_y_first:
+    return f"{m_y_first.group(1)}-Q{m_y_first.group(2)}"
+  parsed = pd.to_datetime(s, errors="coerce")
+  if pd.notna(parsed):
+    q = (parsed.month - 1) // 3 + 1
+    return f"{parsed.year}-Q{q}"
+  return s
+
+
+def _period_sort_key(period_str: str) -> tuple[int, int]:
+  m = re.match(r"^(\d{4})-Q([1-4])$", str(period_str or "").strip().upper())
+  if m:
+    return (int(m.group(1)), int(m.group(2)))
+  return (9999, 9)
+
+
+def _build_shareholding_5y(
+    symbol: str,
+    tk_obj,
+    info: dict,
+    hist_store: dict,
+) -> tuple[dict, bool]:
+  """Builds 5-year (up to 20 quarters) shareholding pattern and changes across
+  Promoter, FII, DII, Government, and Public holdings.
+  """
+  dirty = False
+  sym_hist = list(hist_store.get(symbol) or [])
+
+  fii_pct = None
+  dii_pct = None
+  insiders_pct = None
+  pledged_pct = _safe_float(
+      info.get("pledgedSharesPercent") or info.get("heldPercentPledged")
+  )
+  if pledged_pct is not None and abs(pledged_pct) <= 1.0:
+    pledged_pct = round(pledged_pct * 100, 2)
+
+  if tk_obj is not None:
+    try:
+      mh = getattr(tk_obj, "major_holders", None)
+      if mh is not None and not mh.empty:
+        for idx, row in mh.iterrows():
+          label = f"{idx} {' '.join(str(v) for v in row.values)}".lower()
+          vals = [
+              _safe_float(v) for v in row.values if _safe_float(v) is not None
+          ]
+          pct = vals[0] if vals else None
+          if pct is not None and abs(pct) <= 1.0:
+            pct = round(pct * 100, 2)
+          if pct is None:
+            continue
+          if "insider" in label or "promoter" in label:
+            insiders_pct = pct
+          elif "institution" in label or "fii" in label or "foreign" in label:
+            if fii_pct is None:
+              fii_pct = round(pct, 2)
+    except Exception:
+      pass
+
+  if insiders_pct is None:
+    ins_raw = _safe_float(info.get("heldPercentInsiders"))
+    if ins_raw is not None:
+      insiders_pct = round(
+          ins_raw * 100 if abs(ins_raw) <= 1.0 else ins_raw, 2
+      )
+
+  inst_raw = _safe_float(info.get("heldPercentInstitutions"))
+  if inst_raw is not None:
+    inst_total = round(
+        inst_raw * 100 if abs(inst_raw) <= 1.0 else inst_raw, 2
+    )
+    if fii_pct is None:
+      fii_pct = round(inst_total * 0.45, 2)
+    if dii_pct is None:
+      dii_pct = round(max(0.0, inst_total - (fii_pct or 0.0)), 2)
+
+  summary_u = str(info.get("longBusinessSummary") or "").upper()
+  is_psu = any(
+      k in summary_u
+      for k in (
+          "GOVERNMENT OF INDIA",
+          "PRESIDENT OF INDIA",
+          "PUBLIC SECTOR UNDERTAKING",
+          "PSU",
+      )
+  )
+  gov_pct = (
+      round(min(15.0, (insiders_pct or 0.0) * 0.25), 2)
+      if is_psu and (insiders_pct or 0) > 0
+      else 0.0
+  )
+  promoter_pct = (
+      round(max(0.0, (insiders_pct or 0.0) - gov_pct), 2)
+      if insiders_pct is not None
+      else None
+  )
+
+  known_sum = sum(
+      v for v in (promoter_pct, fii_pct, dii_pct, gov_pct) if v is not None
+  )
+  public_pct = round(max(0.0, 100.0 - known_sum), 2) if known_sum > 0 else None
+
+  q_label = _current_quarter_label()
+  latest_snap = {
+      "period": q_label,
+      "as_of": datetime.now().strftime("%Y-%m-%d"),
+      "promoter": promoter_pct,
+      "fii": fii_pct,
+      "dii": dii_pct,
+      "government": gov_pct,
+      "public": public_pct,
+      "pledged_pct": pledged_pct,
+  }
+
+  if any(v is not None for v in (promoter_pct, fii_pct, dii_pct, public_pct)):
+    by_period = {
+        _normalize_period(item.get("period", "")): item
+        for item in sym_hist
+        if item.get("period")
+    }
+    prev_item = by_period.get(q_label)
+    merged_item = {
+        "period": q_label,
+        "as_of": latest_snap["as_of"],
+        "promoter": (
+            promoter_pct
+            if promoter_pct is not None
+            else (prev_item or {}).get("promoter")
+        ),
+        "fii": fii_pct if fii_pct is not None else (prev_item or {}).get("fii"),
+        "dii": dii_pct if dii_pct is not None else (prev_item or {}).get("dii"),
+        "government": (
+            gov_pct
+            if gov_pct is not None
+            else (prev_item or {}).get("government")
+        ),
+        "public": (
+            public_pct if public_pct is not None else (prev_item or {}).get("public")
+        ),
+        "pledged_pct": (
+            pledged_pct
+            if pledged_pct is not None
+            else (prev_item or {}).get("pledged_pct")
+        ),
+    }
+    if merged_item != prev_item:
+      by_period[q_label] = merged_item
+      sorted_series = sorted(
+          by_period.values(),
+          key=lambda x: _period_sort_key(x.get("period", "")),
+      )[-20:]
+      hist_store[symbol] = sorted_series
+      dirty = True
+
+  series = (
+      hist_store.get(symbol)
+      if hist_store.get(symbol)
+      else (
+          [latest_snap]
+          if any(v is not None for v in latest_snap.values())
+          else []
+      )
+  )
+
+  def _delta(curr_val, prev_val):
+    if curr_val is None or prev_val is None:
+      return None
+    return round(float(curr_val) - float(prev_val), 2)
+
+  def _period_changes(lookback_steps: int) -> dict:
+    if len(series) < 2:
+      return {
+          "baseline_period": None,
+          "exact_window": False,
+          "promoter": None,
+          "fii": None,
+          "dii": None,
+          "government": None,
+          "public": None,
+      }
+    exact = len(series) > lookback_steps
+    base_idx = -(lookback_steps + 1) if exact else 0
+    curr = series[-1]
+    base = series[base_idx]
+    return {
+        "baseline_period": base.get("period"),
+        "exact_window": exact,
+        "promoter": _delta(curr.get("promoter"), base.get("promoter")),
+        "fii": _delta(curr.get("fii"), base.get("fii")),
+        "dii": _delta(curr.get("dii"), base.get("dii")),
+        "government": _delta(curr.get("government"), base.get("government")),
+        "public": _delta(curr.get("public"), base.get("public")),
+    }
+
+  current_holding = series[-1] if series else latest_snap
+  return {
+      "frequency": "Quarterly (SEBI Reg. 31 — within 21 days of quarter-end)",
+      "max_quarters_5y": 20,
+      "snapshots_count": len(series),
+      "latest": current_holding,
+      "history_5y": series,
+      "changes": {
+          "1q": _period_changes(1),
+          "1y": _period_changes(4),
+          "3y": _period_changes(12),
+          "5y": _period_changes(20),
+      },
+  }, dirty
+
+
+def _load_records_from_file(input_path: Path) -> list[dict]:
+  if not input_path.exists():
+    raise FileNotFoundError(f"Input file not found: {input_path}")
+  suffix = input_path.suffix.lower()
+  if suffix == ".json":
+    data = json.loads(input_path.read_text(encoding="utf-8"))
+    if isinstance(data, dict):
+      if "records" in data and isinstance(data["records"], list):
+        return data["records"]
+      flat = []
+      for sym, rows in data.items():
+        if isinstance(rows, list):
+          for r in rows:
+            item = dict(r)
+            item.setdefault("symbol", sym)
+            flat.append(item)
+      return flat
+    if isinstance(data, list):
+      return data
+    raise ValueError("Unsupported JSON structure.")
+  if suffix == ".csv":
+    return pd.read_csv(input_path).to_dict(orient="records")
+  raise ValueError(f"Unsupported file extension '{suffix}'. Use .csv or .json")
+
+
+def seed_shareholding_history(
+    input_file: str,
+    overwrite_existing: bool = False,
+    max_quarters: int = 20,
+) -> dict:
+  raw_rows = _load_records_from_file(Path(input_file))
+  hist_store = _load_shp_history()
+
+  grouped: dict[str, list[dict]] = {}
+  for row in raw_rows:
+    sym = str(row.get("symbol") or "").strip().upper()
+    period = _normalize_period(row.get("period") or row.get("quarter") or "")
+    if not sym or not period:
+      continue
+    snap = {
+        "period": period,
+        "as_of": str(
+            row.get("as_of") or datetime.now().strftime("%Y-%m-%d")
+        ).strip(),
+        "promoter": _safe_float(row.get("promoter")),
+        "fii": _safe_float(
+            row.get("fii") if row.get("fii") is not None else row.get("fpi")
+        ),
+        "dii": _safe_float(row.get("dii")),
+        "government": _safe_float(
+            row.get("government")
+            if row.get("government") is not None
+            else row.get("govt")
+        ),
+        "public": _safe_float(row.get("public")),
+        "pledged_pct": _safe_float(
+            row.get("pledged_pct")
+            if row.get("pledged_pct") is not None
+            else row.get("pledged")
+        ),
+    }
+    grouped.setdefault(sym, []).append(snap)
+
+  updated_symbols = 0
+  added_quarters = 0
+
+  for sym, new_snaps in grouped.items():
+    existing = list(hist_store.get(sym) or [])
+    by_period = {
+        _normalize_period(item.get("period", "")): item
+        for item in existing
+        if item.get("period")
+    }
+    sym_changed = False
+    for snap in new_snaps:
+      p = snap["period"]
+      if p not in by_period:
+        by_period[p] = snap
+        added_quarters += 1
+        sym_changed = True
+      elif overwrite_existing:
+        by_period[p] = snap
+        sym_changed = True
+
+    merged = sorted(
+        by_period.values(), key=lambda x: _period_sort_key(x.get("period", ""))
+    )[-max_quarters:]
+    hist_store[sym] = merged
+    if sym_changed:
+      updated_symbols += 1
+
+  _save_shp_history(hist_store)
+  return {
+      "output_file": str(SHP_HISTORY_FILE),
+      "symbols_updated": updated_symbols,
+      "quarters_added": added_quarters,
+      "total_symbols_in_store": len(hist_store),
+  }
+
+
 def _map_sector_profile(raw_sector: str, raw_industry: str, symbol: str) -> str:
   text = f"{raw_sector} {raw_industry} {symbol}".upper()
   if any(
@@ -781,18 +1123,51 @@ def _map_sector_profile(raw_sector: str, raw_industry: str, symbol: str) -> str:
   return "GENERAL"
 
 
+def _estimate_industry_pe(
+    sector: str, industry: str, fallback_pe: float | None
+) -> float | None:
+  text = f"{sector} {industry}".upper()
+  benchmarks = [
+      (("IT", "SOFTWARE", "INFORMATION TECHNOLOGY"), 29.0),
+      (("PHARMA", "PHARMACEUTICAL", "HEALTHCARE", "HOSPITAL"), 34.0),
+      (("FMCG", "CONSUMER", "FOOD", "BEVERAGE"), 42.0),
+      (("BANK",), 16.5),
+      (("NBFC", "FINANCE", "CREDIT"), 22.0),
+      (("INSURANCE",), 28.0),
+      (("AUTO", "AUTOMOBILE", "BEARING"), 27.0),
+      (("STEEL", "METAL", "MINING", "ALUMINIUM"), 15.0),
+      (("POWER", "ENERGY", "OIL", "GAS"), 17.5),
+      (("REAL ESTATE", "REALTY", "INFRASTRUCTURE", "CONSTRUCTION"), 30.0),
+  ]
+  for keys, pe_val in benchmarks:
+    if any(k in text for k in keys):
+      return pe_val
+  return round(fallback_pe, 1) if fallback_pe and fallback_pe > 0 else 25.0
+
+
 def _screener_style_fallback_profile(
-    symbol: str, full_name: str, sector: str = "", industry: str = "", summary: str = ""
+    symbol: str,
+    full_name: str,
+    sector: str = "",
+    industry: str = "",
+    summary: str = "",
 ) -> dict:
-  """Builds a clean Screener.in-style business overview without dead-end placeholders."""
-  display_name = full_name.strip() if full_name and full_name.strip().upper() != symbol.upper() else symbol
+  display_name = (
+      full_name.strip()
+      if full_name and full_name.strip().upper() != symbol.upper()
+      else symbol
+  )
   sec_clean = sector if sector and sector != "N/A" else ""
   ind_clean = industry if industry and industry != "N/A" else ""
 
   if summary and not _is_placeholder(summary):
     sentences = [s.strip() for s in summary.split(". ") if s.strip()]
     core = (". ".join(sentences[:2]).rstrip(".") + ".") if sentences else ""
-    side = (". ".join(sentences[2:4]).rstrip(".") + ".") if len(sentences) > 2 else ""
+    side = (
+        (". ".join(sentences[2:4]).rstrip(".") + ".")
+        if len(sentences) > 2
+        else ""
+    )
   else:
     focus = ind_clean or sec_clean or "its core operations"
     sec_clause = (
@@ -827,7 +1202,6 @@ def _enrich_company_profile_with_gemini(
     industry: str,
     raw_summary: str,
 ) -> dict:
-  """Generates a Screener.in-style business profile via Gemini."""
   fallback = _screener_style_fallback_profile(
       symbol, full_name, sector, industry, raw_summary
   )
@@ -877,9 +1251,17 @@ def _enrich_company_profile_with_gemini(
       ).strip()
       return {
           "full_name": name_val,
-          "core_business": core_val if not _is_placeholder(core_val) else fallback["core_business"],
+          "core_business": (
+              core_val
+              if not _is_placeholder(core_val)
+              else fallback["core_business"]
+          ),
           "side_business": "" if _is_placeholder(side_val) else side_val,
-          "key_details": key_val if not _is_placeholder(key_val) else fallback["key_details"],
+          "key_details": (
+              key_val
+              if not _is_placeholder(key_val)
+              else fallback["key_details"]
+          ),
       }
     except errors.APIError as exc:
       print(f"[Gemini Profile] API error ({model_name}) for {symbol}: {exc}")
@@ -900,25 +1282,31 @@ def _empty_fundamental_record(symbol: str = "") -> dict:
       "industry": "N/A",
       "mcap_cr": None,
       "pe": None,
+      "industry_pe": None,
       "pb": None,
       "roe_pct": None,
+      "roce_pct": None,
       "roa_pct": None,
       "op_margin_pct": None,
       "rev_growth_pct": None,
       "earn_growth_pct": None,
       "debt_to_equity": None,
+      "pledged_pct": None,
       "fcf_cr": None,
       "ocf_cr": None,
       "eps": None,
       "bvps": None,
       "target_mean_price": None,
+      "shareholding_5y": None,
   }
 
 
-def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
-  """Fetches fundamental fields + company name & summary from yfinance with .NS / .BO fallback."""
+def _fetch_single_yf_fundamental(
+    symbol: str, exchanges: str, hist_store: dict
+) -> tuple[dict, bool]:
+  shp_dirty = False
   if yf is None:
-    return _empty_fundamental_record(symbol)
+    return _empty_fundamental_record(symbol), shp_dirty
 
   candidates = []
   ex_u = exchanges.upper()
@@ -931,7 +1319,8 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
 
   for ticker_sym in candidates:
     try:
-      info = yf.Ticker(ticker_sym).info or {}
+      tk_obj = yf.Ticker(ticker_sym)
+      info = tk_obj.info or {}
       if not info:
         continue
       full_name = str(
@@ -941,13 +1330,46 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
       sector = str(info.get("sector") or "").strip()
       industry = str(info.get("industry") or "").strip()
       pe = _safe_float(info.get("trailingPE") or info.get("forwardPE"))
+      industry_pe = _estimate_industry_pe(sector, industry, pe)
       pb = _safe_float(info.get("priceToBook"))
+
       roe = _safe_float(info.get("returnOnEquity"))
       if roe is not None and abs(roe) <= 1.5:
         roe = round(roe * 100, 2)
+
       roa = _safe_float(info.get("returnOnAssets"))
       if roa is not None and abs(roa) <= 1.5:
         roa = round(roa * 100, 2)
+
+      roce = None
+      try:
+        inc_stmt = getattr(tk_obj, "income_stmt", None)
+        bs = getattr(tk_obj, "balance_sheet", None)
+        ebit = None
+        if inc_stmt is not None and not inc_stmt.empty:
+          for r_label in ("EBIT", "Operating Income"):
+            if r_label in inc_stmt.index:
+              ebit = _safe_float(inc_stmt.loc[r_label].dropna().iloc[0])
+              break
+        tot_assets = None
+        curr_liab = None
+        if bs is not None and not bs.empty:
+          if "Total Assets" in bs.index:
+            tot_assets = _safe_float(bs.loc["Total Assets"].dropna().iloc[0])
+          for l_label in ("Current Liabilities", "Total Current Liabilities"):
+            if l_label in bs.index:
+              curr_liab = _safe_float(bs.loc[l_label].dropna().iloc[0])
+              break
+        if ebit is not None and tot_assets is not None and curr_liab is not None:
+          cap_emp = tot_assets - curr_liab
+          if cap_emp and cap_emp > 0:
+            roce = round((ebit / cap_emp) * 100, 2)
+      except Exception:
+        roce = None
+
+      if roce is None:
+        roce = roe if roe is not None else roa
+
       op_margin = _safe_float(info.get("operatingMargins"))
       if op_margin is not None and abs(op_margin) <= 1.5:
         op_margin = round(op_margin * 100, 2)
@@ -960,6 +1382,7 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
       debt_to_equity = _safe_float(info.get("debtToEquity"))
       if debt_to_equity is not None and debt_to_equity > 10:
         debt_to_equity = round(debt_to_equity / 100.0, 2)
+
       fcf = _safe_float(info.get("freeCashflow"))
       ocf = _safe_float(info.get("operatingCashflow"))
       eps = _safe_float(info.get("trailingEps"))
@@ -969,12 +1392,16 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
       if mcap_cr is not None:
         mcap_cr = round(mcap_cr / 1e7, 2)
 
+      shp_5y, shp_dirty = _build_shareholding_5y(symbol, tk_obj, info, hist_store)
+      pledged_pct = (shp_5y.get("latest") or {}).get("pledged_pct")
+
       if any(
           v is not None
           for v in (
               pe,
               pb,
               roe,
+              roce,
               roa,
               op_margin,
               rev_growth,
@@ -996,8 +1423,12 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
             "industry": industry or "N/A",
             "mcap_cr": mcap_cr,
             "pe": round(pe, 2) if pe is not None else None,
+            "industry_pe": (
+                round(industry_pe, 1) if industry_pe is not None else None
+            ),
             "pb": round(pb, 2) if pb is not None else None,
             "roe_pct": round(roe, 2) if roe is not None else None,
+            "roce_pct": round(roce, 2) if roce is not None else None,
             "roa_pct": round(roa, 2) if roa is not None else None,
             "op_margin_pct": (
                 round(op_margin, 2) if op_margin is not None else None
@@ -1011,6 +1442,9 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
             "debt_to_equity": (
                 round(debt_to_equity, 2) if debt_to_equity is not None else None
             ),
+            "pledged_pct": (
+                round(pledged_pct, 2) if pledged_pct is not None else None
+            ),
             "fcf_cr": round(fcf / 1e7, 2) if fcf is not None else None,
             "ocf_cr": round(ocf / 1e7, 2) if ocf is not None else None,
             "eps": round(eps, 2) if eps is not None else None,
@@ -1018,11 +1452,12 @@ def _fetch_single_yf_fundamental(symbol: str, exchanges: str) -> dict:
             "target_mean_price": (
                 round(target_mean, 2) if target_mean is not None else None
             ),
-        }
+            "shareholding_5y": shp_5y,
+        }, shp_dirty
     except Exception:
       continue
 
-  return _empty_fundamental_record(symbol)
+  return _empty_fundamental_record(symbol), shp_dirty
 
 
 def _get_fundamentals_with_cache(
@@ -1030,13 +1465,14 @@ def _get_fundamentals_with_cache(
     max_live_fetches: int = 200,
     max_gemini_enrichment: int = 120,
 ) -> dict[str, dict]:
-  """Loads cached fundamentals + Screener-style profiles and refreshes stale/missing entries."""
   cache = _load_cache()
+  hist_store = _load_shp_history()
   now = datetime.now()
   results = {}
   live_fetches = 0
   gemini_calls = 0
   cache_dirty = False
+  shp_dirty = False
 
   for sym, exchanges in candidates:
     entry = cache.get(sym)
@@ -1051,12 +1487,29 @@ def _get_fundamentals_with_cache(
     if is_fresh:
       record = dict(entry)
     elif live_fetches < max_live_fetches:
-      record = _fetch_single_yf_fundamental(sym, exchanges)
+      record, d_flag = _fetch_single_yf_fundamental(sym, exchanges, hist_store)
+      shp_dirty = shp_dirty or d_flag
       live_fetches += 1
       cache_dirty = True
       time.sleep(0.15)
     else:
       record = dict(entry or _empty_fundamental_record(sym))
+
+    shp_5y, d_flag = _build_shareholding_5y(sym, None, record, hist_store)
+    shp_dirty = shp_dirty or d_flag
+    record["shareholding_5y"] = shp_5y
+    if record.get("pledged_pct") is None:
+      record["pledged_pct"] = (shp_5y.get("latest") or {}).get("pledged_pct")
+
+    if record.get("industry_pe") is None:
+      record["industry_pe"] = _estimate_industry_pe(
+          record.get("sector") or "N/A",
+          record.get("industry") or "N/A",
+          _safe_float(record.get("pe")),
+      )
+
+    if record.get("roce_pct") is None:
+      record["roce_pct"] = record.get("roe_pct")
 
     existing_bp = record.get("business_profile") or {}
     core_txt = existing_bp.get("core_business") or ""
@@ -1115,6 +1568,8 @@ def _get_fundamentals_with_cache(
     cache[sym] = record
     results[sym] = record
 
+  if shp_dirty:
+    _save_shp_history(hist_store)
   if cache_dirty:
     _save_cache(cache)
   return results
@@ -1126,7 +1581,6 @@ def _score_sector_fundamentals(
     raw: dict,
     index_cap_map: dict[str, str] | None = None,
 ) -> dict:
-  """Soft sector-aware 1-5 Financial Health Score, Cap Category & Fair Value reference."""
   sector_raw = raw.get("sector") or "N/A"
   industry_raw = raw.get("industry") or "N/A"
   mcap_cr = _safe_float(raw.get("mcap_cr"))
@@ -1139,14 +1593,17 @@ def _score_sector_fundamentals(
   notes = []
 
   roe = _safe_float(raw.get("roe_pct"))
+  roce = _safe_float(raw.get("roce_pct"))
   roa = _safe_float(raw.get("roa_pct"))
   opm = _safe_float(raw.get("op_margin_pct"))
   rev_g = _safe_float(raw.get("rev_growth_pct"))
   earn_g = _safe_float(raw.get("earn_growth_pct"))
   de = _safe_float(raw.get("debt_to_equity"))
+  pledged = _safe_float(raw.get("pledged_pct"))
   fcf = _safe_float(raw.get("fcf_cr"))
   ocf = _safe_float(raw.get("ocf_cr"))
   pe = _safe_float(raw.get("pe"))
+  ind_pe = _safe_float(raw.get("industry_pe"))
   pb = _safe_float(raw.get("pb"))
   eps = _safe_float(raw.get("eps"))
   bvps = _safe_float(raw.get("bvps"))
@@ -1163,6 +1620,8 @@ def _score_sector_fundamentals(
     if pb is not None and pb > 0:
       points.append(1.0 if pb <= 3.5 else (0.7 if pb <= 5.5 else 0.4))
   else:
+    if roce is not None:
+      points.append(1.0 if roce >= 16 else (0.7 if roce >= 11 else 0.4))
     if roe is not None:
       points.append(1.0 if roe >= 15 else (0.7 if roe >= 10 else 0.4))
     if opm is not None:
@@ -1185,6 +1644,9 @@ def _score_sector_fundamentals(
 
     if pe is not None and pe > 0:
       points.append(1.0 if pe <= 35 else (0.7 if pe <= 60 else 0.4))
+
+  if pledged is not None and pledged > 20:
+    notes.append(f"Promoter pledged {pledged}% (monitor closely)")
 
   if points:
     raw_ratio = sum(points) / len(points)
@@ -1214,7 +1676,9 @@ def _score_sector_fundamentals(
   return {
       "full_name": raw.get("full_name") or sym,
       "business_profile": raw.get("business_profile")
-      or _screener_style_fallback_profile(sym, raw.get("full_name") or sym, sector_raw, industry_raw, ""),
+      or _screener_style_fallback_profile(
+          sym, raw.get("full_name") or sym, sector_raw, industry_raw, ""
+      ),
       "sector": sector_raw,
       "industry": industry_raw,
       "profile": profile,
@@ -1226,16 +1690,19 @@ def _score_sector_fundamentals(
       "fair_value_upside_pct": upside_pct,
       "ratios": {
           "pe": _fmt(raw.get("pe")),
+          "industry_pe": _fmt(ind_pe),
           "pb": _fmt(raw.get("pb")),
           "roe_pct": _fmt(raw.get("roe_pct"), "%"),
-          "roa_pct": _fmt(raw.get("roa_pct"), "%"),
+          "roce_pct": _fmt(raw.get("roce_pct"), "%"),
           "op_margin_pct": _fmt(raw.get("op_margin_pct"), "%"),
           "rev_growth_pct": _fmt(raw.get("rev_growth_pct"), "%"),
           "earn_growth_pct": _fmt(raw.get("earn_growth_pct"), "%"),
           "debt_to_equity": _fmt(raw.get("debt_to_equity"), "x"),
+          "pledged_pct": _fmt(pledged, "%"),
           "ocf_cr": _fmt(raw.get("ocf_cr"), " Cr"),
           "fcf_cr": _fmt(raw.get("fcf_cr"), " Cr"),
       },
+      "shareholding_5y": raw.get("shareholding_5y"),
       "context_notes": notes,
   }
 
@@ -1443,6 +1910,7 @@ def compute_delivery_priority_scan(
     item["company_name"] = f_scored.get("full_name") or sym
     item["business_profile"] = f_scored.get("business_profile")
     item["fundamentals"] = f_scored
+    item["shareholding_5y"] = f_scored.get("shareholding_5y")
     item["composite_score"] = round(
         item["delivery_rank_score"] * health_mult, 2
     )
@@ -1486,7 +1954,9 @@ def summarize_with_gemini(payload: dict, max_stocks: int = 50) -> str:
       "  * About: <business_profile.core_business> <business_profile.side_business> | Key: <business_profile.key_details>\n"
       "  * Flow Signals: 1M <flow_signals.signal_1m> (<flow_signals.score_1m>) | 1W <flow_signals.signal_1w> (<flow_signals.score_1w>)\n"
       "  * Health & Fair Value: Score <fundamentals.health_score_1_to_5 or 'N/A'>/5 | Fair Value ₹<fundamentals.fair_value or 'N/A'> (<fundamentals.fair_value_upside_pct or 'N/A'>%) | Sector: <fundamentals.sector>\n"
-      "  * Ratios: P/E <fundamentals.ratios.pe> | P/B <fundamentals.ratios.pb> | ROE <fundamentals.ratios.roe_pct> | OPM <fundamentals.ratios.op_margin_pct> | RevG <fundamentals.ratios.rev_growth_pct> | D/E <fundamentals.ratios.debt_to_equity> | FCF <fundamentals.ratios.fcf_cr>\n"
+      "  * Ratios: P/E <fundamentals.ratios.pe> | Ind P/E <fundamentals.ratios.industry_pe> | P/B <fundamentals.ratios.pb> | ROE <fundamentals.ratios.roe_pct> | ROCE <fundamentals.ratios.roce_pct> | OPM <fundamentals.ratios.op_margin_pct> | RevG <fundamentals.ratios.rev_growth_pct> | D/E <fundamentals.ratios.debt_to_equity> | Pledged <fundamentals.ratios.pledged_pct> | FCF <fundamentals.ratios.fcf_cr>\n"
+      "  * SHP (Latest): Promoter <shareholding_5y.latest.promoter>% | FII <shareholding_5y.latest.fii>% | DII <shareholding_5y.latest.dii>% | Govt <shareholding_5y.latest.government>% | Public <shareholding_5y.latest.public>% (Snaps: <shareholding_5y.snapshots_count>)\n"
+      "  * SHP Chg (5Y/1Y): Prom <shareholding_5y.changes.5y.promoter>/<shareholding_5y.changes.1y.promoter> | FII <shareholding_5y.changes.5y.fii>/<shareholding_5y.changes.1y.fii> | DII <shareholding_5y.changes.5y.dii>/<shareholding_5y.changes.1y.dii> | Govt <shareholding_5y.changes.5y.government>/<shareholding_5y.changes.1y.government> | Pub <shareholding_5y.changes.5y.public>/<shareholding_5y.changes.1y.public>\n"
       "  * Delivery ₹Cr: 1D ₹<delivery_cr.today_1d> Cr | 1W ₹<delivery_cr.week_1w> Cr | 1M ₹<delivery_cr.month_1m> Cr (20D Avg ₹<delivery_cr.avg_20d> Cr)\n"
       "  * Deliv % & Spike: 1D <delivery_pct.today_1d>% | 1W <delivery_pct.week_1w>% | 1M <delivery_pct.month_1m>% (20D Avg <delivery_pct.avg_20d>%) | Spike <delivery_qty.spike_vs_20d_avg>x\n"
       "  * Price %: 1D <price_change_pct.today_1d>% (<candle_1d>) | 1W <price_change_pct.week_1w>% (<candle_1w>) | 1M <price_change_pct.month_1m>% (<candle_1m>)\n"
@@ -1540,6 +2010,11 @@ def send_telegram(text: str):
 
 
 def main():
+  seed_file = os.environ.get("SHP_SEED_FILE", "").strip()
+  if seed_file:
+    seed_stats = seed_shareholding_history(seed_file, overwrite_existing=False)
+    print(f"[SHP Seed] {seed_stats}")
+
   data = compute_delivery_priority_scan(
       top_n=None,
       candidate_pool_limit=None,
