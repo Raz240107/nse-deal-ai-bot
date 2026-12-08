@@ -27,42 +27,33 @@ def _ticker_candidates(symbol: str, exchanges: str) -> list[str]:
   return candidates
 
 
-def fetch_ohlcv_pair(
+def fetch_1y_daily_ohlcv(
     symbol: str,
     exchanges: str,
     daily_period: str = "1y",
-    h1_period: str = "6mo",
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-  """Fetches 1D and 1H OHLCV DataFrames for a ticker."""
+) -> pd.DataFrame:
+  """Fetches 1 year of daily (1D) OHLCV data for a ticker."""
   for tkr in _ticker_candidates(symbol, exchanges):
     try:
       ticker_obj = yf.Ticker(tkr)
       d1 = ticker_obj.history(
           period=daily_period, interval="1d", auto_adjust=True
       )
-      h1 = ticker_obj.history(
-          period=h1_period, interval="1h", auto_adjust=True
-      )
-      if d1 is not None and h1 is not None and len(d1) >= 40 and len(h1) >= 60:
+      if d1 is not None and len(d1) >= 40:
         d1 = d1.copy()
-        h1 = h1.copy()
         d1.index = pd.to_datetime(d1.index).tz_localize(None)
-        h1.index = pd.to_datetime(h1.index).tz_localize(None)
+        d1 = d1.sort_index()
         d1["session_date"] = d1.index.strftime("%Y-%m-%d")
-        h1["session_date"] = h1.index.strftime("%Y-%m-%d")
-        return d1, h1
+        return d1
     except Exception:
       continue
-  return pd.DataFrame(), pd.DataFrame()
+  return pd.DataFrame()
 
 
-def compute_1h_indicators(h1_df: pd.DataFrame) -> pd.DataFrame:
-  """Computes 1H EMA(9), EMA(21), and RSI(14)."""
-  d = h1_df.copy()
+def compute_1d_indicators(d1_df: pd.DataFrame) -> pd.DataFrame:
+  """Computes 1D RSI(14) for the bearish RSI divergence & rollover exit rule."""
+  d = d1_df.copy()
   close = d["Close"]
-  d["ema9"] = close.ewm(span=9, adjust=False).mean()
-  d["ema21"] = close.ewm(span=21, adjust=False).mean()
-
   delta = close.diff()
   gain = delta.clip(lower=0).ewm(alpha=1 / 14, adjust=False).mean()
   loss = (-delta.clip(upper=0)).ewm(alpha=1 / 14, adjust=False).mean()
@@ -127,51 +118,186 @@ def get_prev_1d_high(
   return val if val > 0 else None
 
 
-def check_all_entry_conditions(
-    h1_row: pd.Series,
-    demand_ob_zone: tuple[float, float] | None,
-    zone_buffer_pct: float = 1.5,
-) -> tuple[bool, str]:
-  """
-  ALL conditions must be True for entry:
-  1. 1D price is near/inside recent demand zone or bullish order block
-  2. 1H RSI(14) > 50
-  3. 1H EMA(9) > EMA(21)
-  """
-  if demand_ob_zone is None:
-    return False, ""
-
-  zone_low, zone_high = demand_ob_zone
-  px = float(h1_row["Close"])
-  low_px = float(h1_row["Low"])
-  rsi_val = float(h1_row["rsi14"])
-  ema9_val = float(h1_row["ema9"])
-  ema21_val = float(h1_row["ema21"])
-
-  cond_1d_zone = (low_px <= zone_high * (1.0 + zone_buffer_pct / 100.0)) and (
-      px >= zone_low * 0.985
-  )
-  cond_1h_rsi = rsi_val > 50.0
-  cond_1h_ema = ema9_val > ema21_val
-
-  if cond_1d_zone and cond_1h_rsi and cond_1h_ema:
-    return True, "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21"
-  return False, ""
-
-
-def detect_1h_rsi_divergence_rollover(
-    h1_df: pd.DataFrame, idx: int, lookback: int = 14
+def is_sideways_consolidation(
+    df: pd.DataFrame, window: int = 5, max_range_pct: float = 7.0
 ) -> bool:
   """
-  Detects 1H price making a new high above a prior swing high while RSI fails
+  Checks whether the last `window` bars are consolidating sideways
+  (bounded price range without a runaway directional trend).
+  """
+  if df is None or len(df) < window:
+    return False
+  sub = df.tail(window)
+  win_high = float(sub["High"].max())
+  win_low = float(sub["Low"].min())
+  avg_close = max(float(sub["Close"].mean()), 1e-9)
+  range_pct = ((win_high - win_low) / avg_close) * 100.0
+  return range_pct <= max_range_pct
+
+
+def classify_1d_accumulation_distribution(
+    daily_slice: pd.DataFrame,
+    current_px: float,
+    demand_ob_zone: tuple[float, float] | None,
+    supply_zone: tuple[float, float] | None,
+    prev_1d_high: float | None,
+) -> str:
+  """
+  Classifies 1D market context into 'ACCUMULATION', 'DISTRIBUTION', or 'NEUTRAL':
+  - DISTRIBUTION: Price is sideways near a supply zone or recent 1D high.
+  - ACCUMULATION: Price is sideways near/in a bullish demand or order-block zone,
+    not sitting at a distribution resistance ceiling.
+  """
+  if daily_slice is None or len(daily_slice) < 5 or current_px <= 0:
+    return "NEUTRAL"
+
+  sideways_1d = is_sideways_consolidation(
+      daily_slice, window=5, max_range_pct=7.5
+  )
+
+  near_supply = False
+  if supply_zone is not None:
+    s_low, s_high = supply_zone
+    near_supply = (current_px >= s_low * 0.97) and (
+        current_px <= s_high * 1.02
+    )
+
+  near_prev_high = False
+  if prev_1d_high is not None and prev_1d_high > 0:
+    near_prev_high = current_px >= prev_1d_high * 0.975
+
+  if sideways_1d and (near_supply or near_prev_high):
+    return "DISTRIBUTION"
+
+  near_demand = False
+  if demand_ob_zone is not None:
+    d_low, d_high = demand_ob_zone
+    near_demand = (current_px >= d_low * 0.97) and (
+        current_px <= d_high * 1.04
+    )
+
+  if sideways_1d and near_demand and not near_supply:
+    return "ACCUMULATION"
+
+  return "NEUTRAL"
+
+
+def find_sideways_spike_50pct(
+    daily_slice: pd.DataFrame,
+    lookback_1d: int = 7,
+) -> float | None:
+  """
+  Identifies a spike occurring within/around a sideways daily phase and returns
+  the 50% midpoint price (`spike_low + 0.5 * (spike_high - spike_low)`) of
+  the spike candle.
+  """
+  if daily_slice is None or len(daily_slice) < lookback_1d + 3:
+    return None
+
+  sub_d = daily_slice.tail(lookback_1d + 3).reset_index(drop=True)
+  pre_sideways = is_sideways_consolidation(
+      sub_d.iloc[:-1], window=min(5, len(sub_d) - 1), max_range_pct=8.0
+  )
+  if not pre_sideways:
+    return None
+
+  ranges = (sub_d["High"] - sub_d["Low"]).astype(float)
+  vols = (
+      sub_d["Volume"].astype(float)
+      if "Volume" in sub_d.columns
+      else pd.Series(dtype=float)
+  )
+
+  for i in range(len(sub_d) - 1, max(1, len(sub_d) - 5), -1):
+    base_rng = float(ranges.iloc[:i].mean()) if i > 0 else 0.0
+    cur_rng = float(ranges.iloc[i])
+    range_spike = base_rng > 0 and cur_rng >= 1.5 * base_rng
+
+    vol_spike = False
+    if not vols.empty and i > 0:
+      base_vol = float(vols.iloc[:i].mean())
+      if base_vol > 0 and float(vols.iloc[i]) >= 1.5 * base_vol:
+        vol_spike = True
+
+    if range_spike or vol_spike:
+      s_low = float(sub_d.iloc[i]["Low"])
+      s_high = float(sub_d.iloc[i]["High"])
+      if s_high > s_low > 0:
+        return round(s_low + 0.5 * (s_high - s_low), 4)
+
+  return None
+
+
+def check_all_entry_conditions(
+    daily_slice: pd.DataFrame,
+    demand_ob_zone: tuple[float, float] | None,
+    supply_zone: tuple[float, float] | None,
+    prev_1d_high: float | None,
+    zone_buffer_pct: float = 1.5,
+    spike_50_tol_pct: float = 1.0,
+) -> tuple[bool, str, float | None]:
+  """
+  Entry requires ONLY:
+  1. 1D context is ACCUMULATION (not DISTRIBUTION near supply/previous high)
+  2. Price is near/inside recent 1D demand zone or bullish order block
+  3. Sideways spike identified and current price reaches ~50% (half) of the spike
+  """
+  if demand_ob_zone is None or daily_slice is None or daily_slice.empty:
+    return False, "", None
+
+  d_row = daily_slice.iloc[-1]
+  zone_low, zone_high = demand_ob_zone
+  px = float(d_row["Close"])
+  low_px = float(d_row["Low"])
+  high_px = float(d_row["High"])
+
+  regime_1d = classify_1d_accumulation_distribution(
+      daily_slice=daily_slice,
+      current_px=px,
+      demand_ob_zone=demand_ob_zone,
+      supply_zone=supply_zone,
+      prev_1d_high=prev_1d_high,
+  )
+  if regime_1d != "ACCUMULATION":
+    return False, "", None
+
+  cond_1d_zone = (low_px <= zone_high * (1.0 + zone_buffer_pct / 100.0)) and (
+      px >= zone_low * 0.98
+  )
+  if not cond_1d_zone:
+    return False, "", None
+
+  spike_mid_50 = find_sideways_spike_50pct(daily_slice)
+  if spike_mid_50 is None or spike_mid_50 <= 0:
+    return False, "", None
+
+  tol = spike_mid_50 * (spike_50_tol_pct / 100.0)
+  reached_50_spike = (low_px <= spike_mid_50 + tol) and (
+      high_px >= spike_mid_50 - tol
+  )
+
+  if reached_50_spike:
+    return (
+        True,
+        "ALL_MET:1D_ACCUM_DEMAND_OB+SPIKE_50PCT",
+        spike_mid_50,
+    )
+  return False, "", None
+
+
+def detect_rsi_divergence_rollover(
+    d1_df: pd.DataFrame, idx: int, lookback: int = 14
+) -> bool:
+  """
+  Detects price making a new high above a prior swing high while RSI fails
   to reach its prior peak and begins falling on bar `idx`.
   """
   if idx < lookback + 2:
     return False
 
-  cur = h1_df.iloc[idx]
-  prev = h1_df.iloc[idx - 1]
-  window = h1_df.iloc[idx - lookback : idx]
+  cur = d1_df.iloc[idx]
+  prev = d1_df.iloc[idx - 1]
+  window = d1_df.iloc[idx - lookback : idx]
 
   prior_high = float(window["High"].max())
   prior_high_pos = int(np.argmax(window["High"].to_numpy()))
@@ -187,24 +313,24 @@ def detect_1h_rsi_divergence_rollover(
 
 
 def check_any_exit_condition(
-    h1_df: pd.DataFrame,
+    d1_df: pd.DataFrame,
     idx: int,
     supply_zone: tuple[float, float] | None,
     prev_1d_high: float | None,
 ) -> tuple[bool, str, float]:
   """
   ANY single condition triggers immediate exit:
-  1. 1H bearish RSI divergence + rollover
+  1. Bearish RSI divergence + rollover
   2. Touches recent 1D supply zone
   3. Touches recent 1D previous high
   """
-  cur = h1_df.iloc[idx]
+  cur = d1_df.iloc[idx]
   cur_high = float(cur["High"])
   cur_low = float(cur["Low"])
   cur_close = float(cur["Close"])
 
-  if detect_1h_rsi_divergence_rollover(h1_df, idx):
-    return True, "EXIT_1H_RSI_DIVERGENCE", cur_close
+  if detect_rsi_divergence_rollover(d1_df, idx):
+    return True, "EXIT_1D_RSI_DIVERGENCE", cur_close
 
   if supply_zone is not None:
     s_low, s_high = supply_zone
@@ -220,41 +346,26 @@ def check_any_exit_condition(
   return False, "", cur_close
 
 
-def simulate_symbol_mtf(
+def simulate_symbol_1y(
     symbol: str,
     rank: int,
     composite_score: float,
     d1_df: pd.DataFrame,
-    h1_df: pd.DataFrame,
     capital_per_trade: float = 25000.0,
     cost_pct: float = 0.35,
 ) -> list[dict]:
-  """Simulates sequential non-overlapping trades on 1H bars."""
-  ind_h1 = compute_1h_indicators(h1_df)
-  d1_sorted = d1_df.sort_index()
-  d1_dates = d1_sorted["session_date"].tolist()
-  date_to_pos = {d: i for i, d in enumerate(d1_dates)}
-
+  """Simulates sequential non-overlapping trades across 1 year of daily (1D) data."""
+  ind_d1 = compute_1d_indicators(d1_df).sort_index()
   trades = []
   in_pos = False
   pending_entry = None
   pos = {}
 
-  for i in range(25, len(ind_h1)):
-    row = ind_h1.iloc[i]
-    ts_str = ind_h1.index[i].strftime("%Y-%m-%d %H:%M")
-    sess_date = row["session_date"]
-
-    d1_pos = date_to_pos.get(sess_date)
-    if d1_pos is None:
-      prior_dates = [d for d in d1_dates if d < sess_date]
-      d1_slice = (
-          d1_sorted[d1_sorted["session_date"].isin(prior_dates)]
-          if prior_dates
-          else pd.DataFrame()
-      )
-    else:
-      d1_slice = d1_sorted.iloc[:d1_pos]
+  for i in range(25, len(ind_d1)):
+    row = ind_d1.iloc[i]
+    dt_str = row["session_date"]
+    prior_slice = ind_d1.iloc[:i]
+    eval_slice = ind_d1.iloc[: i + 1]
 
     if pending_entry is not None and not in_pos:
       entry_px = float(row["Open"])
@@ -263,21 +374,21 @@ def simulate_symbol_mtf(
             "symbol": symbol,
             "scanner_rank": rank,
             "composite_score": composite_score,
-            "entry_time": ts_str,
+            "entry_time": dt_str,
             "entry_price": round(entry_px, 2),
+            "spike_50pct_level": pending_entry.get("spike_50pct"),
             "entry_reason": pending_entry["reason"],
-            "entry_rsi_1h": round(float(pending_entry["rsi14"]), 1),
-            "hold_bars_1h": 0,
+            "hold_days_1d": 0,
         }
         in_pos = True
       pending_entry = None
 
     if in_pos:
-      pos["hold_bars_1h"] += 1
-      supply_zone = find_latest_bearish_supply_zone(d1_slice)
-      prev_1d_high = get_prev_1d_high(d1_slice)
+      pos["hold_days_1d"] += 1
+      supply_zone = find_latest_bearish_supply_zone(prior_slice)
+      prev_1d_high = get_prev_1d_high(prior_slice)
       should_exit, exit_reason, exit_px = check_any_exit_condition(
-          h1_df=ind_h1,
+          d1_df=ind_d1,
           idx=i,
           supply_zone=supply_zone,
           prev_1d_high=prev_1d_high,
@@ -290,7 +401,7 @@ def simulate_symbol_mtf(
         net_pnl = round(capital_per_trade * (net_ret / 100.0), 2)
         trades.append({
             **pos,
-            "exit_time": ts_str,
+            "exit_time": dt_str,
             "exit_price": round(exit_px, 2),
             "exit_reason": exit_reason,
             "gross_ret_pct": round(gross_ret, 2),
@@ -300,12 +411,19 @@ def simulate_symbol_mtf(
         in_pos = False
         pos = {}
     else:
-      demand_ob = find_latest_bullish_demand_or_ob(d1_slice)
-      entered, reason = check_all_entry_conditions(row, demand_ob)
-      if entered and i < len(ind_h1) - 1:
+      demand_ob = find_latest_bullish_demand_or_ob(prior_slice)
+      supply_zone = find_latest_bearish_supply_zone(prior_slice)
+      prev_1d_high = get_prev_1d_high(prior_slice)
+      entered, reason, spike_50 = check_all_entry_conditions(
+          daily_slice=eval_slice,
+          demand_ob_zone=demand_ob,
+          supply_zone=supply_zone,
+          prev_1d_high=prev_1d_high,
+      )
+      if entered and i < len(ind_d1) - 1:
         pending_entry = {
             "reason": reason,
-            "rsi14": row["rsi14"],
+            "spike_50pct": spike_50,
         }
 
   return trades
@@ -315,6 +433,7 @@ def run_scanner_sequence_backtest(
     top_n_stocks: int | None = 8,
     only_accum: bool = True,
     capital_per_trade: float = 25000.0,
+    daily_period: str = "1y",
 ) -> dict:
   if not SCAN_FILE.exists():
     raise FileNotFoundError(f"Missing {SCAN_FILE}")
@@ -343,20 +462,28 @@ def run_scanner_sequence_backtest(
   )
   all_trades = []
   per_stock = []
+  d1_start_dates = []
+  d1_end_dates = []
+  total_d1_bars = 0
 
   for rank, item in enumerate(shortlist, start=1):
     sym = item["symbol"]
     comp = float(item.get("composite_score") or 0.0)
-    d1_df, h1_df = fetch_ohlcv_pair(sym, item.get("exchanges", "NSE"))
-    if d1_df.empty or h1_df.empty:
+    d1_df = fetch_1y_daily_ohlcv(
+        sym, item.get("exchanges", "NSE"), daily_period=daily_period
+    )
+    if d1_df.empty:
       continue
 
-    sym_trades = simulate_symbol_mtf(
+    total_d1_bars += len(d1_df)
+    d1_start_dates.append(str(d1_df["session_date"].iloc[0]))
+    d1_end_dates.append(str(d1_df["session_date"].iloc[-1]))
+
+    sym_trades = simulate_symbol_1y(
         symbol=sym,
         rank=rank,
         composite_score=comp,
         d1_df=d1_df,
-        h1_df=h1_df,
         capital_per_trade=capital_per_trade,
     )
     all_trades.extend(sym_trades)
@@ -367,6 +494,9 @@ def run_scanner_sequence_backtest(
         "rank": rank,
         "symbol": sym,
         "composite_score": comp,
+        "d1_bars": len(d1_df),
+        "d1_from": str(d1_df["session_date"].iloc[0]),
+        "d1_to": str(d1_df["session_date"].iloc[-1]),
         "trades": len(sym_trades),
         "wins": sym_wins,
         "win_rate_pct": (
@@ -383,13 +513,20 @@ def run_scanner_sequence_backtest(
   report = {
       "generated_at": datetime.now().isoformat(),
       "scan_session": scan.get("date"),
+      "timeframe": "1d",
+      "backtest_window": {
+          "period": daily_period,
+          "from": min(d1_start_dates) if d1_start_dates else None,
+          "to": max(d1_end_dates) if d1_end_dates else None,
+          "total_1d_bars_evaluated": total_d1_bars,
+      },
       "rules": {
           "entry_all": (
-              "1D near/in bullish demand/order-block AND 1H RSI(14) > 50 AND 1H"
-              " EMA(9) > EMA(21)"
+              "1D ACCUMULATION regime (excludes sideways near supply/prev high)"
+              " + 1D demand/OB zone + sideways spike 50% level"
           ),
           "exit_any": (
-              "1H bearish RSI divergence & rollover OR 1D supply zone touch OR"
+              "1D bearish RSI divergence & rollover OR 1D supply zone touch OR"
               " 1D previous high touch"
           ),
       },
@@ -428,11 +565,16 @@ def send_backtest_telegram(report: dict) -> bool:
     return False
 
   s = report.get("summary", {})
+  win_info = report.get("backtest_window") or {}
   trades = report.get("trades", [])
   recent = trades[-5:][::-1]
 
   lines = [
-      f"📊 *MTF Technical Backtest* ({report.get('scan_session', 'N/A')})",
+      f"📊 *1Y (1D) Technical Backtest* ({report.get('scan_session', 'N/A')})",
+      (
+          f"• 1Y Range: *{win_info.get('from', 'N/A')}* →"
+          f" *{win_info.get('to', 'N/A')}* ({win_info.get('total_1d_bars_evaluated', 0)} daily bars)"
+      ),
       f"• Stocks Evaluated: *{report.get('stocks_evaluated', 0)}*",
       (
           f"• Trades: *{s.get('total_trades', 0)}* ({s.get('winning_trades', 0)}W"
