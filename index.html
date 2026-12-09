@@ -208,7 +208,7 @@
     }
     .about-highlights b { color: var(--accent); font-weight: 600; }
 
-    /* Interactive 1D Hover Candlestick Card */
+    /* Interactive Hover Candlestick Card (1D / 4H / 1H) */
     #hoverChartCard {
       position: fixed;
       z-index: 9999;
@@ -241,14 +241,30 @@
       gap: 8px;
     }
     .hc-sym { font-weight: 700; font-size: 0.9rem; color: #ffffff; }
-    .hc-tf {
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 0.7rem;
+    .hc-tf-group {
+      display: inline-flex;
+      gap: 3px;
+      background: #141c2e;
+      padding: 2px;
+      border-radius: 6px;
+      border: 1px solid #263452;
+    }
+    .hc-tf-btn {
+      padding: 2px 7px;
+      font-size: 0.69rem;
       font-weight: 700;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+    }
+    .hc-tf-btn:hover {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--text);
+    }
+    .hc-tf-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      color: var(--accent);
     }
     .hc-date {
       color: #e2e8f0;
@@ -665,12 +681,16 @@
     </section>
   </div>
 
-  <!-- Interactive 1D Hover Candlestick Card -->
+  <!-- Interactive Hover Candlestick Card (1D / 4H / 1H) -->
   <div id="hoverChartCard" aria-hidden="true">
     <div class="hc-top">
       <div class="hc-left">
         <span id="hcSymbol" class="hc-sym">—</span>
-        <span class="hc-tf">1D · NSE</span>
+        <div class="hc-tf-group" role="group" aria-label="Timeframe">
+          <button type="button" class="hc-tf-btn active" data-tf="1d">1D</button>
+          <button type="button" class="hc-tf-btn" data-tf="4h">4H</button>
+          <button type="button" class="hc-tf-btn" data-tf="1h">1H</button>
+        </div>
         <span id="hcDate" class="hc-date"></span>
         <span id="hcOhlc" class="hc-ohlc"></span>
       </div>
@@ -682,7 +702,7 @@
     <div id="hcIndicators" class="hc-indicators"></div>
     <canvas id="hoverChartCanvas" width="576" height="320"></canvas>
     <div class="hc-hint">
-      <span>Move cursor to inspect past dates &bull; Drag to scroll history &bull; Scroll wheel to zoom</span>
+      <span>Move cursor to inspect candles &bull; Drag to scroll &bull; Scroll wheel to zoom</span>
       <span id="hcBarsInfo"></span>
     </div>
   </div>
@@ -1204,7 +1224,7 @@
       applyFiltersAndRender();
     }
 
-    /* ================= INTERACTIVE 1D HOVER CANDLESTICK CHART (WHITE CANDLES, SCRUB/PAN/ZOOM) ================= */
+    /* ================= INTERACTIVE HOVER CANDLESTICK CHART (1D / 4H / 1H, WHITE CANDLES, SCRUB/PAN/ZOOM) ================= */
     (() => {
       const card = document.getElementById("hoverChartCard");
       const canvas = document.getElementById("hoverChartCanvas");
@@ -1216,33 +1236,53 @@
       const resetBtn = document.getElementById("hcResetViewBtn");
       const indEl = document.getElementById("hcIndicators");
       const barsInfoEl = document.getElementById("hcBarsInfo");
+      const tfButtons = [...card.querySelectorAll("[data-tf]")];
 
-      const candleCache1D = new Map();
+      const candleCache = new Map(); // key: `${sym}|${tf}`
+      const DEFAULT_VISIBLE = { "1d": 110, "4h": 120, "1h": 130 };
+
+      let selectedTf = "1d";
       let hoverTimer = null;
       let hideTimer = null;
       let controller = null;
       let currentHoverSym = null;
 
-      // Full dataset + indicator series for active symbol
+      // Full dataset + indicator series for active symbol & timeframe
       let activeAllCandles = [];
       let activeSeries = null;
 
       // Viewport controls: visible bar count & end offset from latest bar (0 = latest bar on right)
-      let visibleBars = 110;
+      let visibleBars = DEFAULT_VISIBLE[selectedTf];
       let rightOffset = 0;
-      let hoverBarIndex = null; // index inside activeAllCandles
+      let hoverBarIndex = null;
       let isDragging = false;
       let dragStartX = 0;
       let dragStartOffset = 0;
       let lastPlotGeom = null;
 
-      function formatCandleDate(ts) {
+      function syncTfButtons() {
+        tfButtons.forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-tf") === selectedTf);
+        });
+      }
+
+      function formatCandleTime(ts, tf) {
         if (!ts) return "";
         const d = new Date(ts * 1000);
-        return d.toLocaleDateString("en-IN", {
+        if (tf === "1d") {
+          return d.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            timeZone: "Asia/Kolkata"
+          });
+        }
+        return d.toLocaleString("en-IN", {
           day: "2-digit",
           month: "short",
-          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
           timeZone: "Asia/Kolkata"
         });
       }
@@ -1344,7 +1384,7 @@
         const prev = safeIdx > 0 ? activeAllCandles[safeIdx - 1] : b;
         const chgPct = prev.c ? (((b.c - prev.c) / prev.c) * 100).toFixed(2) : "0.00";
 
-        dateEl.textContent = formatCandleDate(b.t);
+        dateEl.textContent = formatCandleTime(b.t, selectedTf);
         ohlcEl.textContent = `O ${b.o}  H ${b.h}  L ${b.l}  C ${b.c} (${Number(chgPct) >= 0 ? "+" : ""}${chgPct}%)`;
 
         const v9 = activeSeries.e9All[safeIdx];
@@ -1376,9 +1416,9 @@
         const activeGlobalIdx = hoverBarIndex != null ? hoverBarIndex : activeAllCandles.length - 1;
         updateHeaderReadout(activeGlobalIdx);
 
-        const firstDate = bars[0] ? formatCandleDate(bars[0].t) : "";
-        const lastDate = bars.at(-1) ? formatCandleDate(bars.at(-1).t) : "";
-        barsInfoEl.textContent = `${firstDate} → ${lastDate} (${clampedVisible}/${activeAllCandles.length} bars)`;
+        const firstLabel = bars[0] ? formatCandleTime(bars[0].t, selectedTf) : "";
+        const lastLabel = bars.at(-1) ? formatCandleTime(bars.at(-1).t, selectedTf) : "";
+        barsInfoEl.textContent = `${firstLabel} → ${lastLabel} (${clampedVisible}/${activeAllCandles.length} bars)`;
 
         const dpr = window.devicePixelRatio || 1;
         const cssW = canvas.clientWidth || 576;
@@ -1411,7 +1451,6 @@
 
         lastPlotGeom = { startIdx, barsCount: bars.length, plotW, pricePaneH, rsiTop, rsiH, xFor };
 
-        // Pane divider
         ctx.strokeStyle = "#232d45";
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -1419,7 +1458,6 @@
         ctx.lineTo(cssW, pricePaneH + 4);
         ctx.stroke();
 
-        // RSI 70 & 30 reference lines
         [70, 30].forEach(lvl => {
           const ry = yRsi(lvl);
           ctx.strokeStyle = "#2b3652";
@@ -1434,25 +1472,21 @@
           ctx.fillText(String(lvl), plotW + 6, ry + 3);
         });
 
-        // Price axis labels
         ctx.fillStyle = "#93a2be";
         ctx.font = "10px system-ui, sans-serif";
         ctx.fillText(maxP.toFixed(0), plotW + 6, 16);
         ctx.fillText(minP.toFixed(0), plotW + 6, pricePaneH);
 
-        // White candles + neutral light volume bars
         const stepW = plotW / bars.length;
         const candleW = Math.max(2, Math.min(7, stepW * 0.65));
 
         bars.forEach((b, i) => {
           const cx = xFor(i);
 
-          // Volume bar
           const vh = (b.v / maxV) * volH;
           ctx.fillStyle = "rgba(226, 232, 240, 0.18)";
           ctx.fillRect(cx - candleW / 2, pricePaneH - vh, candleW, vh);
 
-          // Wick in white
           ctx.strokeStyle = "#f8fafc";
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -1460,7 +1494,6 @@
           ctx.lineTo(cx, yPrice(b.l));
           ctx.stroke();
 
-          // Candle body in white (hollow/filled white for clean monochrome contrast)
           const yO = yPrice(b.o);
           const yC = yPrice(b.c);
           const bodyTop = Math.min(yO, yC);
@@ -1505,7 +1538,6 @@
         drawSeries(rsi, yRsi, "#38bdf8", 1.4);
         drawSeries(rsiSma, yRsi, "#facc15", 1.2);
 
-        // Crosshair on hovered historical bar
         if (hoverBarIndex != null && hoverBarIndex >= startIdx && hoverBarIndex < endIdx) {
           const localIdx = hoverBarIndex - startIdx;
           const hx = xFor(localIdx);
@@ -1531,55 +1563,62 @@
         }
       }
 
-      async function openHoverChart(sym, x, y) {
-        clearTimeout(hideTimer);
-        currentHoverSym = sym;
+      async function loadAndRenderSymbolTf(sym, tf) {
+        const cacheKey = `${sym}|${tf}`;
         hoverBarIndex = null;
-        visibleBars = 110;
+        visibleBars = DEFAULT_VISIBLE[tf] || 110;
         rightOffset = 0;
+        syncTfButtons();
 
-        symEl.textContent = sym;
+        if (candleCache.has(cacheKey)) {
+          activeAllCandles = candleCache.get(cacheKey);
+          activeSeries = buildSeries(activeAllCandles);
+          statusEl.textContent = `Cached · ${tf.toUpperCase()}`;
+          renderChart();
+          return;
+        }
+
+        statusEl.textContent = `Loading ${tf.toUpperCase()}...`;
         dateEl.textContent = "";
         ohlcEl.textContent = "";
         indEl.innerHTML = "";
         barsInfoEl.textContent = "";
-        statusEl.textContent = "Loading 1D...";
-        card.style.display = "block";
-        placeCardInitially(x, y);
-
-        if (candleCache1D.has(sym)) {
-          activeAllCandles = candleCache1D.get(sym);
-          activeSeries = buildSeries(activeAllCandles);
-          statusEl.textContent = "Cached · 1D";
-          renderChart();
-          return;
-        }
 
         if (controller) controller.abort();
         controller = new AbortController();
 
         try {
           const baseUrl = getActiveWorkerBaseUrl();
-          const res = await fetch(`${baseUrl}/candles?symbol=${encodeURIComponent(sym)}&tf=1d`, {
-            signal: controller.signal
-          });
+          const res = await fetch(
+            `${baseUrl}/candles?symbol=${encodeURIComponent(sym)}&tf=${encodeURIComponent(tf)}`,
+            { signal: controller.signal }
+          );
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
-          if (currentHoverSym !== sym) return;
+          if (currentHoverSym !== sym || selectedTf !== tf) return;
           if (!Array.isArray(data.candles) || data.candles.length < 20) {
-            statusEl.textContent = "No 1D candle data";
+            statusEl.textContent = `No ${tf.toUpperCase()} data`;
             return;
           }
-          candleCache1D.set(sym, data.candles);
+          candleCache.set(cacheKey, data.candles);
           activeAllCandles = data.candles;
           activeSeries = buildSeries(activeAllCandles);
-          statusEl.textContent = "1D Candles";
+          statusEl.textContent = `${tf.toUpperCase()} Candles`;
           renderChart();
         } catch (err) {
-          if (err.name !== "AbortError" && currentHoverSym === sym) {
-            statusEl.textContent = "1D chart unavailable";
+          if (err.name !== "AbortError" && currentHoverSym === sym && selectedTf === tf) {
+            statusEl.textContent = `${tf.toUpperCase()} unavailable`;
           }
         }
+      }
+
+      async function openHoverChart(sym, x, y) {
+        clearTimeout(hideTimer);
+        currentHoverSym = sym;
+        symEl.textContent = sym;
+        card.style.display = "block";
+        placeCardInitially(x, y);
+        await loadAndRenderSymbolTf(sym, selectedTf);
       }
 
       function scheduleCloseChart() {
@@ -1602,7 +1641,19 @@
         }, 140);
       }
 
-      // Hover over stock name/symbol
+      tfButtons.forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const nextTf = btn.getAttribute("data-tf");
+          if (!nextTf || nextTf === selectedTf) return;
+          selectedTf = nextTf;
+          syncTfButtons();
+          if (currentHoverSym) {
+            loadAndRenderSymbolTf(currentHoverSym, selectedTf);
+          }
+        });
+      });
+
       document.addEventListener("mouseover", e => {
         const trigger = e.target.closest("[data-hover-sym]");
         if (!trigger) return;
@@ -1638,7 +1689,6 @@
         scheduleCloseChart();
       });
 
-      // Scrub through historical candles on canvas pointer move
       canvas.addEventListener("mousemove", e => {
         if (!lastPlotGeom || !activeAllCandles.length) return;
         const rect = canvas.getBoundingClientRect();
@@ -1685,7 +1735,6 @@
         }
       });
 
-      // Wheel zoom through historical bars
       canvas.addEventListener("wheel", e => {
         if (!activeAllCandles.length) return;
         e.preventDefault();
@@ -1695,7 +1744,7 @@
       }, { passive: false });
 
       resetBtn.addEventListener("click", () => {
-        visibleBars = 110;
+        visibleBars = DEFAULT_VISIBLE[selectedTf] || 110;
         rightOffset = 0;
         hoverBarIndex = null;
         renderChart();
