@@ -208,20 +208,20 @@
     }
     .about-highlights b { color: var(--accent); font-weight: 600; }
 
-    /* Hover 1D Candlestick Card */
+    /* Interactive 1D Hover Candlestick Card */
     #hoverChartCard {
       position: fixed;
       z-index: 9999;
-      width: 570px;
+      width: 600px;
       max-width: calc(100vw - 24px);
-      background: #101522;
-      border: 1px solid #2b3854;
+      background: #0f1420;
+      border: 1px solid #303f61;
       border-radius: 10px;
-      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
       color: #e6edf7;
       display: none;
-      pointer-events: none;
       padding: 10px 12px;
+      user-select: none;
     }
     .hc-top {
       display: flex;
@@ -240,7 +240,7 @@
       align-items: center;
       gap: 8px;
     }
-    .hc-sym { font-weight: 700; font-size: 0.88rem; color: #fff; }
+    .hc-sym { font-weight: 700; font-size: 0.9rem; color: #ffffff; }
     .hc-tf {
       background: rgba(56, 189, 248, 0.14);
       color: var(--accent);
@@ -250,14 +250,36 @@
       font-size: 0.7rem;
       font-weight: 700;
     }
+    .hc-date {
+      color: #e2e8f0;
+      font-weight: 600;
+      font-size: 0.74rem;
+    }
     .hc-ohlc {
-      color: #b8c5de;
+      color: #cbd5e1;
       font-variant-numeric: tabular-nums;
       font-size: 0.75rem;
+    }
+    .hc-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .hc-status {
       font-size: 0.72rem;
       color: var(--muted);
+    }
+    .hc-reset-btn {
+      padding: 2px 7px;
+      font-size: 0.69rem;
+      border-radius: 5px;
+      background: #1a2438;
+      color: #cbd5e1;
+      border: 1px solid #2d3b59;
+    }
+    .hc-reset-btn:hover {
+      background: #24334f;
+      color: #ffffff;
     }
     .hc-indicators {
       display: flex;
@@ -267,10 +289,19 @@
       margin-bottom: 6px;
       font-variant-numeric: tabular-nums;
     }
+    .hc-hint {
+      margin-top: 5px;
+      font-size: 0.69rem;
+      color: #7e8fae;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
     #hoverChartCanvas {
       width: 100%;
-      height: 315px;
+      height: 320px;
       display: block;
+      cursor: crosshair;
     }
 
     /* Backtest Section */
@@ -634,18 +665,26 @@
     </section>
   </div>
 
-  <!-- Floating 1D Hover Candlestick Card -->
+  <!-- Interactive 1D Hover Candlestick Card -->
   <div id="hoverChartCard" aria-hidden="true">
     <div class="hc-top">
       <div class="hc-left">
         <span id="hcSymbol" class="hc-sym">—</span>
         <span class="hc-tf">1D · NSE</span>
+        <span id="hcDate" class="hc-date"></span>
         <span id="hcOhlc" class="hc-ohlc"></span>
       </div>
-      <span id="hcStatus" class="hc-status"></span>
+      <div class="hc-right">
+        <span id="hcStatus" class="hc-status"></span>
+        <button id="hcResetViewBtn" class="hc-reset-btn" type="button" title="Reset Zoom &amp; Scroll">Reset</button>
+      </div>
     </div>
     <div id="hcIndicators" class="hc-indicators"></div>
-    <canvas id="hoverChartCanvas" width="546" height="315"></canvas>
+    <canvas id="hoverChartCanvas" width="576" height="320"></canvas>
+    <div class="hc-hint">
+      <span>Move cursor to inspect past dates &bull; Drag to scroll history &bull; Scroll wheel to zoom</span>
+      <span id="hcBarsInfo"></span>
+    </div>
   </div>
 
   <!-- Floating AI Helper Button & Drawer -->
@@ -1165,20 +1204,48 @@
       applyFiltersAndRender();
     }
 
-    /* ================= 1D HOVER CANDLESTICK CHART (EMA 9/21/200 + VOL + RSI 14 & SMA 14, NO MACD) ================= */
+    /* ================= INTERACTIVE 1D HOVER CANDLESTICK CHART (WHITE CANDLES, SCRUB/PAN/ZOOM) ================= */
     (() => {
       const card = document.getElementById("hoverChartCard");
       const canvas = document.getElementById("hoverChartCanvas");
       const ctx = canvas.getContext("2d");
       const symEl = document.getElementById("hcSymbol");
+      const dateEl = document.getElementById("hcDate");
       const ohlcEl = document.getElementById("hcOhlc");
       const statusEl = document.getElementById("hcStatus");
+      const resetBtn = document.getElementById("hcResetViewBtn");
       const indEl = document.getElementById("hcIndicators");
+      const barsInfoEl = document.getElementById("hcBarsInfo");
 
       const candleCache1D = new Map();
       let hoverTimer = null;
+      let hideTimer = null;
       let controller = null;
       let currentHoverSym = null;
+
+      // Full dataset + indicator series for active symbol
+      let activeAllCandles = [];
+      let activeSeries = null;
+
+      // Viewport controls: visible bar count & end offset from latest bar (0 = latest bar on right)
+      let visibleBars = 110;
+      let rightOffset = 0;
+      let hoverBarIndex = null; // index inside activeAllCandles
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartOffset = 0;
+      let lastPlotGeom = null;
+
+      function formatCandleDate(ts) {
+        if (!ts) return "";
+        const d = new Date(ts * 1000);
+        return d.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          timeZone: "Asia/Kolkata"
+        });
+      }
 
       function calcEMA(values, period) {
         const out = new Array(values.length).fill(null);
@@ -1233,11 +1300,23 @@
         return rsi;
       }
 
-      function placeCard(x, y) {
+      function buildSeries(allCandles) {
+        const closes = allCandles.map(d => d.c);
+        const rsiAll = calcRSI(closes, 14);
+        return {
+          e9All: calcEMA(closes, 9),
+          e21All: calcEMA(closes, 21),
+          e200All: calcEMA(closes, 200),
+          rsiAll,
+          rsiSmaAll: calcSMA(rsiAll, 14)
+        };
+      }
+
+      function placeCardInitially(x, y) {
         const pad = 14;
         const rect = card.getBoundingClientRect();
-        const w = rect.width || 570;
-        const h = rect.height || 385;
+        const w = rect.width || 600;
+        const h = rect.height || 400;
         let left = x + pad;
         let top = y + pad;
         if (left + w > window.innerWidth - 10) left = Math.max(10, x - w - pad);
@@ -1246,47 +1325,70 @@
         card.style.top = `${top}px`;
       }
 
-      function render1DChart(symbol, allCandles) {
-        const closes = allCandles.map(d => d.c);
-        const ema9All = calcEMA(closes, 9);
-        const ema21All = calcEMA(closes, 21);
-        const ema200All = calcEMA(closes, 200);
-        const rsiAll = calcRSI(closes, 14);
-        const rsiSmaAll = calcSMA(rsiAll, 14);
+      function getSliceRange() {
+        const total = activeAllCandles.length;
+        const clampedVisible = Math.max(25, Math.min(total, visibleBars));
+        const maxOffset = Math.max(0, total - clampedVisible);
+        const clampedOffset = Math.max(0, Math.min(maxOffset, rightOffset));
+        const endIdx = total - clampedOffset;
+        const startIdx = Math.max(0, endIdx - clampedVisible);
+        return { startIdx, endIdx, clampedVisible, clampedOffset };
+      }
 
-        const viewCount = Math.min(110, allCandles.length);
-        const start = allCandles.length - viewCount;
-        const bars = allCandles.slice(start);
-        const e9 = ema9All.slice(start);
-        const e21 = ema21All.slice(start);
-        const e200 = ema200All.slice(start);
-        const rsi = rsiAll.slice(start);
-        const rsiSma = rsiSmaAll.slice(start);
+      function updateHeaderReadout(idx) {
+        if (!activeAllCandles.length || !activeSeries) return;
+        const safeIdx = idx != null && idx >= 0 && idx < activeAllCandles.length
+          ? idx
+          : activeAllCandles.length - 1;
+        const b = activeAllCandles[safeIdx];
+        const prev = safeIdx > 0 ? activeAllCandles[safeIdx - 1] : b;
+        const chgPct = prev.c ? (((b.c - prev.c) / prev.c) * 100).toFixed(2) : "0.00";
 
-        const last = bars[bars.length - 1];
-        const prev = bars[bars.length - 2] || last;
-        const chgPct = prev.c ? (((last.c - prev.c) / prev.c) * 100).toFixed(2) : "0.00";
+        dateEl.textContent = formatCandleDate(b.t);
+        ohlcEl.textContent = `O ${b.o}  H ${b.h}  L ${b.l}  C ${b.c} (${Number(chgPct) >= 0 ? "+" : ""}${chgPct}%)`;
 
-        symEl.textContent = symbol;
-        ohlcEl.textContent = `O ${last.o}  H ${last.h}  L ${last.l}  C ${last.c} (${Number(chgPct) >= 0 ? "+" : ""}${chgPct}%)`;
+        const v9 = activeSeries.e9All[safeIdx];
+        const v21 = activeSeries.e21All[safeIdx];
+        const v200 = activeSeries.e200All[safeIdx];
+        const vRsi = activeSeries.rsiAll[safeIdx];
+        const vRsiSma = activeSeries.rsiSmaAll[safeIdx];
+
         indEl.innerHTML = `
-          <span style="color:#38bdf8;">EMA 9: ${e9.at(-1) != null ? e9.at(-1).toFixed(2) : "—"}</span>
-          <span style="color:#f59e0b;">EMA 21: ${e21.at(-1) != null ? e21.at(-1).toFixed(2) : "—"}</span>
-          <span style="color:#c084fc;">EMA 200: ${e200.at(-1) != null ? e200.at(-1).toFixed(2) : "—"}</span>
-          <span style="color:#22c55e;">Vol: ${Number(last.v || 0).toLocaleString("en-IN")}</span>
-          <span style="color:#38bdf8;">RSI 14: ${rsi.at(-1) != null ? rsi.at(-1).toFixed(1) : "—"}</span>
-          <span style="color:#facc15;">SMA 14: ${rsiSma.at(-1) != null ? rsiSma.at(-1).toFixed(1) : "—"}</span>
+          <span style="color:#38bdf8;">EMA 9: ${v9 != null ? v9.toFixed(2) : "—"}</span>
+          <span style="color:#f59e0b;">EMA 21: ${v21 != null ? v21.toFixed(2) : "—"}</span>
+          <span style="color:#c084fc;">EMA 200: ${v200 != null ? v200.toFixed(2) : "—"}</span>
+          <span style="color:#e2e8f0;">Vol: ${Number(b.v || 0).toLocaleString("en-IN")}</span>
+          <span style="color:#38bdf8;">RSI 14: ${vRsi != null ? vRsi.toFixed(1) : "—"}</span>
+          <span style="color:#facc15;">SMA 14: ${vRsiSma != null ? vRsiSma.toFixed(1) : "—"}</span>
         `;
+      }
+
+      function renderChart() {
+        if (!activeAllCandles.length || !activeSeries) return;
+        const { startIdx, endIdx, clampedVisible } = getSliceRange();
+        const bars = activeAllCandles.slice(startIdx, endIdx);
+        const e9 = activeSeries.e9All.slice(startIdx, endIdx);
+        const e21 = activeSeries.e21All.slice(startIdx, endIdx);
+        const e200 = activeSeries.e200All.slice(startIdx, endIdx);
+        const rsi = activeSeries.rsiAll.slice(startIdx, endIdx);
+        const rsiSma = activeSeries.rsiSmaAll.slice(startIdx, endIdx);
+
+        const activeGlobalIdx = hoverBarIndex != null ? hoverBarIndex : activeAllCandles.length - 1;
+        updateHeaderReadout(activeGlobalIdx);
+
+        const firstDate = bars[0] ? formatCandleDate(bars[0].t) : "";
+        const lastDate = bars.at(-1) ? formatCandleDate(bars.at(-1).t) : "";
+        barsInfoEl.textContent = `${firstDate} → ${lastDate} (${clampedVisible}/${activeAllCandles.length} bars)`;
 
         const dpr = window.devicePixelRatio || 1;
-        const cssW = canvas.clientWidth || 546;
-        const cssH = canvas.clientHeight || 315;
+        const cssW = canvas.clientWidth || 576;
+        const cssH = canvas.clientHeight || 320;
         canvas.width = cssW * dpr;
         canvas.height = cssH * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, cssW, cssH);
 
-        const rightAxisW = 48;
+        const rightAxisW = 50;
         const plotW = cssW - rightAxisW - 6;
         const pricePaneH = Math.floor(cssH * 0.66);
         const volH = Math.floor(pricePaneH * 0.22);
@@ -1307,6 +1409,9 @@
         const yPrice = (p) => 8 + ((maxP - p) / (maxP - minP)) * (pricePaneH - 14);
         const yRsi = (r) => rsiTop + ((100 - Math.max(0, Math.min(100, r))) / 100) * rsiH;
 
+        lastPlotGeom = { startIdx, barsCount: bars.length, plotW, pricePaneH, rsiTop, rsiH, xFor };
+
+        // Pane divider
         ctx.strokeStyle = "#232d45";
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -1314,6 +1419,7 @@
         ctx.lineTo(cssW, pricePaneH + 4);
         ctx.stroke();
 
+        // RSI 70 & 30 reference lines
         [70, 30].forEach(lvl => {
           const ry = yRsi(lvl);
           ctx.strokeStyle = "#2b3652";
@@ -1328,36 +1434,47 @@
           ctx.fillText(String(lvl), plotW + 6, ry + 3);
         });
 
+        // Price axis labels
         ctx.fillStyle = "#93a2be";
         ctx.font = "10px system-ui, sans-serif";
         ctx.fillText(maxP.toFixed(0), plotW + 6, 16);
         ctx.fillText(minP.toFixed(0), plotW + 6, pricePaneH);
 
+        // White candles + neutral light volume bars
         const stepW = plotW / bars.length;
         const candleW = Math.max(2, Math.min(7, stepW * 0.65));
 
         bars.forEach((b, i) => {
           const cx = xFor(i);
-          const up = b.c >= b.o;
-          const color = up ? "#22c55e" : "#ef4444";
 
+          // Volume bar
           const vh = (b.v / maxV) * volH;
-          ctx.fillStyle = up ? "rgba(34,197,94,0.22)" : "rgba(239,68,68,0.22)";
+          ctx.fillStyle = "rgba(226, 232, 240, 0.18)";
           ctx.fillRect(cx - candleW / 2, pricePaneH - vh, candleW, vh);
 
-          ctx.strokeStyle = color;
+          // Wick in white
+          ctx.strokeStyle = "#f8fafc";
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(cx, yPrice(b.h));
           ctx.lineTo(cx, yPrice(b.l));
           ctx.stroke();
 
+          // Candle body in white (hollow/filled white for clean monochrome contrast)
           const yO = yPrice(b.o);
           const yC = yPrice(b.c);
           const bodyTop = Math.min(yO, yC);
           const bodyH = Math.max(1.5, Math.abs(yC - yO));
-          ctx.fillStyle = color;
-          ctx.fillRect(cx - candleW / 2, bodyTop, candleW, bodyH);
+          if (b.c >= b.o) {
+            ctx.fillStyle = "#0f1420";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.1;
+            ctx.fillRect(cx - candleW / 2, bodyTop, candleW, bodyH);
+            ctx.strokeRect(cx - candleW / 2, bodyTop, candleW, bodyH);
+          } else {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(cx - candleW / 2, bodyTop, candleW, bodyH);
+          }
         });
 
         function drawSeries(arr, yMap, color, width = 1.4) {
@@ -1387,21 +1504,54 @@
         drawSeries(e200, yPrice, "#c084fc", 1.5);
         drawSeries(rsi, yRsi, "#38bdf8", 1.4);
         drawSeries(rsiSma, yRsi, "#facc15", 1.2);
+
+        // Crosshair on hovered historical bar
+        if (hoverBarIndex != null && hoverBarIndex >= startIdx && hoverBarIndex < endIdx) {
+          const localIdx = hoverBarIndex - startIdx;
+          const hx = xFor(localIdx);
+          const hBar = bars[localIdx];
+          const hy = yPrice(hBar.c);
+
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hx, 4);
+          ctx.lineTo(hx, cssH - 4);
+          ctx.moveTo(0, hy);
+          ctx.lineTo(plotW, hy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(plotW + 2, hy - 7, rightAxisW - 3, 14);
+          ctx.fillStyle = "#06121e";
+          ctx.font = "bold 10px system-ui, sans-serif";
+          ctx.fillText(hBar.c.toFixed(0), plotW + 5, hy + 3);
+        }
       }
 
       async function openHoverChart(sym, x, y) {
+        clearTimeout(hideTimer);
         currentHoverSym = sym;
+        hoverBarIndex = null;
+        visibleBars = 110;
+        rightOffset = 0;
+
         symEl.textContent = sym;
+        dateEl.textContent = "";
         ohlcEl.textContent = "";
         indEl.innerHTML = "";
+        barsInfoEl.textContent = "";
         statusEl.textContent = "Loading 1D...";
         card.style.display = "block";
-        placeCard(x, y);
+        placeCardInitially(x, y);
 
         if (candleCache1D.has(sym)) {
+          activeAllCandles = candleCache1D.get(sym);
+          activeSeries = buildSeries(activeAllCandles);
           statusEl.textContent = "Cached · 1D";
-          render1DChart(sym, candleCache1D.get(sym));
-          placeCard(x, y);
+          renderChart();
           return;
         }
 
@@ -1421,9 +1571,10 @@
             return;
           }
           candleCache1D.set(sym, data.candles);
+          activeAllCandles = data.candles;
+          activeSeries = buildSeries(activeAllCandles);
           statusEl.textContent = "1D Candles";
-          render1DChart(sym, data.candles);
-          placeCard(x, y);
+          renderChart();
         } catch (err) {
           if (err.name !== "AbortError" && currentHoverSym === sym) {
             statusEl.textContent = "1D chart unavailable";
@@ -1431,42 +1582,123 @@
         }
       }
 
-      function closeHoverChart() {
-        clearTimeout(hoverTimer);
-        hoverTimer = null;
-        currentHoverSym = null;
-        if (controller) {
-          controller.abort();
-          controller = null;
-        }
-        card.style.display = "none";
+      function scheduleCloseChart() {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          const overTrigger = document.querySelector("[data-hover-sym]:hover");
+          const overCard = card.matches(":hover");
+          if (overTrigger || overCard) return;
+
+          clearTimeout(hoverTimer);
+          hoverTimer = null;
+          currentHoverSym = null;
+          hoverBarIndex = null;
+          isDragging = false;
+          if (controller) {
+            controller.abort();
+            controller = null;
+          }
+          card.style.display = "none";
+        }, 140);
       }
 
+      // Hover over stock name/symbol
       document.addEventListener("mouseover", e => {
         const trigger = e.target.closest("[data-hover-sym]");
         if (!trigger) return;
+        clearTimeout(hideTimer);
         const sym = (trigger.getAttribute("data-hover-sym") || "").trim().toUpperCase();
-        if (!sym || sym === currentHoverSym) return;
+        if (!sym || (sym === currentHoverSym && card.style.display === "block")) return;
 
         clearTimeout(hoverTimer);
         const { clientX, clientY } = e;
         hoverTimer = setTimeout(() => {
           openHoverChart(sym, clientX, clientY);
-        }, 220);
-      });
-
-      document.addEventListener("mousemove", e => {
-        if (card.style.display === "block" && currentHoverSym) {
-          placeCard(e.clientX, e.clientY);
-        }
+        }, 200);
       });
 
       document.addEventListener("mouseout", e => {
         const fromTrigger = e.target.closest("[data-hover-sym]");
         if (!fromTrigger) return;
-        const toTrigger = e.relatedTarget?.closest?.("[data-hover-sym]");
-        if (fromTrigger === toTrigger) return;
-        closeHoverChart();
+        const toEl = e.relatedTarget;
+        if (toEl && (toEl.closest("[data-hover-sym]") === fromTrigger || card.contains(toEl))) return;
+        scheduleCloseChart();
+      });
+
+      card.addEventListener("mouseenter", () => {
+        clearTimeout(hideTimer);
+      });
+
+      card.addEventListener("mouseleave", e => {
+        const toEl = e.relatedTarget;
+        if (toEl && toEl.closest("[data-hover-sym]")) return;
+        hoverBarIndex = null;
+        isDragging = false;
+        renderChart();
+        scheduleCloseChart();
+      });
+
+      // Scrub through historical candles on canvas pointer move
+      canvas.addEventListener("mousemove", e => {
+        if (!lastPlotGeom || !activeAllCandles.length) return;
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+
+        if (isDragging) {
+          const dx = e.clientX - dragStartX;
+          const barPx = Math.max(3, lastPlotGeom.plotW / lastPlotGeom.barsCount);
+          const deltaBars = Math.round(dx / barPx);
+          const { clampedVisible } = getSliceRange();
+          const maxOffset = Math.max(0, activeAllCandles.length - clampedVisible);
+          rightOffset = Math.max(0, Math.min(maxOffset, dragStartOffset + deltaBars));
+          renderChart();
+          return;
+        }
+
+        if (px >= 0 && px <= lastPlotGeom.plotW) {
+          const rel = Math.max(0, Math.min(0.9999, px / lastPlotGeom.plotW));
+          const localIdx = Math.floor(rel * lastPlotGeom.barsCount);
+          hoverBarIndex = lastPlotGeom.startIdx + localIdx;
+          renderChart();
+        }
+      });
+
+      canvas.addEventListener("mousedown", e => {
+        if (e.button !== 0 || !activeAllCandles.length) return;
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartOffset = rightOffset;
+        canvas.style.cursor = "grabbing";
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (isDragging) {
+          isDragging = false;
+          canvas.style.cursor = "crosshair";
+        }
+      });
+
+      canvas.addEventListener("mouseleave", () => {
+        if (!isDragging) {
+          hoverBarIndex = null;
+          renderChart();
+        }
+      });
+
+      // Wheel zoom through historical bars
+      canvas.addEventListener("wheel", e => {
+        if (!activeAllCandles.length) return;
+        e.preventDefault();
+        const step = e.deltaY < 0 ? -15 : 15;
+        visibleBars = Math.max(25, Math.min(activeAllCandles.length, visibleBars + step));
+        renderChart();
+      }, { passive: false });
+
+      resetBtn.addEventListener("click", () => {
+        visibleBars = 110;
+        rightOffset = 0;
+        hoverBarIndex = null;
+        renderChart();
       });
     })();
 
