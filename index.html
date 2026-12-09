@@ -27,6 +27,7 @@
       color: var(--text);
       line-height: 1.45;
       padding: 20px;
+      padding-bottom: 90px;
     }
     .container { max-width: 1480px; margin: 0 auto; }
     header {
@@ -69,7 +70,7 @@
     }
     .control-group { display: flex; flex-direction: column; gap: 5px; }
     label { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-    input, select, button {
+    input, select, button, textarea {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -77,12 +78,13 @@
       padding: 8px 10px;
       font-size: 0.88rem;
       outline: none;
+      font-family: inherit;
     }
-    input:focus, select:focus { border-color: var(--accent); }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     button {
       cursor: pointer;
       font-weight: 600;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
     button:hover { background: #222e47; }
 
@@ -118,18 +120,9 @@
       position: sticky;
       top: 0;
     }
-    th.sortable {
-      cursor: pointer;
-      user-select: none;
-    }
-    th.sortable:hover {
-      color: var(--text);
-    }
-    .sort-arrow {
-      font-size: 0.72rem;
-      margin-left: 3px;
-      color: var(--accent);
-    }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--text); }
+    .sort-arrow { font-size: 0.72rem; margin-left: 3px; color: var(--accent); }
     tbody tr { cursor: pointer; }
     tbody tr:hover { background: rgba(56, 189, 248, 0.06); }
     tbody tr.selected { background: rgba(56, 189, 248, 0.14); }
@@ -186,29 +179,16 @@
       margin: 12px 0 6px;
       letter-spacing: 0.04em;
     }
-    .ref-box {
+    .ref-box, .about-box {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 9px;
-      font-size: 0.8rem;
-      color: var(--text);
-    }
-    .about-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 11px;
+      padding: 10px;
       font-size: 0.81rem;
       color: var(--text);
-      line-height: 1.52;
+      line-height: 1.5;
     }
-    .about-summary {
-      color: var(--text);
-    }
-    .about-summary p + p {
-      margin-top: 7px;
-    }
+    .about-summary p + p { margin-top: 7px; }
     .about-highlights {
       margin-top: 9px;
       padding-top: 8px;
@@ -216,10 +196,7 @@
       font-size: 0.78rem;
       color: var(--muted);
     }
-    .about-highlights b {
-      color: var(--accent);
-      font-weight: 600;
-    }
+    .about-highlights b { color: var(--accent); font-weight: 600; }
 
     /* Backtest Section */
     .backtest-section {
@@ -247,17 +224,8 @@
       border-radius: 8px;
       padding: 12px;
     }
-    .bt-card .k {
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .bt-card .v {
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-top: 3px;
-    }
+    .bt-card .k { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .bt-card .v { font-size: 1.1rem; font-weight: 700; margin-top: 3px; }
     .bt-rules {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -276,6 +244,162 @@
       font-size: 0.78rem;
       color: var(--accent);
     }
+
+    /* AI Helper Widget */
+    .ai-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 1000;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ai-fab:hover { background: linear-gradient(135deg, #38bdf8, #3b82f6); }
+
+    .ai-drawer {
+      position: fixed;
+      right: 22px;
+      bottom: 78px;
+      width: 430px;
+      max-width: calc(100vw - 32px);
+      height: 600px;
+      max-height: calc(100vh - 110px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      z-index: 1000;
+      overflow: hidden;
+    }
+    .ai-drawer.open { display: flex; }
+
+    .ai-head {
+      padding: 12px 14px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ai-head-title { font-weight: 700; font-size: 0.94rem; }
+    .ai-head-sub { font-size: 0.73rem; color: var(--muted); }
+    .ai-head-actions { display: flex; gap: 6px; }
+    .ai-icon-btn { padding: 4px 8px; font-size: 0.75rem; }
+
+    .ai-settings {
+      padding: 10px 14px;
+      background: #101624;
+      border-bottom: 1px solid var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+    .ai-settings.open { display: flex; }
+    .ai-settings-row { display: flex; gap: 6px; }
+    .ai-settings-row input { flex: 1; font-size: 0.8rem; padding: 6px 8px; }
+
+    .ai-chips {
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(24, 32, 50, 0.5);
+    }
+    .ai-chip {
+      font-size: 0.73rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .ai-chip:hover { background: rgba(56, 189, 248, 0.16); }
+
+    .ai-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ai-msg {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      max-width: 92%;
+      word-wrap: break-word;
+    }
+    .ai-msg.user {
+      align-self: flex-end;
+      background: #1d4ed8;
+      color: #fff;
+    }
+    .ai-msg.bot {
+      align-self: flex-start;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .ai-msg.action {
+      align-self: flex-start;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: var(--green);
+      font-size: 0.77rem;
+      padding: 6px 10px;
+    }
+    .ai-msg.bot ul, .ai-msg.bot ol { margin: 6px 0 6px 18px; }
+    .ai-msg.bot p + p { margin-top: 6px; }
+    .ai-msg.bot pre {
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      overflow-x: auto;
+      margin: 6px 0;
+      font-size: 0.78rem;
+    }
+
+    .ai-input-wrap {
+      padding: 10px 12px;
+      background: var(--panel-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .ai-input-wrap textarea {
+      flex: 1;
+      resize: none;
+      min-height: 40px;
+      max-height: 105px;
+      line-height: 1.4;
+    }
+    .ai-send-btn {
+      background: var(--accent);
+      color: #06121e;
+      border: none;
+      padding: 9px 14px;
+      font-weight: 700;
+    }
+    .ai-send-btn:hover { background: #7dd3fc; }
+    .ai-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -400,7 +524,7 @@
     <section class="backtest-section" id="backtestSection">
       <div class="backtest-header">
         <div>
-          <h2>MTF Technical Strategy Backtest</h2>
+          <h2>1Y (1D) Technical Strategy Backtest</h2>
           <div id="btMeta" class="meta">Loading tech_backtest_report.json...</div>
         </div>
         <span id="btStatusBadge" class="badge badge-sample">Pending</span>
@@ -435,7 +559,56 @@
     </section>
   </div>
 
+  <!-- Floating AI Helper Button & Drawer -->
+  <button id="aiFab" class="ai-fab" type="button">✦ AI Helper</button>
+
+  <aside id="aiDrawer" class="ai-drawer" aria-label="AI Stock & General Helper">
+    <div class="ai-head">
+      <div>
+        <div class="ai-head-title">AI Scanner &amp; Research Helper</div>
+        <div class="ai-head-sub">Grounded in live scan + backtest data &bull; General Q&amp;A</div>
+      </div>
+      <div class="ai-head-actions">
+        <button id="aiSettingsToggle" class="ai-icon-btn" type="button" title="Proxy Settings">⚙</button>
+        <button id="aiClearBtn" class="ai-icon-btn" type="button" title="Clear Chat">Clear</button>
+        <button id="aiCloseBtn" class="ai-icon-btn" type="button" title="Close">✕</button>
+      </div>
+    </div>
+
+    <div id="aiSettingsPanel" class="ai-settings">
+      <div><b>Cloudflare Worker Endpoint &amp; Optional PIN</b></div>
+      <div class="ai-settings-row">
+        <input id="aiWorkerInput" type="text" placeholder="https://your-worker.workers.dev" />
+      </div>
+      <div class="ai-settings-row">
+        <input id="aiPinInput" type="password" placeholder="Optional Worker PIN (if set)" />
+        <button id="aiSaveCfgBtn" type="button">Save</button>
+      </div>
+    </div>
+
+    <div class="ai-chips">
+      <button class="ai-chip" type="button" data-prompt="Summarize top 1M accumulation stocks and highlight any bulk/block deal activity.">Top Accumulation</button>
+      <button class="ai-chip" type="button" data-prompt="Filter the table to 1M Accumulation stocks sorted by 20D Delivery Spike.">Filter 1M Accum &amp; Sort Spike</button>
+      <button class="ai-chip" type="button" data-prompt="Analyze the 1Y backtest performance, win rate, and main exit triggers.">Backtest Review</button>
+      <button class="ai-chip" type="button" data-prompt="Compare the currently selected stock's delivery spike and fundamentals.">Inspect Selected</button>
+    </div>
+
+    <div id="aiMessages" class="ai-messages">
+      <div class="ai-msg bot">
+        Ask me anything about today's scanned stocks, delivery spikes, or the 1Y backtest—or ask me to filter/sort/select stocks on the page. I can also help with general coding, concepts, or analysis.
+      </div>
+    </div>
+
+    <div class="ai-input-wrap">
+      <textarea id="aiInput" rows="1" placeholder="Ask about scanned stocks, filter the table, or ask anything..."></textarea>
+      <button id="aiSendBtn" class="ai-send-btn" type="button">Send</button>
+    </div>
+  </aside>
+
   <script>
+    // Replace with your deployed Cloudflare Worker URL
+    const DEFAULT_WORKER_URL = "https://nse-deal-ai-proxy.YOUR-SUBDOMAIN.workers.dev";
+
     const FALLBACK_DATA = {
       date: "Sample",
       week_from: "Sample",
@@ -472,6 +645,8 @@
     };
 
     let allStocks = [];
+    let latestScanMeta = {};
+    let latestBacktestReport = null;
     let selectedSymbol = null;
     let sortKey = "composite_score";
     let sortDir = "desc";
@@ -544,11 +719,7 @@
         highlights.push(`Est. Fair Value: ₹${escapeHtml(f.fair_value)}${up}`);
       }
 
-      return {
-        primaryPara,
-        secondaryPara,
-        highlightsText: highlights.join(" • ")
-      };
+      return { primaryPara, secondaryPara, highlightsText: highlights.join(" • ") };
     }
 
     function inferCapCategory(stock) {
@@ -624,11 +795,7 @@
         const key = th.getAttribute("data-sort");
         const arrow = th.querySelector(".sort-arrow");
         if (!arrow) return;
-        if (key === sortKey) {
-          arrow.textContent = sortDir === "desc" ? "▼" : "▲";
-        } else {
-          arrow.textContent = "⇅";
-        }
+        arrow.textContent = key === sortKey ? (sortDir === "desc" ? "▼" : "▲") : "⇅";
       });
     }
 
@@ -693,7 +860,7 @@
       `;
     }
 
-    function applyFiltersAndRender() {
+    function getFilteredStocks() {
       const q = document.getElementById("searchInput").value.trim().toUpperCase();
       const cap = document.getElementById("capFilter").value;
       const f1mVal = document.getElementById("flow1mFilter").value;
@@ -725,7 +892,11 @@
         }
         return (va - vb) * dir;
       });
+      return filtered;
+    }
 
+    function applyFiltersAndRender() {
+      const filtered = getFilteredStocks();
       updateHeaderArrows();
       document.getElementById("countInfo").textContent = `Showing ${filtered.length} of ${allStocks.length} qualifying stocks`;
 
@@ -790,6 +961,7 @@
         const resp = await fetch("./tech_backtest_report.json?t=" + Date.now(), { cache: "no-store" });
         if (!resp.ok) throw new Error("HTTP " + resp.status);
         const rep = await resp.json();
+        latestBacktestReport = rep;
         const s = rep.summary || {};
         const pnl = Number(s.total_net_pnl_inr ?? 0);
         const avgRet = Number(s.avg_net_ret_pct ?? 0);
@@ -853,6 +1025,7 @@
           `;
         }).join("");
       } catch (err) {
+        latestBacktestReport = null;
         badgeEl.className = "badge badge-sample";
         badgeEl.textContent = "No Report Yet";
         metaEl.textContent = "tech_backtest_report.json not found in current folder.";
@@ -868,11 +1041,13 @@
         const resp = await fetch("./scan_latest.json?t=" + Date.now(), { cache: "no-store" });
         if (!resp.ok) throw new Error("HTTP " + resp.status);
         const json = await resp.json();
+        latestScanMeta = { date: json.date, week_from: json.week_from, scanned_pool_count: json.scanned_pool_count };
         allStocks = Array.isArray(json.stocks) ? json.stocks : [];
         badge.className = "badge badge-live";
         badge.textContent = "Live Scan Data";
         document.getElementById("sessionInfo").textContent = `Session: ${json.date || "N/A"} (1W since ${json.week_from || "N/A"})`;
       } catch (err) {
+        latestScanMeta = { date: "Sample", week_from: "Sample" };
         allStocks = FALLBACK_DATA.stocks;
         badge.className = "badge badge-sample";
         badge.textContent = "Sample Fallback Data";
@@ -883,6 +1058,306 @@
       loadBacktestReport();
     }
 
+    function resetAllFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("capFilter").value = "ALL";
+      document.getElementById("flow1mFilter").value = "ALL";
+      document.getElementById("flow1wFilter").value = "ALL";
+      document.getElementById("sectorFilter").value = "ALL";
+      document.getElementById("sortBy").value = "composite_score";
+      document.getElementById("sortOrder").value = "desc";
+      sortKey = "composite_score";
+      sortDir = "desc";
+      applyFiltersAndRender();
+    }
+
+    /* ================= AI HELPER & UI TOOL ACTIONS ================= */
+    const aiHistory = [];
+
+    function renderBasicMarkdown(md) {
+      let html = escapeHtml(md);
+      html = html.replace(/```([\s\S]*?)```/g, "<pre><code>$1</code></pre>");
+      html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+      html = html.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+      html = html.replace(/^\s*[-*]\s+(.+)$/gm, "<li>$1</li>");
+      html = html.replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
+      html = html.replace(/\n{2,}/g, "</p><p>");
+      return `<p>${html}</p>`;
+    }
+
+    function appendChatMessage(role, text, isHtml = false) {
+      const box = document.getElementById("aiMessages");
+      const div = document.createElement("div");
+      div.className = `ai-msg ${role}`;
+      if (isHtml) {
+        div.innerHTML = text;
+      } else if (role === "bot") {
+        div.innerHTML = renderBasicMarkdown(text);
+      } else {
+        div.textContent = text;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function buildLiveMarketContext() {
+      const compactStocks = allStocks.slice(0, 35).map(s => ({
+        symbol: s.symbol,
+        name: getCompanyName(s),
+        cap: inferCapCategory(s),
+        sector: s.fundamentals?.profile || "GENERAL",
+        cmp: s.close_price,
+        score: s.composite_score ?? s.delivery_rank_score,
+        spike_20d: s.delivery_qty?.spike_vs_20d_avg,
+        deliv_1w_pct: s.delivery_pct?.week_1w,
+        deliv_1m_pct: s.delivery_pct?.month_1m,
+        deliv_1d_cr: s.delivery_cr?.today_1d,
+        flow_1m: inferFlow(s, "1m"),
+        flow_1w: inferFlow(s, "1w"),
+        ret_1w: s.price_change_pct?.week_1w,
+        ret_1m: s.price_change_pct?.month_1m,
+        pe: s.fundamentals?.ratios?.pe,
+        roe: s.fundamentals?.ratios?.roe_pct,
+        buyers_1m: s.block_deal_reference?.ref_buyers_1m || [],
+        sellers_1m: s.block_deal_reference?.ref_sellers_1m || []
+      }));
+
+      const selectedObj = allStocks.find(s => s.symbol === selectedSymbol) || null;
+      const btCompact = latestBacktestReport ? {
+        scan_session: latestBacktestReport.scan_session,
+        timeframe: latestBacktestReport.timeframe || "1d",
+        backtest_window: latestBacktestReport.backtest_window,
+        rules: latestBacktestReport.rules,
+        summary: latestBacktestReport.summary,
+        recent_trades: (latestBacktestReport.trades || []).slice(-12)
+      } : null;
+
+      return JSON.stringify({
+        session: latestScanMeta,
+        total_qualifying_stocks: allStocks.length,
+        currently_selected_stock: selectedObj,
+        scanned_stocks: compactStocks,
+        backtest_report: btCompact
+      });
+    }
+
+    const UI_TOOLS = [
+      {
+        functionDeclarations: [
+          {
+            name: "filter_and_sort_scanner",
+            description: "Filters and sorts the live NSE/BSE delivery scanner table on the webpage.",
+            parameters: {
+              type: "OBJECT",
+              properties: {
+                search: { type: "STRING", description: "Search term for symbol, company name, or sector (empty string to clear)." },
+                cap: { type: "STRING", enum: ["ALL", "Large Cap", "Mid Cap", "Small Cap", "Unclassified"] },
+                flow_1m: { type: "STRING", enum: ["ALL", "ACCUMULATION", "DISTRIBUTION", "NEUTRAL"] },
+                flow_1w: { type: "STRING", enum: ["ALL", "ACCUMULATION", "DISTRIBUTION", "NEUTRAL"] },
+                sector: { type: "STRING", description: "Sector profile name or ALL" },
+                sort_by: {
+                  type: "STRING",
+                  enum: ["composite_score", "spike_20d", "deliv_pct_1w", "deliv_pct_1m", "ret_1w", "ret_1m", "score_1m", "score_1w", "deliv_cr_1d", "deliv_cr_1w"]
+                },
+                sort_order: { type: "STRING", enum: ["desc", "asc"] }
+              }
+            }
+          },
+          {
+            name: "select_stock_in_inspector",
+            description: "Highlights a specific stock symbol in the scanner table and opens its full details in the right-hand Inspector panel.",
+            parameters: {
+              type: "OBJECT",
+              properties: {
+                symbol: { type: "STRING", description: "Exact NSE/BSE stock symbol, e.g. SCHAEFFLER" }
+              },
+              required: ["symbol"]
+            }
+          },
+          {
+            name: "reset_scanner_filters",
+            description: "Resets all scanner filters and sorting back to default.",
+            parameters: { type: "OBJECT", properties: {} }
+          }
+        ]
+      }
+    ];
+
+    function executeUiToolCall(fnName, args) {
+      if (fnName === "filter_and_sort_scanner") {
+        if (args.search !== undefined) document.getElementById("searchInput").value = args.search;
+        if (args.cap) document.getElementById("capFilter").value = args.cap;
+        if (args.flow_1m) document.getElementById("flow1mFilter").value = args.flow_1m;
+        if (args.flow_1w) document.getElementById("flow1wFilter").value = args.flow_1w;
+        if (args.sector) {
+          const secEl = document.getElementById("sectorFilter");
+          if ([...secEl.options].some(o => o.value === args.sector)) secEl.value = args.sector;
+        }
+        if (args.sort_by) document.getElementById("sortBy").value = args.sort_by;
+        if (args.sort_order) document.getElementById("sortOrder").value = args.sort_order;
+        applyFiltersAndRender();
+        const visible = getFilteredStocks();
+        appendChatMessage("action", `✓ Applied table filter/sort (${visible.length} stocks shown)`);
+        return { status: "ok", matching_count: visible.length, top_matches: visible.slice(0, 5).map(s => s.symbol) };
+      }
+
+      if (fnName === "select_stock_in_inspector") {
+        const sym = String(args.symbol || "").trim().toUpperCase();
+        const match = allStocks.find(s => (s.symbol || "").toUpperCase() === sym);
+        if (!match) {
+          return { status: "not_found", message: `Symbol ${sym} is not in the current scan list.` };
+        }
+        resetAllFilters();
+        selectedSymbol = match.symbol;
+        applyFiltersAndRender();
+        appendChatMessage("action", `✓ Opened ${match.symbol} in Inspector`);
+        return { status: "ok", selected: match.symbol, close_price: match.close_price };
+      }
+
+      if (fnName === "reset_scanner_filters") {
+        resetAllFilters();
+        appendChatMessage("action", "✓ Reset all scanner filters");
+        return { status: "ok", total_stocks: allStocks.length };
+      }
+
+      return { status: "unknown_tool" };
+    }
+
+    async function callWorker(contents) {
+      const workerUrl = (localStorage.getItem("ai_worker_url") || DEFAULT_WORKER_URL).trim();
+      const pin = (localStorage.getItem("ai_worker_pin") || "").trim();
+
+      if (!workerUrl || workerUrl.includes("YOUR-SUBDOMAIN")) {
+        throw new Error("Set your Cloudflare Worker URL in the ⚙ settings panel first.");
+      }
+
+      const sysPrompt =
+        "You are an insightful, direct AI research and technical collaborator embedded in an NSE & BSE Delivery Accumulation Scanner web app. " +
+        "You have two capabilities: (1) analyzing the user's live scanned stocks, institutional delivery spikes, bulk/block deals, and 1Y daily backtest results, and triggering UI actions (filtering, sorting, selecting stocks) when helpful; " +
+        "(2) answering general questions across trading concepts, Python/coding, engineering, or general topics clearly and concisely without unnecessary fluff. " +
+        "When citing scanned stock metrics, use exact numbers from the provided live JSON context.\n\n" +
+        "LIVE APP DATA:\n" + buildLiveMarketContext();
+
+      const headers = { "Content-Type": "application/json" };
+      if (pin) headers["X-Helper-Pin"] = pin;
+
+      const resp = await fetch(workerUrl, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents,
+          tools: UI_TOOLS
+        })
+      });
+
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data.error?.message || data.error || `HTTP ${resp.status}`);
+      }
+      return data;
+    }
+
+    async function sendUserChat(userText) {
+      const clean = userText.trim();
+      if (!clean) return;
+
+      const sendBtn = document.getElementById("aiSendBtn");
+      const inputEl = document.getElementById("aiInput");
+      inputEl.value = "";
+      sendBtn.disabled = true;
+
+      appendChatMessage("user", clean);
+      aiHistory.push({ role: "user", parts: [{ text: clean }] });
+
+      const typingEl = appendChatMessage("bot", "Thinking...");
+
+      try {
+        let data = await callWorker(aiHistory);
+        let candidate = data.candidates?.[0];
+        let modelContent = candidate?.content;
+
+        // Handle up to 2 rounds of UI function calling
+        let hops = 0;
+        while (modelContent?.parts?.some(p => p.functionCall) && hops < 2) {
+          hops++;
+          aiHistory.push(modelContent);
+          const fnResponses = [];
+          for (const part of modelContent.parts) {
+            if (part.functionCall) {
+              const { name, args } = part.functionCall;
+              const result = executeUiToolCall(name, args || {});
+              fnResponses.push({
+                functionResponse: {
+                  name,
+                  response: { result }
+                }
+              });
+            }
+          }
+          aiHistory.push({ role: "user", parts: fnResponses });
+          data = await callWorker(aiHistory);
+          candidate = data.candidates?.[0];
+          modelContent = candidate?.content;
+        }
+
+        const replyText = (modelContent?.parts || [])
+          .map(p => p.text || "")
+          .join("")
+          .trim() || "Done.";
+
+        aiHistory.push({ role: "model", parts: [{ text: replyText }] });
+        typingEl.innerHTML = renderBasicMarkdown(replyText);
+      } catch (err) {
+        typingEl.textContent = `Error: ${err.message}`;
+      } finally {
+        sendBtn.disabled = false;
+        const box = document.getElementById("aiMessages");
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    // Wire AI Drawer Events
+    document.getElementById("aiFab").addEventListener("click", () => {
+      document.getElementById("aiDrawer").classList.toggle("open");
+    });
+    document.getElementById("aiCloseBtn").addEventListener("click", () => {
+      document.getElementById("aiDrawer").classList.remove("open");
+    });
+    document.getElementById("aiSettingsToggle").addEventListener("click", () => {
+      const panel = document.getElementById("aiSettingsPanel");
+      panel.classList.toggle("open");
+      document.getElementById("aiWorkerInput").value = localStorage.getItem("ai_worker_url") || DEFAULT_WORKER_URL;
+      document.getElementById("aiPinInput").value = localStorage.getItem("ai_worker_pin") || "";
+    });
+    document.getElementById("aiSaveCfgBtn").addEventListener("click", () => {
+      const u = document.getElementById("aiWorkerInput").value.trim();
+      const p = document.getElementById("aiPinInput").value.trim();
+      if (u) localStorage.setItem("ai_worker_url", u);
+      localStorage.setItem("ai_worker_pin", p);
+      document.getElementById("aiSettingsPanel").classList.remove("open");
+      appendChatMessage("action", "✓ Saved Worker configuration");
+    });
+    document.getElementById("aiClearBtn").addEventListener("click", () => {
+      aiHistory.length = 0;
+      document.getElementById("aiMessages").innerHTML = "";
+      appendChatMessage("bot", "Conversation cleared. Ask anything about the scanner, backtest, or general topics.");
+    });
+    document.querySelectorAll(".ai-chip").forEach(btn => {
+      btn.addEventListener("click", () => sendUserChat(btn.getAttribute("data-prompt")));
+    });
+    document.getElementById("aiSendBtn").addEventListener("click", () => {
+      sendUserChat(document.getElementById("aiInput").value);
+    });
+    document.getElementById("aiInput").addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendUserChat(e.target.value);
+      }
+    });
+
+    // Wire Existing Scanner Events
     document.querySelectorAll("th.sortable").forEach(th => {
       th.addEventListener("click", () => {
         const clickedKey = th.getAttribute("data-sort");
@@ -907,19 +1382,7 @@
     });
 
     document.getElementById("refreshBtn").addEventListener("click", loadScanData);
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      document.getElementById("searchInput").value = "";
-      document.getElementById("capFilter").value = "ALL";
-      document.getElementById("flow1mFilter").value = "ALL";
-      document.getElementById("flow1wFilter").value = "ALL";
-      document.getElementById("sectorFilter").value = "ALL";
-      document.getElementById("sortBy").value = "composite_score";
-      document.getElementById("sortOrder").value = "desc";
-      sortKey = "composite_score";
-      sortDir = "desc";
-      applyFiltersAndRender();
-    });
+    document.getElementById("resetBtn").addEventListener("click", resetAllFilters);
 
     loadScanData();
   </script>
