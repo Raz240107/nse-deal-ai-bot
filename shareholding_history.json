@@ -2279,30 +2279,6 @@
       "pledged_pct": null
     }
   ],
-  "GULFPETRO": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-09",
-      "promoter": 57.09,
-      "fii": 0.0,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 42.91,
-      "pledged_pct": null
-    }
-  ],
-  "CALSOFT": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-09",
-      "promoter": 52.21,
-      "fii": 0.0,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 47.79,
-      "pledged_pct": null
-    }
-  ],
   "BAJAJNIV": [
     {
       "period": "2026-Q4",
@@ -2327,27 +2303,27 @@
       "pledged_pct": null
     }
   ],
-  "LYKALABS": [
+  "GULFPETRO": [
     {
       "period": "2026-Q4",
       "as_of": "2026-12-09",
-      "promoter": 60.37,
+      "promoter": 57.09,
       "fii": 0.0,
       "dii": 0.0,
       "government": 0.0,
-      "public": 39.63,
+      "public": 42.91,
       "pledged_pct": null
     }
   ],
-  "ABMKNO": [
+  "CALSOFT": [
     {
       "period": "2026-Q4",
       "as_of": "2026-12-09",
-      "promoter": 81.55,
+      "promoter": 52.21,
       "fii": 0.0,
       "dii": 0.0,
       "government": 0.0,
-      "public": 18.45,
+      "public": 47.79,
       "pledged_pct": null
     }
   ],
@@ -2375,39 +2351,15 @@
       "pledged_pct": null
     }
   ],
-  "DAICHI": [
+  "LYKALABS": [
     {
       "period": "2026-Q4",
       "as_of": "2026-12-09",
-      "promoter": 71.84,
+      "promoter": 60.37,
       "fii": 0.0,
       "dii": 0.0,
       "government": 0.0,
-      "public": 28.16,
-      "pledged_pct": null
-    }
-  ],
-  "NEAGI": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-09",
-      "promoter": 80.7,
-      "fii": 0.0,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 19.3,
-      "pledged_pct": null
-    }
-  ],
-  "SAYAJIHOTL": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-09",
-      "promoter": 95.63,
-      "fii": 0.0,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 4.37,
+      "public": 39.63,
       "pledged_pct": null
     }
   ],
@@ -2423,15 +2375,15 @@
       "pledged_pct": null
     }
   ],
-  "ASTAR": [
+  "DAICHI": [
     {
       "period": "2026-Q4",
       "as_of": "2026-12-09",
-      "promoter": 94.77,
-      "fii": 4.22,
+      "promoter": 71.84,
+      "fii": 0.0,
       "dii": 0.0,
       "government": 0.0,
-      "public": 1.01,
+      "public": 28.16,
       "pledged_pct": null
     }
   ],
@@ -2459,15 +2411,51 @@
       "pledged_pct": null
     }
   ],
-  "ASSAMENT": [
+  "ABMKNO": [
     {
       "period": "2026-Q4",
       "as_of": "2026-12-09",
-      "promoter": 1.0,
+      "promoter": 81.55,
       "fii": 0.0,
       "dii": 0.0,
       "government": 0.0,
-      "public": 99.0,
+      "public": 18.45,
+      "pledged_pct": null
+    }
+  ],
+  "NEAGI": [
+    {
+      "period": "2026-Q4",
+      "as_of": "2026-12-09",
+      "promoter": 80.7,
+      "fii": 0.0,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 19.3,
+      "pledged_pct": null
+    }
+  ],
+  "ASTAR": [
+    {
+      "period": "2026-Q4",
+      "as_of": "2026-12-09",
+      "promoter": 94.77,
+      "fii": 4.22,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 1.01,
+      "pledged_pct": null
+    }
+  ],
+  "SAYAJIHOTL": [
+    {
+      "period": "2026-Q4",
+      "as_of": "2026-12-09",
+      "promoter": 95.63,
+      "fii": 0.0,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 4.37,
       "pledged_pct": null
     }
   ],
@@ -2480,18 +2468,6 @@
       "dii": 0.0,
       "government": 0.0,
       "public": 4.7,
-      "pledged_pct": null
-    }
-  ],
-  "VASUPRADA": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-09",
-      "promoter": 85.05,
-      "fii": 2.23,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 12.72,
       "pledged_pct": null
     }
   ]
