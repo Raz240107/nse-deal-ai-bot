@@ -702,7 +702,7 @@
     <div id="hcIndicators" class="hc-indicators"></div>
     <canvas id="hoverChartCanvas" width="576" height="320"></canvas>
     <div class="hc-hint">
-      <span>Move cursor to inspect candles &bull; Drag to scroll &bull; Scroll wheel to zoom</span>
+      <span>Move cursor freely &bull; Drag to scroll &bull; Scroll wheel to zoom</span>
       <span id="hcBarsInfo"></span>
     </div>
   </div>
@@ -1224,7 +1224,7 @@
       applyFiltersAndRender();
     }
 
-    /* ================= INTERACTIVE HOVER CANDLESTICK CHART (1D / 4H / 1H, WHITE CANDLES, SCRUB/PAN/ZOOM) ================= */
+    /* ================= INTERACTIVE HOVER CANDLESTICK CHART (1D / 4H / 1H, FREE CROSSHAIR + RSI 70/50/30) ================= */
     (() => {
       const card = document.getElementById("hoverChartCard");
       const canvas = document.getElementById("hoverChartCanvas");
@@ -1255,6 +1255,8 @@
       let visibleBars = DEFAULT_VISIBLE[selectedTf];
       let rightOffset = 0;
       let hoverBarIndex = null;
+      let cursorX = null;
+      let cursorY = null;
       let isDragging = false;
       let dragStartX = 0;
       let dragStartOffset = 0;
@@ -1428,12 +1430,12 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, cssW, cssH);
 
-        const rightAxisW = 50;
+        const rightAxisW = 54;
         const plotW = cssW - rightAxisW - 6;
-        const pricePaneH = Math.floor(cssH * 0.66);
+        const pricePaneH = Math.floor(cssH * 0.65);
         const volH = Math.floor(pricePaneH * 0.22);
         const rsiTop = pricePaneH + 14;
-        const rsiH = Math.max(46, cssH - rsiTop - 8);
+        const rsiH = Math.max(48, cssH - rsiTop - 8);
 
         let minP = Infinity, maxP = -Infinity, maxV = 1;
         bars.forEach((b, i) => {
@@ -1445,12 +1447,20 @@
         minP -= padP;
         maxP += padP;
 
+        const priceSpan = maxP - minP || 1;
+        const pricePlotTop = 8;
+        const pricePlotSpan = Math.max(10, pricePaneH - 14);
+
         const xFor = (i) => ((i + 0.5) / bars.length) * plotW;
-        const yPrice = (p) => 8 + ((maxP - p) / (maxP - minP)) * (pricePaneH - 14);
+        const yPrice = (p) => pricePlotTop + ((maxP - p) / priceSpan) * pricePlotSpan;
+        const priceAtY = (y) => maxP - ((y - pricePlotTop) / pricePlotSpan) * priceSpan;
+
         const yRsi = (r) => rsiTop + ((100 - Math.max(0, Math.min(100, r))) / 100) * rsiH;
+        const rsiAtY = (y) => Math.max(0, Math.min(100, 100 - ((y - rsiTop) / rsiH) * 100));
 
         lastPlotGeom = { startIdx, barsCount: bars.length, plotW, pricePaneH, rsiTop, rsiH, xFor };
 
+        // Pane divider
         ctx.strokeStyle = "#232d45";
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -1458,25 +1468,28 @@
         ctx.lineTo(cssW, pricePaneH + 4);
         ctx.stroke();
 
-        [70, 30].forEach(lvl => {
+        // RSI 70, 50 & 30 reference lines
+        [70, 50, 30].forEach(lvl => {
           const ry = yRsi(lvl);
-          ctx.strokeStyle = "#2b3652";
-          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = lvl === 50 ? "#38476b" : "#2b3652";
+          ctx.setLineDash(lvl === 50 ? [5, 3] : [3, 3]);
           ctx.beginPath();
           ctx.moveTo(0, ry);
           ctx.lineTo(plotW, ry);
           ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = "#8a99b8";
+          ctx.fillStyle = lvl === 50 ? "#a9b8d6" : "#8a99b8";
           ctx.font = "10px system-ui, sans-serif";
           ctx.fillText(String(lvl), plotW + 6, ry + 3);
         });
 
+        // Price axis labels
         ctx.fillStyle = "#93a2be";
         ctx.font = "10px system-ui, sans-serif";
         ctx.fillText(maxP.toFixed(0), plotW + 6, 16);
         ctx.fillText(minP.toFixed(0), plotW + 6, pricePaneH);
 
+        // White candles + volume bars
         const stepW = plotW / bars.length;
         const candleW = Math.max(2, Math.min(7, stepW * 0.65));
 
@@ -1538,34 +1551,45 @@
         drawSeries(rsi, yRsi, "#38bdf8", 1.4);
         drawSeries(rsiSma, yRsi, "#facc15", 1.2);
 
-        if (hoverBarIndex != null && hoverBarIndex >= startIdx && hoverBarIndex < endIdx) {
-          const localIdx = hoverBarIndex - startIdx;
-          const hx = xFor(localIdx);
-          const hBar = bars[localIdx];
-          const hy = yPrice(hBar.c);
+        // Free-moving horizontal & vertical crosshair inside the plot region
+        if (
+          !isDragging &&
+          cursorX != null &&
+          cursorY != null &&
+          cursorX >= 0 &&
+          cursorX <= plotW &&
+          cursorY >= 0 &&
+          cursorY <= cssH
+        ) {
+          const inRsiPane = cursorY >= pricePaneH + 4;
+          const axisLabelText = inRsiPane
+            ? rsiAtY(cursorY).toFixed(1)
+            : priceAtY(cursorY).toFixed(2);
 
-          ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.58)";
           ctx.setLineDash([4, 3]);
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(hx, 4);
-          ctx.lineTo(hx, cssH - 4);
-          ctx.moveTo(0, hy);
-          ctx.lineTo(plotW, hy);
+          ctx.moveTo(cursorX, 4);
+          ctx.lineTo(cursorX, cssH - 4);
+          ctx.moveTo(0, cursorY);
+          ctx.lineTo(plotW, cursorY);
           ctx.stroke();
           ctx.setLineDash([]);
 
-          ctx.fillStyle = "#38bdf8";
-          ctx.fillRect(plotW + 2, hy - 7, rightAxisW - 3, 14);
+          ctx.fillStyle = inRsiPane ? "#facc15" : "#38bdf8";
+          ctx.fillRect(plotW + 2, cursorY - 7, rightAxisW - 3, 14);
           ctx.fillStyle = "#06121e";
           ctx.font = "bold 10px system-ui, sans-serif";
-          ctx.fillText(hBar.c.toFixed(0), plotW + 5, hy + 3);
+          ctx.fillText(axisLabelText, plotW + 5, cursorY + 3);
         }
       }
 
       async function loadAndRenderSymbolTf(sym, tf) {
         const cacheKey = `${sym}|${tf}`;
         hoverBarIndex = null;
+        cursorX = null;
+        cursorY = null;
         visibleBars = DEFAULT_VISIBLE[tf] || 110;
         rightOffset = 0;
         syncTfButtons();
@@ -1632,6 +1656,8 @@
           hoverTimer = null;
           currentHoverSym = null;
           hoverBarIndex = null;
+          cursorX = null;
+          cursorY = null;
           isDragging = false;
           if (controller) {
             controller.abort();
@@ -1684,6 +1710,8 @@
         const toEl = e.relatedTarget;
         if (toEl && toEl.closest("[data-hover-sym]")) return;
         hoverBarIndex = null;
+        cursorX = null;
+        cursorY = null;
         isDragging = false;
         renderChart();
         scheduleCloseChart();
@@ -1693,6 +1721,7 @@
         if (!lastPlotGeom || !activeAllCandles.length) return;
         const rect = canvas.getBoundingClientRect();
         const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
 
         if (isDragging) {
           const dx = e.clientX - dragStartX;
@@ -1705,17 +1734,24 @@
           return;
         }
 
+        cursorX = px;
+        cursorY = py;
+
         if (px >= 0 && px <= lastPlotGeom.plotW) {
           const rel = Math.max(0, Math.min(0.9999, px / lastPlotGeom.plotW));
           const localIdx = Math.floor(rel * lastPlotGeom.barsCount);
           hoverBarIndex = lastPlotGeom.startIdx + localIdx;
-          renderChart();
+        } else {
+          hoverBarIndex = null;
         }
+        renderChart();
       });
 
       canvas.addEventListener("mousedown", e => {
         if (e.button !== 0 || !activeAllCandles.length) return;
         isDragging = true;
+        cursorX = null;
+        cursorY = null;
         dragStartX = e.clientX;
         dragStartOffset = rightOffset;
         canvas.style.cursor = "grabbing";
@@ -1731,6 +1767,8 @@
       canvas.addEventListener("mouseleave", () => {
         if (!isDragging) {
           hoverBarIndex = null;
+          cursorX = null;
+          cursorY = null;
           renderChart();
         }
       });
@@ -1747,6 +1785,8 @@
         visibleBars = DEFAULT_VISIBLE[selectedTf] || 110;
         rightOffset = 0;
         hoverBarIndex = null;
+        cursorX = null;
+        cursorY = null;
         renderChart();
       });
     })();
