@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T14:21:15.663187",
+  "generated_at": "2026-12-10T04:42:29.712692",
   "scan_session": "2026-12-09",
   "rules": {
     "entry_all": "1D near/in bullish demand/order-block AND 1H RSI(14) > 50 AND 1H EMA(9) > EMA(21)",
@@ -8,12 +8,12 @@
   "stocks_evaluated": 8,
   "capital_per_trade_inr": 25000.0,
   "summary": {
-    "total_trades": 114,
-    "winning_trades": 51,
-    "losing_trades": 63,
-    "win_rate_pct": 44.7,
-    "avg_net_ret_pct": -0.02,
-    "total_net_pnl_inr": -641.12
+    "total_trades": 117,
+    "winning_trades": 52,
+    "losing_trades": 65,
+    "win_rate_pct": 44.4,
+    "avg_net_ret_pct": -0.05,
+    "total_net_pnl_inr": -1496.49
   },
   "by_stock_sequence": [
     {
@@ -83,10 +83,10 @@
       "rank": 8,
       "symbol": "GVT&D",
       "composite_score": 952.69,
-      "trades": 32,
-      "wins": 13,
-      "win_rate_pct": 40.6,
-      "net_pnl_inr": 1284.61
+      "trades": 35,
+      "wins": 14,
+      "win_rate_pct": 40.0,
+      "net_pnl_inr": 429.24
     }
   ],
   "trades": [
@@ -323,12 +323,60 @@
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
       "entry_rsi_1h": 62.4,
       "hold_bars_1h": 7,
+      "exit_time": "2026-07-13 09:15",
+      "exit_price": 4601.1,
+      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
+      "gross_ret_pct": -1.28,
+      "net_ret_pct": -1.63,
+      "net_pnl_inr": -408.25
+    },
+    {
+      "symbol": "GVT&D",
+      "scanner_rank": 8,
+      "composite_score": 952.69,
+      "entry_time": "2026-07-15 12:15",
+      "entry_price": 4629.1,
+      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
+      "entry_rsi_1h": 58.5,
+      "hold_bars_1h": 1,
+      "exit_time": "2026-07-15 12:15",
+      "exit_price": 4665.55,
+      "exit_reason": "EXIT_1D_SUPPLY_ZONE",
+      "gross_ret_pct": 0.79,
+      "net_ret_pct": 0.44,
+      "net_pnl_inr": 109.36
+    },
+    {
+      "symbol": "GVT&D",
+      "scanner_rank": 8,
+      "composite_score": 952.69,
+      "entry_time": "2026-07-15 14:15",
+      "entry_price": 4691.6,
+      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
+      "entry_rsi_1h": 63.7,
+      "hold_bars_1h": 1,
+      "exit_time": "2026-07-15 14:15",
+      "exit_price": 4679.3,
+      "exit_reason": "EXIT_1H_RSI_DIVERGENCE",
+      "gross_ret_pct": -0.26,
+      "net_ret_pct": -0.61,
+      "net_pnl_inr": -153.04
+    },
+    {
+      "symbol": "GVT&D",
+      "scanner_rank": 8,
+      "composite_score": 952.69,
+      "entry_time": "2026-07-16 09:15",
+      "entry_price": 4702.9,
+      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
+      "entry_rsi_1h": 63.8,
+      "hold_bars_1h": 1,
       "exit_time": "2026-07-16 09:15",
       "exit_price": 4665.55,
       "exit_reason": "EXIT_1D_SUPPLY_ZONE",
-      "gross_ret_pct": 0.1,
-      "net_ret_pct": -0.25,
-      "net_pnl_inr": -62.55
+      "gross_ret_pct": -0.79,
+      "net_ret_pct": -1.14,
+      "net_pnl_inr": -286.04
     },
     {
       "symbol": "ZENTEC",
@@ -337,7 +385,7 @@
       "entry_time": "2026-07-22 09:15",
       "entry_price": 1832.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 66.5,
+      "entry_rsi_1h": 67.4,
       "hold_bars_1h": 1,
       "exit_time": "2026-07-22 09:15",
       "exit_price": 1811.2,
@@ -354,7 +402,7 @@
       "entry_price": 44.16,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
       "entry_rsi_1h": 65.5,
-      "hold_bars_1h": 124,
+      "hold_bars_1h": 142,
       "exit_time": "2026-07-29 09:15",
       "exit_price": 38.72,
       "exit_reason": "EXIT_1D_SUPPLY_ZONE",
@@ -369,7 +417,7 @@
       "entry_time": "2026-07-23 15:15",
       "entry_price": 1809.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 56.9,
+      "entry_rsi_1h": 57.1,
       "hold_bars_1h": 23,
       "exit_time": "2026-07-29 09:15",
       "exit_price": 1652.4,
@@ -591,16 +639,16 @@
       "scanner_rank": 8,
       "composite_score": 952.69,
       "entry_time": "2026-09-03 15:15",
-      "entry_price": 4363.1,
+      "entry_price": 4362.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
       "entry_rsi_1h": 57.7,
       "hold_bars_1h": 1,
       "exit_time": "2026-09-03 15:15",
       "exit_price": 4362.0,
       "exit_reason": "EXIT_1D_SUPPLY_ZONE",
-      "gross_ret_pct": -0.03,
-      "net_ret_pct": -0.38,
-      "net_pnl_inr": -93.8
+      "gross_ret_pct": 0.0,
+      "net_ret_pct": -0.35,
+      "net_pnl_inr": -87.5
     },
     {
       "symbol": "ZENTEC",
@@ -703,16 +751,16 @@
       "scanner_rank": 8,
       "composite_score": 952.69,
       "entry_time": "2026-09-18 15:15",
-      "entry_price": 4385.0,
+      "entry_price": 4418.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
       "entry_rsi_1h": 56.2,
       "hold_bars_1h": 2,
       "exit_time": "2026-09-21 09:15",
       "exit_price": 4373.6,
       "exit_reason": "EXIT_1H_RSI_DIVERGENCE",
-      "gross_ret_pct": -0.26,
-      "net_ret_pct": -0.61,
-      "net_pnl_inr": -152.49
+      "gross_ret_pct": -1.0,
+      "net_ret_pct": -1.35,
+      "net_pnl_inr": -338.74
     },
     {
       "symbol": "ZENTEC",
