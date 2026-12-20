@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T18:03:52.030535",
+  "generated_at": "2026-12-20T18:08:26.906019",
   "scan_session": "2026-12-18",
   "rules": {
     "entry_all": "1D near/in bullish demand/order-block AND 1H RSI(14) > 50 AND 1H EMA(9) > EMA(21)",
@@ -28,7 +28,7 @@
     {
       "rank": 2,
       "symbol": "BIOCON",
-      "composite_score": 2509.47,
+      "composite_score": 2660.04,
       "trades": 4,
       "wins": 2,
       "win_rate_pct": 50.0,
@@ -36,6 +36,15 @@
     },
     {
       "rank": 3,
+      "symbol": "SBIFUNDS",
+      "composite_score": 2613.43,
+      "trades": 23,
+      "wins": 6,
+      "win_rate_pct": 26.1,
+      "net_pnl_inr": -4608.43
+    },
+    {
+      "rank": 4,
       "symbol": "VMM",
       "composite_score": 2393.53,
       "trades": 19,
@@ -44,7 +53,7 @@
       "net_pnl_inr": -8076.83
     },
     {
-      "rank": 4,
+      "rank": 5,
       "symbol": "RBLBANK",
       "composite_score": 2391.56,
       "trades": 4,
@@ -53,16 +62,16 @@
       "net_pnl_inr": -3045.04
     },
     {
-      "rank": 5,
-      "symbol": "SBIFUNDS",
-      "composite_score": 2371.53,
-      "trades": 23,
+      "rank": 6,
+      "symbol": "360ONE",
+      "composite_score": 2188.12,
+      "trades": 18,
       "wins": 6,
-      "win_rate_pct": 26.1,
-      "net_pnl_inr": -4608.43
+      "win_rate_pct": 33.3,
+      "net_pnl_inr": -663.61
     },
     {
-      "rank": 6,
+      "rank": 7,
       "symbol": "BSE",
       "composite_score": 2128.17,
       "trades": 31,
@@ -71,28 +80,19 @@
       "net_pnl_inr": -256.08
     },
     {
-      "rank": 7,
+      "rank": 8,
       "symbol": "MPHASIS",
       "composite_score": 2042.74,
       "trades": 21,
       "wins": 5,
       "win_rate_pct": 23.8,
       "net_pnl_inr": -4747.73
-    },
-    {
-      "rank": 8,
-      "symbol": "360ONE",
-      "composite_score": 2029.8,
-      "trades": 18,
-      "wins": 6,
-      "win_rate_pct": 33.3,
-      "net_pnl_inr": -663.61
     }
   ],
   "trades": [
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-01 12:15",
       "entry_price": 3940.9,
@@ -108,7 +108,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-02 11:15",
       "entry_price": 3932.4,
@@ -124,7 +124,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-09 11:15",
       "entry_price": 3813.9,
@@ -140,7 +140,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-09 13:15",
       "entry_price": 3802.0,
@@ -156,7 +156,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-09 15:15",
       "entry_price": 3796.0,
@@ -172,7 +172,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-10 10:15",
       "entry_price": 3782.5,
@@ -188,7 +188,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-10 12:15",
       "entry_price": 3803.4,
@@ -204,7 +204,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-10 14:15",
       "entry_price": 3788.2,
@@ -220,7 +220,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-13 09:15",
       "entry_price": 3780.0,
@@ -236,7 +236,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-13 12:15",
       "entry_price": 3789.0,
@@ -252,7 +252,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-13 14:15",
       "entry_price": 3817.8,
@@ -268,7 +268,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-14 09:15",
       "entry_price": 3799.8,
@@ -284,7 +284,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-14 11:15",
       "entry_price": 3848.1,
@@ -300,7 +300,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-15 09:15",
       "entry_price": 3807.0,
@@ -332,8 +332,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-07-30 10:15",
       "entry_price": 1139.6,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -348,8 +348,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-07-30 13:15",
       "entry_price": 1132.3,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -364,8 +364,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-07-30 15:15",
       "entry_price": 1143.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -380,8 +380,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-07-31 10:15",
       "entry_price": 1151.4,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -396,8 +396,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-07-31 12:15",
       "entry_price": 1139.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -412,8 +412,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-07-31 14:15",
       "entry_price": 1138.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -428,8 +428,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-08-03 10:15",
       "entry_price": 1148.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -444,8 +444,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-08-04 10:15",
       "entry_price": 1168.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -460,7 +460,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-07-31 10:15",
       "entry_price": 3573.8,
@@ -476,7 +476,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-08-10 13:15",
       "entry_price": 3601.1,
@@ -492,7 +492,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-08-04 10:15",
       "entry_price": 111.87,
@@ -508,7 +508,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-08-11 10:15",
       "entry_price": 3562.6,
@@ -524,7 +524,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-08-11 12:15",
       "entry_price": 3599.8,
@@ -540,7 +540,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-08-12 10:15",
       "entry_price": 3560.6,
@@ -556,8 +556,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-08-03 12:15",
       "entry_price": 584.55,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -572,7 +572,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-08-11 15:15",
       "entry_price": 110.23,
@@ -588,8 +588,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-08-20 13:15",
       "entry_price": 558.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -604,7 +604,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-08-25 12:15",
       "entry_price": 111.49,
@@ -620,7 +620,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-08-26 13:15",
       "entry_price": 110.5,
@@ -636,7 +636,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-08-26 15:15",
       "entry_price": 110.01,
@@ -652,8 +652,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-08-26 12:15",
       "entry_price": 556.8,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -668,8 +668,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-08-31 11:15",
       "entry_price": 573.45,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -684,8 +684,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-08-31 13:15",
       "entry_price": 574.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -700,8 +700,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-08-31 15:15",
       "entry_price": 578.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -716,7 +716,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-09-02 14:15",
       "entry_price": 108.8,
@@ -732,7 +732,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-09-03 09:15",
       "entry_price": 109.2,
@@ -748,7 +748,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-09-03 14:15",
       "entry_price": 3307.0,
@@ -764,7 +764,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-09-23 10:15",
       "entry_price": 106.0,
@@ -780,7 +780,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-09-23 13:15",
       "entry_price": 3267.0,
@@ -796,7 +796,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-09-23 15:15",
       "entry_price": 3268.0,
@@ -812,7 +812,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-09-23 12:15",
       "entry_price": 107.01,
@@ -828,7 +828,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-09-24 10:15",
       "entry_price": 3271.2,
@@ -844,7 +844,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-09-24 11:15",
       "entry_price": 106.66,
@@ -860,7 +860,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-09-02 10:15",
       "entry_price": 2490.2,
@@ -876,7 +876,7 @@
     },
     {
       "symbol": "RBLBANK",
-      "scanner_rank": 4,
+      "scanner_rank": 5,
       "composite_score": 2391.56,
       "entry_time": "2026-10-01 11:15",
       "entry_price": 414.3,
@@ -892,7 +892,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-10-05 14:15",
       "entry_price": 3163.5,
@@ -908,7 +908,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-10-06 13:15",
       "entry_price": 101.43,
@@ -924,8 +924,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-09-01 10:15",
       "entry_price": 572.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -940,7 +940,7 @@
     },
     {
       "symbol": "RBLBANK",
-      "scanner_rank": 4,
+      "scanner_rank": 5,
       "composite_score": 2391.56,
       "entry_time": "2026-10-01 13:15",
       "entry_price": 410.55,
@@ -956,7 +956,7 @@
     },
     {
       "symbol": "RBLBANK",
-      "scanner_rank": 4,
+      "scanner_rank": 5,
       "composite_score": 2391.56,
       "entry_time": "2026-10-12 10:15",
       "entry_price": 423.0,
@@ -972,7 +972,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-10-16 12:15",
       "entry_price": 3364.2,
@@ -988,7 +988,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-10-19 11:15",
       "entry_price": 3367.1,
@@ -1020,7 +1020,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-10-22 10:15",
       "entry_price": 2571.8,
@@ -1036,7 +1036,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-10-26 11:15",
       "entry_price": 3353.0,
@@ -1052,7 +1052,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-10-26 13:15",
       "entry_price": 3355.6,
@@ -1068,7 +1068,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-10-06 15:15",
       "entry_price": 100.95,
@@ -1084,7 +1084,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-10-26 14:15",
       "entry_price": 2528.6,
@@ -1100,7 +1100,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-10-26 15:15",
       "entry_price": 3370.0,
@@ -1116,7 +1116,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-10-27 11:15",
       "entry_price": 2522.4,
@@ -1132,7 +1132,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-10-27 13:15",
       "entry_price": 2516.8,
@@ -1148,7 +1148,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-10-27 15:15",
       "entry_price": 2545.0,
@@ -1164,7 +1164,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-10-29 11:15",
       "entry_price": 2544.9,
@@ -1180,7 +1180,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-10-29 13:15",
       "entry_price": 2538.4,
@@ -1196,7 +1196,7 @@
     },
     {
       "symbol": "RBLBANK",
-      "scanner_rank": 4,
+      "scanner_rank": 5,
       "composite_score": 2391.56,
       "entry_time": "2026-10-13 09:15",
       "entry_price": 400.45,
@@ -1212,7 +1212,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-10-29 15:15",
       "entry_price": 2560.0,
@@ -1244,7 +1244,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-10-30 10:15",
       "entry_price": 2578.6,
@@ -1260,7 +1260,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-10-30 12:15",
       "entry_price": 2561.4,
@@ -1276,7 +1276,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-10-30 14:15",
       "entry_price": 2555.6,
@@ -1292,7 +1292,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-11-02 10:15",
       "entry_price": 2563.7,
@@ -1308,7 +1308,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-11-02 12:15",
       "entry_price": 89.06,
@@ -1324,7 +1324,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-11-02 12:15",
       "entry_price": 2552.6,
@@ -1340,7 +1340,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-11-02 14:15",
       "entry_price": 88.44,
@@ -1356,7 +1356,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-11-02 14:15",
       "entry_price": 2556.0,
@@ -1372,7 +1372,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-11-03 09:15",
       "entry_price": 88.81,
@@ -1388,7 +1388,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-11-03 09:15",
       "entry_price": 2572.4,
@@ -1403,8 +1403,24 @@
       "net_pnl_inr": -337.27
     },
     {
-      "symbol": "BSE",
+      "symbol": "360ONE",
       "scanner_rank": 6,
+      "composite_score": 2188.12,
+      "entry_time": "2026-11-03 10:15",
+      "entry_price": 1057.0,
+      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
+      "entry_rsi_1h": 74.7,
+      "hold_bars_1h": 14,
+      "exit_time": "2026-11-05 09:15",
+      "exit_price": 1117.7,
+      "exit_reason": "EXIT_1D_PREV_HIGH",
+      "gross_ret_pct": 5.74,
+      "net_ret_pct": 5.39,
+      "net_pnl_inr": 1348.17
+    },
+    {
+      "symbol": "BSE",
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-11-04 12:15",
       "entry_price": 3592.5,
@@ -1419,24 +1435,8 @@
       "net_pnl_inr": 1082.3
     },
     {
-      "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
-      "entry_time": "2026-11-03 10:15",
-      "entry_price": 1057.0,
-      "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
-      "entry_rsi_1h": 74.7,
-      "hold_bars_1h": 14,
-      "exit_time": "2026-11-05 09:15",
-      "exit_price": 1117.7,
-      "exit_reason": "EXIT_1D_PREV_HIGH",
-      "gross_ret_pct": 5.74,
-      "net_ret_pct": 5.39,
-      "net_pnl_inr": 1348.17
-    },
-    {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-11-06 11:15",
       "entry_price": 2584.2,
@@ -1452,7 +1452,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-11-06 13:15",
       "entry_price": 2546.8,
@@ -1468,7 +1468,7 @@
     },
     {
       "symbol": "BSE",
-      "scanner_rank": 6,
+      "scanner_rank": 7,
       "composite_score": 2128.17,
       "entry_time": "2026-11-06 10:15",
       "entry_price": 3777.0,
@@ -1484,7 +1484,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-11-12 12:15",
       "entry_price": 95.47,
@@ -1500,8 +1500,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-11-18 13:15",
       "entry_price": 519.4,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1516,7 +1516,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-11-16 10:15",
       "entry_price": 95.35,
@@ -1532,8 +1532,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-11-27 10:15",
       "entry_price": 1223.8,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1548,8 +1548,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-11-27 12:15",
       "entry_price": 1222.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1564,8 +1564,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-11-27 14:15",
       "entry_price": 1227.4,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1580,7 +1580,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-11-25 11:15",
       "entry_price": 94.17,
@@ -1596,8 +1596,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-11-30 09:15",
       "entry_price": 1235.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1628,8 +1628,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-12-01 14:15",
       "entry_price": 1229.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1660,8 +1660,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-12-02 11:15",
       "entry_price": 1231.4,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1677,7 +1677,7 @@
     {
       "symbol": "BIOCON",
       "scanner_rank": 2,
-      "composite_score": 2509.47,
+      "composite_score": 2660.04,
       "entry_time": "2026-12-04 10:15",
       "entry_price": 379.55,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1693,7 +1693,7 @@
     {
       "symbol": "BIOCON",
       "scanner_rank": 2,
-      "composite_score": 2509.47,
+      "composite_score": 2660.04,
       "entry_time": "2026-12-04 12:15",
       "entry_price": 374.05,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1708,8 +1708,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-07 10:15",
       "entry_price": 511.5,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1725,7 +1725,7 @@
     {
       "symbol": "BIOCON",
       "scanner_rank": 2,
-      "composite_score": 2509.47,
+      "composite_score": 2660.04,
       "entry_time": "2026-12-07 11:15",
       "entry_price": 382.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1740,8 +1740,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-07 12:15",
       "entry_price": 515.05,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1756,8 +1756,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-12-07 13:15",
       "entry_price": 1222.8,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1772,8 +1772,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-07 14:15",
       "entry_price": 514.95,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1788,8 +1788,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-12-07 15:15",
       "entry_price": 1225.9,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1804,8 +1804,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-08 09:15",
       "entry_price": 514.8,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1820,8 +1820,8 @@
     },
     {
       "symbol": "360ONE",
-      "scanner_rank": 8,
-      "composite_score": 2029.8,
+      "scanner_rank": 6,
+      "composite_score": 2188.12,
       "entry_time": "2026-12-08 10:15",
       "entry_price": 1240.3,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1836,8 +1836,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-08 11:15",
       "entry_price": 516.05,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1853,7 +1853,7 @@
     {
       "symbol": "BIOCON",
       "scanner_rank": 2,
-      "composite_score": 2509.47,
+      "composite_score": 2660.04,
       "entry_time": "2026-12-07 13:15",
       "entry_price": 379.3,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1868,8 +1868,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-08 13:15",
       "entry_price": 516.25,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1884,7 +1884,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-12-08 11:15",
       "entry_price": 2449.8,
@@ -1900,8 +1900,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-09 14:15",
       "entry_price": 515.8,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1916,8 +1916,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-10 09:15",
       "entry_price": 515.0,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1932,8 +1932,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-10 11:15",
       "entry_price": 517.7,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1948,8 +1948,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-11 09:15",
       "entry_price": 510.15,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1964,8 +1964,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-11 11:15",
       "entry_price": 515.05,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1980,8 +1980,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-11 13:15",
       "entry_price": 514.3,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -1996,8 +1996,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-11 15:15",
       "entry_price": 516.05,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -2012,8 +2012,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-14 10:15",
       "entry_price": 521.2,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -2028,8 +2028,8 @@
     },
     {
       "symbol": "SBIFUNDS",
-      "scanner_rank": 5,
-      "composite_score": 2371.53,
+      "scanner_rank": 3,
+      "composite_score": 2613.43,
       "entry_time": "2026-12-14 12:15",
       "entry_price": 523.25,
       "entry_reason": "ALL_MET:1D_DEMAND_OB+1H_RSI>50+1H_EMA9>EMA21",
@@ -2044,7 +2044,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-12-10 15:15",
       "entry_price": 2458.8,
@@ -2060,7 +2060,7 @@
     },
     {
       "symbol": "MPHASIS",
-      "scanner_rank": 7,
+      "scanner_rank": 8,
       "composite_score": 2042.74,
       "entry_time": "2026-12-15 11:15",
       "entry_price": 2513.6,
@@ -2092,7 +2092,7 @@
     },
     {
       "symbol": "VMM",
-      "scanner_rank": 3,
+      "scanner_rank": 4,
       "composite_score": 2393.53,
       "entry_time": "2026-12-01 10:15",
       "entry_price": 97.79,
