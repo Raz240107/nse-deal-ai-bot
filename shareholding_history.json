@@ -26,12 +26,22 @@
   "UNIONBANK": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 74.76,
-      "fii": 15.62,
+      "fii": 15.27,
       "dii": 0.0,
       "government": 0.0,
-      "public": 9.62,
+      "public": 9.97,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 74.76,
+      "fii": 15.63,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 9.61,
       "pledged_pct": null
     }
   ],
@@ -57,6 +67,16 @@
       "government": 0.0,
       "public": 10.64,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 41.28,
+      "fii": 48.32,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 10.4,
+      "pledged_pct": null
     }
   ],
   "LICHSGFIN": [
@@ -69,17 +89,37 @@
       "government": 0.0,
       "public": 24.84,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 2.34,
+      "fii": 72.18,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 25.48,
+      "pledged_pct": null
     }
   ],
   "KEI": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 36.01,
-      "fii": 43.48,
+      "fii": 43.86,
       "dii": 0.0,
       "government": 0.0,
-      "public": 20.51,
+      "public": 20.13,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 36.01,
+      "fii": 40.21,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 23.78,
       "pledged_pct": null
     }
   ],
@@ -93,12 +133,32 @@
       "government": 0.0,
       "public": 30.84,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 54.91,
+      "fii": 13.99,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 31.1,
+      "pledged_pct": null
     }
   ],
   "IDFCFIRSTB": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 12.86,
+      "fii": 46.88,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 40.26,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 12.86,
       "fii": 47.16,
       "dii": 0.0,
@@ -117,29 +177,49 @@
       "government": 0.0,
       "public": 22.03,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 40.38,
+      "fii": 39.17,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 20.45,
+      "pledged_pct": null
     }
   ],
   "CUB": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 9.19,
-      "fii": 57.05,
+      "as_of": "2026-12-06",
+      "promoter": 9.2,
+      "fii": 56.95,
       "dii": 0.0,
       "government": 0.0,
-      "public": 33.76,
+      "public": 33.85,
       "pledged_pct": null
     }
   ],
   "JPL": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 90.91,
-      "fii": 4.35,
+      "fii": 4.18,
       "dii": 0.0,
       "government": 0.0,
-      "public": 4.74,
+      "public": 4.91,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 90.91,
+      "fii": 4.38,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 4.71,
       "pledged_pct": null
     }
   ],
@@ -158,12 +238,12 @@
   "KARURVYSYA": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 0.81,
-      "fii": 43.96,
+      "fii": 42.96,
       "dii": 0.0,
       "government": 0.27,
-      "public": 54.96,
+      "public": 55.96,
       "pledged_pct": null
     }
   ],
@@ -194,43 +274,63 @@
   "PCJEWELLER": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 50.88,
-      "fii": 1.21,
+      "as_of": "2026-12-06",
+      "promoter": 52.86,
+      "fii": 1.22,
       "dii": 0.0,
       "government": 0.0,
-      "public": 47.91,
+      "public": 45.92,
       "pledged_pct": null
     }
   ],
   "STYLEBAAZA": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 56.4,
+      "as_of": "2026-12-06",
+      "promoter": 59.18,
+      "fii": 3.39,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 37.43,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 51.46,
       "fii": 3.25,
       "dii": 0.0,
       "government": 0.0,
-      "public": 40.35,
+      "public": 45.29,
       "pledged_pct": null
     }
   ],
   "INDUSTOWER": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 51.29,
-      "fii": 34.93,
+      "as_of": "2026-12-06",
+      "promoter": 51.3,
+      "fii": 34.65,
       "dii": 0.0,
       "government": 0.0,
-      "public": 13.78,
+      "public": 14.05,
       "pledged_pct": null
     }
   ],
   "MANAPPURAM": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 31.91,
+      "fii": 40.34,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 27.75,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 31.91,
       "fii": 40.09,
       "dii": 0.0,
@@ -249,12 +349,32 @@
       "government": 0.0,
       "public": 13.86,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 59.0,
+      "fii": 27.02,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 13.98,
+      "pledged_pct": null
     }
   ],
   "HEROMOTOCO": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 37.56,
+      "fii": 38.74,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 23.7,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 37.56,
       "fii": 39.43,
       "dii": 0.0,
@@ -278,24 +398,34 @@
   "ZETWERK": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 43.47,
-      "fii": 40.98,
+      "fii": 39.2,
       "dii": 0.0,
       "government": 0.0,
-      "public": 15.55,
+      "public": 17.33,
       "pledged_pct": null
     }
   ],
   "FEDERALBNK": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 11.05,
-      "fii": 59.74,
+      "fii": 60.21,
       "dii": 0.0,
       "government": 0.0,
-      "public": 29.21,
+      "public": 28.74,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 11.01,
+      "fii": 56.44,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 32.55,
       "pledged_pct": null
     }
   ],
@@ -345,53 +475,93 @@
       "government": 0.0,
       "public": 25.8,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 42.85,
+      "fii": 30.11,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 27.04,
+      "pledged_pct": null
     }
   ],
   "CUPID": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 64.49,
+      "as_of": "2026-12-06",
+      "promoter": 64.43,
+      "fii": 0.88,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 34.69,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 63.47,
       "fii": 0.97,
       "dii": 0.0,
       "government": 0.0,
-      "public": 34.54,
+      "public": 35.56,
       "pledged_pct": null
     }
   ],
   "CHOLAFIN": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 51.63,
-      "fii": 34.28,
+      "fii": 33.98,
       "dii": 0.0,
       "government": 0.0,
-      "public": 14.09,
+      "public": 14.39,
       "pledged_pct": null
     }
   ],
   "CIPLA": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 31.22,
-      "fii": 45.51,
+      "fii": 45.05,
       "dii": 0.0,
       "government": 0.0,
-      "public": 23.27,
+      "public": 23.73,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 31.22,
+      "fii": 45.59,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 23.19,
       "pledged_pct": null
     }
   ],
   "TECHM": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 37.27,
-      "fii": 42.67,
+      "as_of": "2026-12-06",
+      "promoter": 37.26,
+      "fii": 42.47,
       "dii": 0.0,
       "government": 0.0,
-      "public": 20.06,
+      "public": 20.27,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 37.27,
+      "fii": 41.62,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 21.11,
       "pledged_pct": null
     }
   ],
@@ -405,17 +575,37 @@
       "government": 0.0,
       "public": 18.9,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 22.09,
+      "fii": 59.06,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 18.85,
+      "pledged_pct": null
     }
   ],
   "SWIGGY": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 44.38,
-      "fii": 41.19,
+      "fii": 41.04,
       "dii": 0.0,
       "government": 0.0,
-      "public": 14.43,
+      "public": 14.58,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 42.96,
+      "fii": 39.76,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 17.28,
       "pledged_pct": null
     }
   ],
@@ -441,17 +631,37 @@
       "government": 0.0,
       "public": 17.01,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 62.27,
+      "fii": 20.59,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 17.14,
+      "pledged_pct": null
     }
   ],
   "RELIANCE": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 51.86,
-      "fii": 28.72,
+      "fii": 28.48,
       "dii": 0.0,
       "government": 0.0,
-      "public": 19.42,
+      "public": 19.66,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 51.86,
+      "fii": 28.71,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 19.43,
       "pledged_pct": null
     }
   ],
@@ -494,24 +704,44 @@
   "TMCV": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 46.32,
-      "fii": 27.05,
+      "fii": 26.72,
       "dii": 0.0,
       "government": 0.0,
-      "public": 26.63,
+      "public": 26.96,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 45.3,
+      "fii": 27.06,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 27.64,
       "pledged_pct": null
     }
   ],
   "PAYTM": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 23.77,
-      "fii": 50.97,
+      "fii": 50.7,
       "dii": 0.0,
       "government": 0.0,
-      "public": 25.26,
+      "public": 25.53,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 23.77,
+      "fii": 49.97,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 26.26,
       "pledged_pct": null
     }
   ],
@@ -542,12 +772,22 @@
   "GRASIM": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 49.83,
-      "fii": 22.74,
+      "fii": 22.48,
       "dii": 0.0,
       "government": 0.0,
-      "public": 27.43,
+      "public": 27.69,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 45.52,
+      "fii": 21.73,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 32.75,
       "pledged_pct": null
     }
   ],
@@ -578,7 +818,17 @@
   "HYUNDAI": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 82.5,
+      "fii": 13.22,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 4.28,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 82.5,
       "fii": 13.39,
       "dii": 0.0,
@@ -590,36 +840,56 @@
   "MARICO": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 59.01,
-      "fii": 25.62,
+      "fii": 26.11,
       "dii": 0.0,
       "government": 0.0,
-      "public": 15.37,
+      "public": 14.88,
       "pledged_pct": null
     }
   ],
   "AXISBANK": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 3.6,
-      "fii": 70.75,
+      "fii": 71.22,
       "dii": 0.0,
       "government": 0.0,
-      "public": 25.65,
+      "public": 25.18,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 3.6,
+      "fii": 70.78,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 25.62,
       "pledged_pct": null
     }
   ],
   "NTPC": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 54.13,
-      "fii": 35.31,
+      "fii": 35.33,
       "dii": 0.0,
       "government": 0.0,
-      "public": 10.56,
+      "public": 10.54,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 54.13,
+      "fii": 35.35,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 10.52,
       "pledged_pct": null
     }
   ],
@@ -638,7 +908,17 @@
   "GVT&D": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 51.78,
+      "fii": 31.26,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 16.96,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 51.78,
       "fii": 31.44,
       "dii": 0.0,
@@ -662,12 +942,22 @@
   "BAJFINANCE": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 55.35,
-      "fii": 28.01,
+      "as_of": "2026-12-06",
+      "promoter": 55.41,
+      "fii": 27.43,
       "dii": 0.0,
       "government": 0.0,
-      "public": 16.64,
+      "public": 17.16,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 55.35,
+      "fii": 26.79,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 17.86,
       "pledged_pct": null
     }
   ],
@@ -681,53 +971,103 @@
       "government": 0.0,
       "public": 17.94,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 81.1,
+      "fii": 1.03,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 17.87,
+      "pledged_pct": null
     }
   ],
   "SUNPHARMA": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 41.71,
-      "fii": 30.39,
+      "fii": 30.31,
       "dii": 0.0,
       "government": 13.9,
-      "public": 14.0,
+      "public": 14.08,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 41.26,
+      "fii": 30.4,
+      "dii": 0.0,
+      "government": 13.75,
+      "public": 14.59,
       "pledged_pct": null
     }
   ],
   "DRREDDY": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 31.11,
-      "fii": 55.11,
+      "fii": 55.18,
       "dii": 0.0,
       "government": 0.0,
-      "public": 13.78,
+      "public": 13.71,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 31.11,
+      "fii": 54.04,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 14.85,
       "pledged_pct": null
     }
   ],
   "INFY": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 16.14,
-      "fii": 52.13,
+      "fii": 52.11,
       "dii": 0.0,
       "government": 0.0,
-      "public": 31.73,
+      "public": 31.75,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 16.13,
+      "fii": 52.15,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 31.72,
       "pledged_pct": null
     }
   ],
   "GROWW": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 41.06,
-      "fii": 45.59,
+      "fii": 44.27,
       "dii": 0.0,
       "government": 0.0,
-      "public": 13.35,
+      "public": 14.67,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 41.06,
+      "fii": 45.05,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 13.89,
       "pledged_pct": null
     }
   ],
@@ -746,12 +1086,22 @@
   "POLYCAB": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 64.41,
-      "fii": 17.09,
+      "fii": 17.28,
       "dii": 0.0,
       "government": 0.0,
-      "public": 18.5,
+      "public": 18.31,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 64.41,
+      "fii": 15.95,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 19.64,
       "pledged_pct": null
     }
   ],
@@ -765,24 +1115,34 @@
       "government": 0.0,
       "public": 18.46,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 64.32,
+      "fii": 18.26,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 17.42,
+      "pledged_pct": null
     }
   ],
   "PETRONET": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 50.18,
-      "fii": 27.34,
+      "fii": 27.28,
       "dii": 0.0,
       "government": 0.0,
-      "public": 22.48,
+      "public": 22.54,
       "pledged_pct": null
     }
   ],
   "AEROPLANE": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 86.28,
       "fii": 2.32,
       "dii": 0.0,
@@ -794,12 +1154,12 @@
   "BRITANNIA": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 51.18,
-      "fii": 26.41,
+      "fii": 26.67,
       "dii": 0.0,
       "government": 0.0,
-      "public": 22.41,
+      "public": 22.15,
       "pledged_pct": null
     }
   ],
@@ -813,12 +1173,32 @@
       "government": 0.0,
       "public": 71.96,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 0.0,
+      "fii": 27.83,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 72.17,
+      "pledged_pct": null
     }
   ],
   "ULTRACEMCO": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 61.23,
+      "fii": 23.49,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 15.28,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 61.23,
       "fii": 24.99,
       "dii": 0.0,
@@ -837,41 +1217,81 @@
       "government": 0.0,
       "public": 19.14,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 60.56,
+      "fii": 19.04,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 20.4,
+      "pledged_pct": null
     }
   ],
   "CUMMINSIND": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 51.29,
-      "fii": 31.85,
+      "fii": 31.7,
       "dii": 0.0,
       "government": 0.0,
-      "public": 16.86,
+      "public": 17.01,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 51.29,
+      "fii": 30.78,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 17.93,
       "pledged_pct": null
     }
   ],
   "TORNTPHARM": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 63.27,
-      "fii": 20.79,
+      "fii": 20.55,
       "dii": 0.0,
       "government": 0.0,
-      "public": 15.94,
+      "public": 16.18,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 63.27,
+      "fii": 20.76,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 15.97,
       "pledged_pct": null
     }
   ],
   "KOTAKBANK": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 28.45,
-      "fii": 50.37,
+      "fii": 50.29,
       "dii": 0.0,
       "government": 0.0,
-      "public": 21.18,
+      "public": 21.26,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 28.35,
+      "fii": 50.46,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 21.19,
       "pledged_pct": null
     }
   ],
@@ -884,6 +1304,16 @@
       "dii": 0.0,
       "government": 0.0,
       "public": 10.31,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 71.8,
+      "fii": 17.22,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 10.98,
       "pledged_pct": null
     }
   ],
@@ -914,7 +1344,17 @@
   "FORCEMOT": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 63.24,
+      "fii": 6.56,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 30.2,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 63.24,
       "fii": 7.52,
       "dii": 0.0,
@@ -962,7 +1402,17 @@
   "TRENT": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 41.86,
+      "fii": 32.15,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 25.99,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 41.86,
       "fii": 32.33,
       "dii": 0.0,
@@ -986,12 +1436,12 @@
   "ANGELONE": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 51.04,
-      "fii": 26.99,
+      "fii": 25.93,
       "dii": 0.0,
       "government": 0.0,
-      "public": 21.97,
+      "public": 23.03,
       "pledged_pct": null
     }
   ],
@@ -1010,60 +1460,80 @@
   "PAGEIND": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 46.47,
-      "fii": 44.74,
+      "fii": 44.55,
       "dii": 0.0,
       "government": 0.0,
-      "public": 8.79,
+      "public": 8.98,
       "pledged_pct": null
     }
   ],
   "OBEROIRLTY": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 67.7,
-      "fii": 23.86,
+      "fii": 24.0,
       "dii": 0.0,
       "government": 0.0,
-      "public": 8.44,
+      "public": 8.3,
       "pledged_pct": null
     }
   ],
   "WAAREEENER": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 68.12,
-      "fii": 9.49,
+      "fii": 9.48,
       "dii": 0.0,
       "government": 0.0,
-      "public": 22.39,
+      "public": 22.4,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 68.12,
+      "fii": 9.5,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 22.38,
       "pledged_pct": null
     }
   ],
   "TATASTEEL": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 35.6,
-      "fii": 34.91,
+      "fii": 34.9,
       "dii": 0.0,
       "government": 0.0,
-      "public": 29.49,
+      "public": 29.5,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 35.6,
+      "fii": 34.93,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 29.47,
       "pledged_pct": null
     }
   ],
   "SKYGOLD": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 48.21,
-      "fii": 10.49,
+      "as_of": "2026-12-06",
+      "promoter": 54.47,
+      "fii": 11.88,
       "dii": 0.0,
       "government": 0.0,
-      "public": 41.3,
+      "public": 33.65,
       "pledged_pct": null
     }
   ],
@@ -1082,24 +1552,34 @@
   "HCLTECH": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 62.85,
-      "fii": 28.29,
+      "as_of": "2026-12-06",
+      "promoter": 62.84,
+      "fii": 28.06,
       "dii": 0.0,
       "government": 0.0,
-      "public": 8.86,
+      "public": 9.1,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 62.76,
+      "fii": 28.28,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 8.96,
       "pledged_pct": null
     }
   ],
   "FLUOROCHEM": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 66.44,
-      "fii": 14.51,
+      "fii": 14.49,
       "dii": 0.0,
       "government": 0.0,
-      "public": 19.05,
+      "public": 19.07,
       "pledged_pct": null
     }
   ],
@@ -1130,12 +1610,22 @@
   "ASHOKLEY": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 36.63,
-      "fii": 31.05,
+      "fii": 30.98,
       "dii": 0.0,
       "government": 0.0,
-      "public": 32.32,
+      "public": 32.39,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 36.63,
+      "fii": 29.6,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 33.77,
       "pledged_pct": null
     }
   ],
@@ -1154,31 +1644,61 @@
   "HAL": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 71.64,
-      "fii": 16.9,
+      "fii": 16.55,
       "dii": 0.0,
       "government": 0.0,
-      "public": 11.46,
+      "public": 11.81,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 71.64,
+      "fii": 16.91,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 11.45,
       "pledged_pct": null
     }
   ],
   "BOSCHLTD": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 70.66,
-      "fii": 18.27,
+      "fii": 18.34,
       "dii": 0.0,
       "government": 0.0,
-      "public": 11.07,
+      "public": 11.0,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 70.66,
+      "fii": 16.88,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 12.46,
       "pledged_pct": null
     }
   ],
   "BHEL": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 60.06,
+      "fii": 22.86,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 17.08,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 60.06,
       "fii": 23.58,
       "dii": 0.0,
@@ -1214,12 +1734,12 @@
   "ICICIGI": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 2.35,
-      "fii": 85.83,
+      "fii": 85.94,
       "dii": 0.0,
       "government": 0.0,
-      "public": 11.82,
+      "public": 11.71,
       "pledged_pct": null
     }
   ],
@@ -1238,12 +1758,12 @@
   "MANKIND": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 75.27,
-      "fii": 18.62,
+      "fii": 18.52,
       "dii": 0.0,
       "government": 0.0,
-      "public": 6.11,
+      "public": 6.21,
       "pledged_pct": null
     }
   ],
@@ -1262,24 +1782,44 @@
   "LAURUSLABS": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 32.03,
-      "fii": 37.12,
+      "fii": 35.29,
       "dii": 0.0,
       "government": 0.0,
-      "public": 30.85,
+      "public": 32.68,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 32.03,
+      "fii": 36.13,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 31.84,
       "pledged_pct": null
     }
   ],
   "AUROPHARMA": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 54.84,
-      "fii": 31.27,
+      "fii": 29.78,
       "dii": 0.0,
       "government": 0.0,
-      "public": 13.89,
+      "public": 15.38,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 54.84,
+      "fii": 31.28,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 13.88,
       "pledged_pct": null
     }
   ],
@@ -1298,36 +1838,66 @@
   "IDEA": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 74.64,
-      "fii": 10.52,
+      "fii": 10.33,
       "dii": 0.0,
       "government": 0.0,
-      "public": 14.84,
+      "public": 15.03,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 74.64,
+      "fii": 9.48,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 15.88,
       "pledged_pct": null
     }
   ],
   "VEDL": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 57.07,
-      "fii": 18.16,
+      "fii": 18.09,
       "dii": 0.0,
       "government": 0.0,
-      "public": 24.77,
+      "public": 24.84,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 57.07,
+      "fii": 18.18,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 24.75,
       "pledged_pct": null
     }
   ],
   "PNB": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 70.08,
-      "fii": 18.92,
+      "fii": 19.06,
       "dii": 0.0,
       "government": 0.0,
-      "public": 11.0,
+      "public": 10.86,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 70.08,
+      "fii": 18.94,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 10.98,
       "pledged_pct": null
     }
   ],
@@ -1358,12 +1928,22 @@
   "ITC": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 26.97,
-      "fii": 55.03,
+      "fii": 55.4,
       "dii": 0.0,
       "government": 0.0,
-      "public": 18.0,
+      "public": 17.63,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 26.97,
+      "fii": 55.2,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 17.83,
       "pledged_pct": null
     }
   ],
@@ -1382,7 +1962,17 @@
   "SOLARINDS": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 43.92,
+      "fii": 45.05,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 11.03,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 43.92,
       "fii": 45.48,
       "dii": 0.0,
@@ -1418,12 +2008,22 @@
   "CGPOWER": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 60.13,
-      "fii": 21.37,
+      "as_of": "2026-12-06",
+      "promoter": 60.14,
+      "fii": 20.72,
       "dii": 0.0,
       "government": 0.0,
-      "public": 18.5,
+      "public": 19.14,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 60.13,
+      "fii": 20.27,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 19.6,
       "pledged_pct": null
     }
   ],
@@ -1437,17 +2037,27 @@
       "government": 0.0,
       "public": 17.75,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 66.47,
+      "fii": 11.86,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 21.67,
+      "pledged_pct": null
     }
   ],
   "TMPV": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 44.09,
-      "fii": 26.87,
+      "fii": 26.7,
       "dii": 0.0,
       "government": 0.0,
-      "public": 29.04,
+      "public": 29.21,
       "pledged_pct": null
     }
   ],
@@ -1466,12 +2076,12 @@
   "MEDANTA": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 64.03,
-      "fii": 25.87,
+      "fii": 23.87,
       "dii": 0.0,
       "government": 0.0,
-      "public": 10.1,
+      "public": 12.1,
       "pledged_pct": null
     }
   ],
@@ -1509,6 +2119,16 @@
       "government": 0.0,
       "public": 24.21,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 48.79,
+      "fii": 26.63,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 24.58,
+      "pledged_pct": null
     }
   ],
   "MCX": [
@@ -1521,6 +2141,16 @@
       "government": 0.0,
       "public": 28.46,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 15.05,
+      "fii": 56.89,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 28.06,
+      "pledged_pct": null
     }
   ],
   "BHARATFORG": [
@@ -1532,6 +2162,16 @@
       "dii": 0.0,
       "government": 0.0,
       "public": 14.48,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 47.04,
+      "fii": 39.61,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 13.35,
       "pledged_pct": null
     }
   ],
@@ -1574,7 +2214,17 @@
   "SYRMA": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 58.34,
+      "fii": 17.64,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 24.02,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 56.96,
       "fii": 18.58,
       "dii": 0.0,
@@ -1598,36 +2248,66 @@
   "JIOFIN": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 51.99,
-      "fii": 19.28,
+      "as_of": "2026-12-06",
+      "promoter": 48.34,
+      "fii": 18.67,
       "dii": 0.0,
       "government": 0.0,
-      "public": 28.73,
+      "public": 32.99,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 51.99,
+      "fii": 19.29,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 28.72,
       "pledged_pct": null
     }
   ],
   "BAJAJ-AUTO": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 61.09,
-      "fii": 17.08,
+      "fii": 17.61,
       "dii": 0.0,
       "government": 0.0,
-      "public": 21.83,
+      "public": 21.3,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 60.96,
+      "fii": 16.06,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 22.98,
       "pledged_pct": null
     }
   ],
   "POWERGRID": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 52.91,
-      "fii": 37.61,
+      "fii": 37.69,
       "dii": 0.0,
       "government": 0.0,
-      "public": 9.48,
+      "public": 9.4,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 51.34,
+      "fii": 37.64,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 11.02,
       "pledged_pct": null
     }
   ],
@@ -1646,36 +2326,66 @@
   "MEESHO": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 33.04,
-      "fii": 44.91,
+      "as_of": "2026-12-06",
+      "promoter": 36.29,
+      "fii": 44.06,
       "dii": 0.0,
       "government": 0.0,
-      "public": 22.05,
+      "public": 19.65,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 31.87,
+      "fii": 45.34,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 22.79,
       "pledged_pct": null
     }
   ],
   "LUPIN": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 49.64,
-      "fii": 35.36,
+      "as_of": "2026-12-06",
+      "promoter": 49.65,
+      "fii": 34.51,
       "dii": 0.0,
       "government": 0.0,
-      "public": 15.0,
+      "public": 15.84,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 49.64,
+      "fii": 34.27,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 16.09,
       "pledged_pct": null
     }
   ],
   "KALYANKJIL": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 62.85,
-      "fii": 22.13,
+      "fii": 22.51,
       "dii": 0.0,
       "government": 0.0,
-      "public": 15.02,
+      "public": 14.64,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 62.85,
+      "fii": 22.15,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 15.0,
       "pledged_pct": null
     }
   ],
@@ -1718,24 +2428,44 @@
   "NATIONALUM": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 51.31,
-      "fii": 23.72,
+      "fii": 22.8,
       "dii": 0.0,
       "government": 0.0,
-      "public": 24.97,
+      "public": 25.89,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 51.31,
+      "fii": 23.47,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 25.22,
       "pledged_pct": null
     }
   ],
   "NAVINFLUOR": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 28.58,
+      "fii": 42.31,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 29.11,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 28.56,
       "fii": 42.44,
       "dii": 0.0,
       "government": 0.0,
-      "public": 28.98,
+      "public": 29.0,
       "pledged_pct": null
     }
   ],
@@ -1749,12 +2479,32 @@
       "government": 0.0,
       "public": 23.9,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 32.18,
+      "fii": 54.49,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 13.33,
+      "pledged_pct": null
     }
   ],
   "HINDCOPPER": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 60.14,
+      "fii": 7.78,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 32.08,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 60.14,
       "fii": 7.71,
       "dii": 0.0,
@@ -1778,7 +2528,17 @@
   "IOC": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 73.39,
+      "fii": 14.21,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 12.4,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 73.39,
       "fii": 14.32,
       "dii": 0.0,
@@ -1838,12 +2598,22 @@
   "APLAPOLLO": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 26.63,
-      "fii": 48.15,
+      "fii": 50.01,
       "dii": 0.0,
       "government": 0.0,
-      "public": 25.22,
+      "public": 23.36,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 26.63,
+      "fii": 48.16,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 25.21,
       "pledged_pct": null
     }
   ],
@@ -1857,24 +2627,44 @@
       "government": 0.0,
       "public": 14.47,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 47.8,
+      "fii": 37.44,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 14.76,
+      "pledged_pct": null
     }
   ],
   "BAJAJFINSV": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 63.86,
-      "fii": 14.98,
+      "fii": 15.02,
       "dii": 0.0,
       "government": 0.0,
-      "public": 21.16,
+      "public": 21.12,
       "pledged_pct": null
     }
   ],
   "ACUTAAS": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 38.5,
+      "fii": 28.48,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 33.02,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 38.5,
       "fii": 28.49,
       "dii": 0.0,
@@ -1898,12 +2688,22 @@
   "WOCKPHARMA": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 51.25,
-      "fii": 14.36,
+      "fii": 14.54,
       "dii": 0.0,
       "government": 0.0,
-      "public": 34.39,
+      "public": 34.21,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 51.25,
+      "fii": 13.21,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 35.54,
       "pledged_pct": null
     }
   ],
@@ -1916,6 +2716,16 @@
       "dii": 0.0,
       "government": 0.0,
       "public": 13.02,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 56.73,
+      "fii": 28.42,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 14.85,
       "pledged_pct": null
     }
   ],
@@ -1934,12 +2744,12 @@
   "INDIANB": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 76.55,
-      "fii": 18.08,
+      "fii": 17.27,
       "dii": 0.0,
       "government": 0.0,
-      "public": 5.37,
+      "public": 6.18,
       "pledged_pct": null
     }
   ],
@@ -1958,12 +2768,22 @@
   "ADANIPOWER": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 71.74,
-      "fii": 19.08,
+      "fii": 19.34,
       "dii": 0.0,
       "government": 0.0,
-      "public": 9.18,
+      "public": 8.92,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 71.74,
+      "fii": 19.09,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 9.17,
       "pledged_pct": null
     }
   ],
@@ -1994,7 +2814,17 @@
   "NAUKRI": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 47.02,
+      "fii": 38.54,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 14.44,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 47.02,
       "fii": 38.93,
       "dii": 0.0,
@@ -2025,36 +2855,66 @@
       "government": 0.0,
       "public": 16.9,
       "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 19.63,
+      "fii": 62.11,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 18.26,
+      "pledged_pct": null
     }
   ],
   "ETERNAL": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 26.58,
-      "fii": 52.5,
+      "fii": 52.51,
       "dii": 0.0,
       "government": 0.0,
-      "public": 20.92,
+      "public": 20.91,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 26.58,
+      "fii": 51.47,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 21.95,
       "pledged_pct": null
     }
   ],
   "MPHASIS": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 19.25,
-      "fii": 58.42,
+      "as_of": "2026-12-06",
+      "promoter": 31.09,
+      "fii": 58.99,
       "dii": 0.0,
       "government": 0.0,
-      "public": 22.33,
+      "public": 9.92,
       "pledged_pct": null
     }
   ],
   "EICHERMOT": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 51.47,
+      "fii": 27.95,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 20.58,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 51.47,
       "fii": 27.98,
       "dii": 0.0,
@@ -2078,48 +2938,88 @@
   "DIVISLAB": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 52.0,
-      "fii": 30.28,
+      "fii": 30.0,
       "dii": 0.0,
       "government": 0.0,
-      "public": 17.72,
+      "public": 18.0,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 51.99,
+      "fii": 30.31,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 17.7,
       "pledged_pct": null
     }
   ],
   "INDHOTEL": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 39.36,
-      "fii": 37.06,
+      "fii": 36.59,
       "dii": 0.0,
       "government": 0.0,
-      "public": 23.58,
+      "public": 24.05,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 39.36,
+      "fii": 35.59,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 25.05,
       "pledged_pct": null
     }
   ],
   "VBL": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 60.69,
-      "fii": 24.37,
+      "fii": 24.04,
       "dii": 0.0,
       "government": 0.0,
-      "public": 14.94,
+      "public": 15.27,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 60.69,
+      "fii": 24.38,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 14.93,
       "pledged_pct": null
     }
   ],
   "LENSKART": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 41.05,
-      "fii": 42.19,
+      "as_of": "2026-12-06",
+      "promoter": 44.14,
+      "fii": 40.27,
       "dii": 0.0,
       "government": 0.0,
-      "public": 16.76,
+      "public": 15.59,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 39.37,
+      "fii": 42.21,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 18.42,
       "pledged_pct": null
     }
   ],
@@ -2150,67 +3050,107 @@
   "ASTERDM": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 63.26,
-      "fii": 25.42,
+      "fii": 25.65,
       "dii": 0.0,
       "government": 0.0,
-      "public": 11.32,
+      "public": 11.09,
       "pledged_pct": null
     }
   ],
   "COALINDIA": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 61.14,
-      "fii": 27.0,
+      "fii": 28.13,
       "dii": 0.0,
       "government": 0.0,
-      "public": 11.86,
+      "public": 10.73,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 61.14,
+      "fii": 26.95,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 11.91,
       "pledged_pct": null
     }
   ],
   "TVSMOTOR": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 52.29,
-      "fii": 30.92,
+      "fii": 30.74,
       "dii": 0.0,
       "government": 0.0,
-      "public": 16.79,
+      "public": 16.97,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 52.29,
+      "fii": 29.93,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 17.78,
       "pledged_pct": null
     }
   ],
   "APOLLOHOSP": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 28.39,
-      "fii": 50.3,
+      "fii": 50.7,
       "dii": 0.0,
       "government": 0.0,
-      "public": 21.31,
+      "public": 20.91,
       "pledged_pct": null
     }
   ],
   "BEL": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 53.66,
-      "fii": 29.12,
+      "fii": 29.08,
       "dii": 0.0,
       "government": 0.0,
-      "public": 17.22,
+      "public": 17.26,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 53.66,
+      "fii": 29.13,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 17.21,
       "pledged_pct": null
     }
   ],
   "IIFL": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
+      "promoter": 31.75,
+      "fii": 20.48,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 47.77,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 31.75,
       "fii": 26.44,
       "dii": 0.0,
@@ -2222,12 +3162,22 @@
   "FORTIS": [
     {
       "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "as_of": "2026-12-06",
       "promoter": 35.19,
-      "fii": 52.69,
+      "fii": 51.79,
       "dii": 0.0,
       "government": 0.0,
-      "public": 12.12,
+      "public": 13.02,
+      "pledged_pct": null
+    },
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 35.19,
+      "fii": 52.68,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 12.13,
       "pledged_pct": null
     }
   ],
@@ -2255,154 +3205,70 @@
       "pledged_pct": null
     }
   ],
-  "TFCILTD": [
+  "SHREEJISPG": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 40.15,
-      "fii": 5.25,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 85.26,
+      "fii": 1.72,
       "dii": 0.0,
       "government": 0.0,
-      "public": 54.6,
+      "public": 13.02,
       "pledged_pct": null
     }
   ],
-  "YESBANK": [
+  "AONESTEELS": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 44.16,
-      "fii": 18.59,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 75.7,
+      "fii": 0.08,
       "dii": 0.0,
       "government": 0.0,
-      "public": 37.25,
+      "public": 24.22,
       "pledged_pct": null
     }
   ],
-  "AUBANK": [
+  "HUBTOWN": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 28.97,
-      "fii": 46.43,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 41.54,
+      "fii": 2.74,
       "dii": 0.0,
       "government": 0.0,
-      "public": 24.6,
+      "public": 55.72,
       "pledged_pct": null
     }
   ],
-  "ASTRAL": [
+  "RBA": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 54.37,
-      "fii": 29.23,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 47.6,
+      "fii": 23.05,
       "dii": 0.0,
       "government": 0.0,
-      "public": 16.4,
+      "public": 29.35,
       "pledged_pct": null
     }
   ],
-  "MSUMI": [
+  "DELHIVERY": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 61.83,
-      "fii": 20.9,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 16.3,
+      "fii": 59.86,
       "dii": 0.0,
       "government": 0.0,
-      "public": 17.27,
-      "pledged_pct": null
-    }
-  ],
-  "ABBOTINDIA": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 75.53,
-      "fii": 7.9,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 16.57,
-      "pledged_pct": null
-    }
-  ],
-  "CONCORDBIO": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 74.42,
-      "fii": 14.86,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 10.72,
-      "pledged_pct": null
-    }
-  ],
-  "HAPPYFORGE": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 26.59,
-      "fii": 16.08,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 57.33,
-      "pledged_pct": null
-    }
-  ],
-  "ICICIBANK": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 3.7,
-      "fii": 57.77,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 38.53,
-      "pledged_pct": null
-    }
-  ],
-  "POWERINDIA": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 71.53,
-      "fii": 10.37,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 18.1,
-      "pledged_pct": null
-    }
-  ],
-  "BANDHANBNK": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 37.08,
-      "fii": 39.93,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 22.99,
-      "pledged_pct": null
-    }
-  ],
-  "KLBRENG-B": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 63.41,
-      "fii": 6.61,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 29.98,
+      "public": 23.84,
       "pledged_pct": null
     }
   ],
   "PATANJALI": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 69.5,
       "fii": 15.56,
       "dii": 0.0,
@@ -2411,34 +3277,94 @@
       "pledged_pct": null
     }
   ],
-  "MFSL": [
+  "DMART": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 2.08,
-      "fii": 83.01,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 78.9,
+      "fii": 13.73,
       "dii": 0.0,
       "government": 0.0,
-      "public": 14.91,
+      "public": 7.37,
       "pledged_pct": null
     }
   ],
-  "CGCL": [
+  "BEML": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 53.37,
-      "fii": 24.48,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 54.23,
+      "fii": 22.03,
       "dii": 0.0,
       "government": 0.0,
-      "public": 22.15,
+      "public": 23.74,
+      "pledged_pct": null
+    }
+  ],
+  "UTIAMC": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 34.74,
+      "fii": 51.14,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 14.12,
+      "pledged_pct": null
+    }
+  ],
+  "LLOYDSENT": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 69.95,
+      "fii": 0.26,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 29.79,
+      "pledged_pct": null
+    }
+  ],
+  "YESBANK": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 44.16,
+      "fii": 17.57,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 38.27,
+      "pledged_pct": null
+    }
+  ],
+  "SHREECEM": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 72.75,
+      "fii": 20.07,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 7.18,
+      "pledged_pct": null
+    }
+  ],
+  "TATACONSUM": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 36.97,
+      "fii": 32.4,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 30.63,
       "pledged_pct": null
     }
   ],
   "SBC": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 57.92,
       "fii": 0.35,
       "dii": 0.0,
@@ -2447,70 +3373,82 @@
       "pledged_pct": null
     }
   ],
-  "SILVERAG": [
+  "JUBLFOOD": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 40.73,
+      "fii": 43.86,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 15.41,
+      "pledged_pct": null
+    }
+  ],
+  "AVALON": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 50.32,
+      "fii": 32.81,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 16.87,
+      "pledged_pct": null
+    }
+  ],
+  "APOLLOTYRE": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 45.39,
+      "fii": 36.29,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 18.32,
+      "pledged_pct": null
+    }
+  ],
+  "SHADOWFAX": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 26.02,
+      "fii": 40.45,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 33.53,
+      "pledged_pct": null
+    }
+  ],
+  "SHYAMMETL": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 61.46,
+      "fii": 27.3,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 11.24,
+      "pledged_pct": null
+    }
+  ],
+  "LIQUIDIETF": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 0.0,
-      "fii": 62.34,
+      "fii": 0.0,
       "dii": 0.0,
       "government": 0.0,
-      "public": 37.66,
-      "pledged_pct": null
-    }
-  ],
-  "TDPOWERSYS": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 26.57,
-      "fii": 44.55,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 28.88,
-      "pledged_pct": null
-    }
-  ],
-  "BELRISE": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 62.2,
-      "fii": 18.55,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 19.25,
-      "pledged_pct": null
-    }
-  ],
-  "M&MFIN": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 53.64,
-      "fii": 38.7,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 7.66,
-      "pledged_pct": null
-    }
-  ],
-  "LLOYDSME": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 77.06,
-      "fii": 3.42,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 19.52,
+      "public": null,
       "pledged_pct": null
     }
   ],
   "GLAND": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 45.75,
       "fii": 37.03,
       "dii": 0.0,
@@ -2519,202 +3457,214 @@
       "pledged_pct": null
     }
   ],
-  "ONEPOINT": [
+  "CONCOR": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 58.74,
-      "fii": 2.45,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 57.02,
+      "fii": 30.84,
       "dii": 0.0,
       "government": 0.0,
-      "public": 38.81,
+      "public": 12.14,
       "pledged_pct": null
     }
   ],
-  "SONACOMS": [
+  "MARUTI": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 27.83,
-      "fii": 59.68,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 60.72,
+      "fii": 27.77,
       "dii": 0.0,
       "government": 0.0,
-      "public": 12.49,
+      "public": 11.51,
       "pledged_pct": null
     }
   ],
-  "NPST": [
+  "ERIS": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 66.85,
-      "fii": 9.44,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 70.5,
+      "fii": 21.17,
       "dii": 0.0,
       "government": 0.0,
-      "public": 23.71,
+      "public": 8.33,
       "pledged_pct": null
     }
   ],
-  "TATACONSUM": [
+  "SBIN": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 36.97,
-      "fii": 32.39,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 57.29,
+      "fii": 28.83,
       "dii": 0.0,
       "government": 0.0,
-      "public": 30.64,
+      "public": 13.88,
       "pledged_pct": null
     }
   ],
-  "NCC": [
+  "LOTUSDEV": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 35.95,
-      "fii": 23.64,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 74.99,
+      "fii": 2.87,
       "dii": 0.0,
       "government": 0.0,
-      "public": 40.41,
+      "public": 22.14,
       "pledged_pct": null
     }
   ],
-  "PFC": [
+  "TFCILTD": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 56.0,
-      "fii": 26.2,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 38.08,
+      "fii": 5.25,
       "dii": 0.0,
       "government": 0.0,
-      "public": 17.8,
+      "public": 56.67,
       "pledged_pct": null
     }
   ],
   "MOTILALOFS": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 52.66,
-      "fii": 29.62,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 52.25,
+      "fii": 27.27,
       "dii": 0.0,
       "government": 0.0,
-      "public": 17.72,
-      "pledged_pct": null
-    }
-  ],
-  "ATHERENERG": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 53.68,
-      "fii": 25.39,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 20.93,
-      "pledged_pct": null
-    }
-  ],
-  "EMAMILTD": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 58.97,
-      "fii": 29.71,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 11.32,
-      "pledged_pct": null
-    }
-  ],
-  "LODHA": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 70.28,
-      "fii": 20.47,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 9.25,
-      "pledged_pct": null
-    }
-  ],
-  "ACI": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 53.43,
-      "fii": 24.42,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 22.15,
-      "pledged_pct": null
-    }
-  ],
-  "BIOCON": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 48.19,
-      "fii": 37.22,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 14.59,
-      "pledged_pct": null
-    }
-  ],
-  "CPPLUS": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 74.06,
-      "fii": 18.64,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 7.3,
-      "pledged_pct": null
-    }
-  ],
-  "PRISMOYO": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 71.14,
-      "fii": 6.44,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 22.42,
-      "pledged_pct": null
-    }
-  ],
-  "JYOTICNC": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 67.34,
-      "fii": 14.47,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 18.19,
+      "public": 20.48,
       "pledged_pct": null
     }
   ],
   "INDIGO": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 41.57,
-      "fii": 43.84,
+      "fii": 44.1,
       "dii": 0.0,
       "government": 0.0,
-      "public": 14.59,
+      "public": 14.33,
+      "pledged_pct": null
+    }
+  ],
+  "NESTLEIND": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 62.77,
+      "fii": 16.0,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 21.23,
+      "pledged_pct": null
+    }
+  ],
+  "ABCAPITAL": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 68.77,
+      "fii": 15.79,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 15.44,
+      "pledged_pct": null
+    }
+  ],
+  "SSWL": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 75.27,
+      "fii": 1.26,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 23.47,
+      "pledged_pct": null
+    }
+  ],
+  "BLUESTARCO": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 36.98,
+      "fii": 34.76,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 28.26,
+      "pledged_pct": null
+    }
+  ],
+  "NCC": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 35.95,
+      "fii": 23.63,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 40.42,
+      "pledged_pct": null
+    }
+  ],
+  "PPLPHARMA": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 54.48,
+      "fii": 24.9,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 20.62,
+      "pledged_pct": null
+    }
+  ],
+  "AMBUJACEM": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 69.37,
+      "fii": 20.75,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 9.88,
+      "pledged_pct": null
+    }
+  ],
+  "TRITURBINE": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 59.73,
+      "fii": 29.28,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 10.99,
+      "pledged_pct": null
+    }
+  ],
+  "KARAMTARA": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 82.01,
+      "fii": 4.32,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 13.67,
       "pledged_pct": null
     }
   ],
   "JSLL": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 71.76,
       "fii": 0.36,
       "dii": 0.0,
@@ -2723,58 +3673,46 @@
       "pledged_pct": null
     }
   ],
-  "HDFCBANK": [
+  "ATHERENERG": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 0.31,
-      "fii": 59.56,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 53.68,
+      "fii": 25.39,
       "dii": 0.0,
       "government": 0.0,
-      "public": 40.13,
+      "public": 20.93,
       "pledged_pct": null
     }
   ],
-  "ANANTRAJ": [
+  "BLS": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 62.27,
-      "fii": 10.89,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 70.63,
+      "fii": 5.5,
       "dii": 0.0,
       "government": 0.0,
-      "public": 26.84,
+      "public": 23.87,
       "pledged_pct": null
     }
   ],
-  "ADANIPORTS": [
+  "ZYDUSLIFE": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 66.06,
-      "fii": 23.71,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 75.18,
+      "fii": 16.65,
       "dii": 0.0,
       "government": 0.0,
-      "public": 10.23,
-      "pledged_pct": null
-    }
-  ],
-  "AMBUJACEM": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 69.37,
-      "fii": 23.82,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 6.81,
+      "public": 8.17,
       "pledged_pct": null
     }
   ],
   "SHALPAINTS": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 23.07,
       "fii": 0.0,
       "dii": 0.0,
@@ -2785,8 +3723,8 @@
   ],
   "OIL": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 67.99,
       "fii": 23.43,
       "dii": 0.0,
@@ -2795,346 +3733,22 @@
       "pledged_pct": null
     }
   ],
-  "ASIANPAINT": [
+  "ICICIBANK": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 47.69,
-      "fii": 27.7,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 3.7,
+      "fii": 57.95,
       "dii": 0.0,
       "government": 0.0,
-      "public": 24.61,
-      "pledged_pct": null
-    }
-  ],
-  "RAMCOCEM": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 49.19,
-      "fii": 32.05,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 18.76,
-      "pledged_pct": null
-    }
-  ],
-  "HFCL": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 34.93,
-      "fii": 19.91,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 45.16,
-      "pledged_pct": null
-    }
-  ],
-  "HINDALCO": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 38.17,
-      "fii": 41.72,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 20.11,
-      "pledged_pct": null
-    }
-  ],
-  "JUBLFOOD": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 40.73,
-      "fii": 45.17,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 14.1,
-      "pledged_pct": null
-    }
-  ],
-  "VGUARD": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 55.92,
-      "fii": 33.22,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 10.86,
-      "pledged_pct": null
-    }
-  ],
-  "KRBL": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 72.69,
-      "fii": 4.62,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 22.69,
-      "pledged_pct": null
-    }
-  ],
-  "UNOMINDA": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 68.48,
-      "fii": 20.56,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 10.96,
-      "pledged_pct": null
-    }
-  ],
-  "M&M": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 25.23,
-      "fii": 51.49,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 23.28,
-      "pledged_pct": null
-    }
-  ],
-  "TORNTPOWER": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 62.3,
-      "fii": 29.66,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 8.04,
-      "pledged_pct": null
-    }
-  ],
-  "INDUSINDBK": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 12.26,
-      "fii": 58.15,
-      "dii": 0.0,
-      "government": 4.08,
-      "public": 25.51,
-      "pledged_pct": null
-    }
-  ],
-  "SBIN": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 57.29,
-      "fii": 28.57,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 14.14,
-      "pledged_pct": null
-    }
-  ],
-  "PREMIERENE": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 67.42,
-      "fii": 20.44,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 12.14,
-      "pledged_pct": null
-    }
-  ],
-  "PRICOLLTD": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 39.65,
-      "fii": 23.1,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 37.25,
-      "pledged_pct": null
-    }
-  ],
-  "SANSERA": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 29.02,
-      "fii": 52.19,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 18.79,
-      "pledged_pct": null
-    }
-  ],
-  "NYKAA": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 56.11,
-      "fii": 30.86,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 13.03,
-      "pledged_pct": null
-    }
-  ],
-  "NAM-INDIA": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 0.58,
-      "fii": 89.77,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 9.65,
-      "pledged_pct": null
-    }
-  ],
-  "SAGILITY": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 38.99,
-      "fii": 29.13,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 31.88,
-      "pledged_pct": null
-    }
-  ],
-  "ZYDUSLIFE": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 75.18,
-      "fii": 16.65,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 8.17,
-      "pledged_pct": null
-    }
-  ],
-  "COFORGE": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 22.57,
-      "fii": 55.35,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 22.08,
-      "pledged_pct": null
-    }
-  ],
-  "TATAPOWER": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 48.83,
-      "fii": 22.03,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 29.14,
-      "pledged_pct": null
-    }
-  ],
-  "ADANIENSOL": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 73.39,
-      "fii": 20.54,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 6.07,
-      "pledged_pct": null
-    }
-  ],
-  "HUBTOWN": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 43.66,
-      "fii": 2.74,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 53.6,
-      "pledged_pct": null
-    }
-  ],
-  "ALKEM": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 61.37,
-      "fii": 29.2,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 9.43,
-      "pledged_pct": null
-    }
-  ],
-  "CCAVENUE": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 54.57,
-      "fii": 3.01,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 42.42,
-      "pledged_pct": null
-    }
-  ],
-  "DABUR": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 67.57,
-      "fii": 21.98,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 10.45,
-      "pledged_pct": null
-    }
-  ],
-  "HCG": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 70.62,
-      "fii": 24.59,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 4.79,
-      "pledged_pct": null
-    }
-  ],
-  "ABCAPITAL": [
-    {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 68.77,
-      "fii": 15.79,
-      "dii": 0.0,
-      "government": 0.0,
-      "public": 15.44,
+      "public": 38.35,
       "pledged_pct": null
     }
   ],
   "LALITHAA": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 82.85,
       "fii": 4.51,
       "dii": 0.0,
@@ -3143,46 +3757,118 @@
       "pledged_pct": null
     }
   ],
-  "MPIMANIPAL": [
+  "PFC": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 69.8,
-      "fii": 9.47,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 56.0,
+      "fii": 23.89,
       "dii": 0.0,
       "government": 0.0,
-      "public": 20.73,
+      "public": 20.11,
       "pledged_pct": null
     }
   ],
-  "ADANIGREEN": [
+  "GUJTHEM": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 82.27,
-      "fii": 12.83,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 59.3,
+      "fii": 11.27,
       "dii": 0.0,
       "government": 0.0,
-      "public": 4.9,
+      "public": 29.43,
       "pledged_pct": null
     }
   ],
-  "ADANIENT": [
+  "M&M": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 74.97,
-      "fii": 19.08,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 21.72,
+      "fii": 51.72,
       "dii": 0.0,
       "government": 0.0,
-      "public": 5.95,
+      "public": 26.56,
+      "pledged_pct": null
+    }
+  ],
+  "NMDC": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 60.79,
+      "fii": 19.26,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 19.95,
+      "pledged_pct": null
+    }
+  ],
+  "PRISMOYO": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 71.14,
+      "fii": 6.44,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 22.42,
+      "pledged_pct": null
+    }
+  ],
+  "LT": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 18.37,
+      "fii": 49.52,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 32.11,
+      "pledged_pct": null
+    }
+  ],
+  "HINDALCO": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 37.21,
+      "fii": 37.51,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 25.28,
+      "pledged_pct": null
+    }
+  ],
+  "RKFORGE": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 57.19,
+      "fii": 13.36,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 29.45,
+      "pledged_pct": null
+    }
+  ],
+  "RENTOMOJO": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 55.72,
+      "fii": 27.76,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 16.52,
       "pledged_pct": null
     }
   ],
   "INDOMIM": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 79.7,
       "fii": 10.66,
       "dii": 0.0,
@@ -3191,118 +3877,322 @@
       "pledged_pct": null
     }
   ],
+  "GRANULES": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 28.92,
+      "fii": 23.0,
+      "dii": 0.0,
+      "government": 9.64,
+      "public": 38.44,
+      "pledged_pct": null
+    }
+  ],
+  "ADANIPORTS": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 66.06,
+      "fii": 23.7,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 10.24,
+      "pledged_pct": null
+    }
+  ],
   "BHARTIARTL": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 53.2,
-      "fii": 36.02,
+      "fii": 36.08,
       "dii": 0.0,
       "government": 0.0,
-      "public": 10.78,
+      "public": 10.72,
       "pledged_pct": null
     }
   ],
-  "JSWSTEEL": [
+  "HDFCBANK": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 63.59,
-      "fii": 17.21,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 0.31,
+      "fii": 59.59,
       "dii": 0.0,
       "government": 0.0,
-      "public": 19.2,
+      "public": 40.1,
       "pledged_pct": null
     }
   ],
-  "NESTLEIND": [
+  "ANANTRAJ": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 62.77,
-      "fii": 17.04,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 62.27,
+      "fii": 10.88,
       "dii": 0.0,
       "government": 0.0,
-      "public": 20.19,
+      "public": 26.85,
       "pledged_pct": null
     }
   ],
-  "SOUTHBANK": [
+  "BANDHANBNK": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 3.23,
-      "fii": 31.69,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 37.08,
+      "fii": 38.91,
       "dii": 0.0,
-      "government": 1.07,
-      "public": 64.01,
+      "government": 0.0,
+      "public": 24.01,
       "pledged_pct": null
     }
   ],
-  "ANANDRATHI": [
+  "SENORES": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 27.58,
-      "fii": 19.14,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 54.35,
+      "fii": 9.22,
       "dii": 0.0,
       "government": 0.0,
-      "public": 53.28,
+      "public": 36.43,
       "pledged_pct": null
     }
   ],
-  "LOTUSDEV": [
+  "SAIL": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 74.99,
-      "fii": 2.87,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 43.6,
+      "fii": 18.58,
       "dii": 0.0,
-      "government": 0.0,
-      "public": 22.14,
+      "government": 14.54,
+      "public": 23.28,
       "pledged_pct": null
     }
   ],
-  "MRF": [
+  "KMEW": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 49.23,
-      "fii": 19.22,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 65.68,
+      "fii": 3.7,
       "dii": 0.0,
       "government": 0.0,
-      "public": 31.55,
+      "public": 30.62,
       "pledged_pct": null
     }
   ],
-  "ANTHEM": [
+  "PERSISTENT": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 80.05,
-      "fii": 13.56,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 31.65,
+      "fii": 46.53,
       "dii": 0.0,
       "government": 0.0,
-      "public": 6.39,
+      "public": 21.82,
       "pledged_pct": null
     }
   ],
-  "HSCL": [
+  "BIOCON": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 57.83,
-      "fii": 6.09,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 48.19,
+      "fii": 31.32,
       "dii": 0.0,
       "government": 0.0,
-      "public": 36.08,
+      "public": 20.49,
+      "pledged_pct": null
+    }
+  ],
+  "CPPLUS": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 74.06,
+      "fii": 18.64,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 7.3,
+      "pledged_pct": null
+    }
+  ],
+  "AUBANK": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 28.96,
+      "fii": 46.44,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 24.6,
+      "pledged_pct": null
+    }
+  ],
+  "ADANIENT": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 74.97,
+      "fii": 19.08,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 5.95,
+      "pledged_pct": null
+    }
+  ],
+  "DATAPATTNS": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 52.23,
+      "fii": 20.96,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 26.81,
+      "pledged_pct": null
+    }
+  ],
+  "SAILIFE": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 34.48,
+      "fii": 42.92,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 22.6,
+      "pledged_pct": null
+    }
+  ],
+  "MCLOUD": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 49.65,
+      "fii": 0.01,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 50.34,
+      "pledged_pct": null
+    }
+  ],
+  "RAIN": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 48.68,
+      "fii": 7.34,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 43.98,
+      "pledged_pct": null
+    }
+  ],
+  "COFORGE": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 22.55,
+      "fii": 55.37,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 22.08,
+      "pledged_pct": null
+    }
+  ],
+  "AFFLE": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 61.01,
+      "fii": 27.13,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 11.86,
+      "pledged_pct": null
+    }
+  ],
+  "HIRECT": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 59.72,
+      "fii": 3.2,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 37.08,
+      "pledged_pct": null
+    }
+  ],
+  "ASTRAL": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 54.37,
+      "fii": 28.06,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 17.57,
+      "pledged_pct": null
+    }
+  ],
+  "WAAREERTL": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 75.35,
+      "fii": 1.18,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 23.47,
+      "pledged_pct": null
+    }
+  ],
+  "INDUSINDBK": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 11.49,
+      "fii": 57.1,
+      "dii": 0.0,
+      "government": 3.83,
+      "public": 27.58,
+      "pledged_pct": null
+    }
+  ],
+  "SONACOMS": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 27.83,
+      "fii": 58.38,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 13.79,
+      "pledged_pct": null
+    }
+  ],
+  "POWERINDIA": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 71.53,
+      "fii": 10.37,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 18.1,
       "pledged_pct": null
     }
   ],
   "VAML": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
       "promoter": 58.39,
       "fii": 19.24,
       "dii": 0.0,
@@ -3311,15 +4201,51 @@
       "pledged_pct": null
     }
   ],
-  "SAMMAANCAP": [
+  "NYKAA": [
     {
-      "period": "2026-Q4",
-      "as_of": "2026-12-31",
-      "promoter": 43.94,
-      "fii": 10.54,
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 56.11,
+      "fii": 30.86,
       "dii": 0.0,
       "government": 0.0,
-      "public": 45.52,
+      "public": 13.03,
+      "pledged_pct": null
+    }
+  ],
+  "ADANIENSOL": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 73.39,
+      "fii": 20.54,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 6.07,
+      "pledged_pct": null
+    }
+  ],
+  "SANSERA": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 29.02,
+      "fii": 52.18,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 18.8,
+      "pledged_pct": null
+    }
+  ],
+  "PAISALO": [
+    {
+      "period": "2027-Q1",
+      "as_of": "2027-01-01",
+      "promoter": 43.18,
+      "fii": 12.56,
+      "dii": 0.0,
+      "government": 0.0,
+      "public": 44.26,
       "pledged_pct": null
     }
   ]
